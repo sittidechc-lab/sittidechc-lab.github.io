@@ -18,7 +18,7 @@
 
 ###### | :---: | :--- | :---: | :---: |
 
-###### | 1 | \*\*ใบงานที่ 1:\*\* การแสดงผลข้อมูลด้วยคำสั่ง `print()` ในภาษาไพธอน | โปรแกรม Thonny | \[📥 ดาวน์โหลด PDF](https://google.com) |
+###### | 1 | \*\*ใบงานที่ 1:\*\* การแสดงผลข้อมูลด้วยคำสั่ง `print()` ในภาษาไพธอน | โปรแกรม Thonny | \[📥 ดาวน์โหลด PDF](https://google.com/uc?export=download\&id=1z1sxov87jJomtvs8JPKW7HzwSiZ0MOvP) |
 
 ###### 
 
@@ -30,7 +30,7 @@
 
 ###### 
 
-###### <iframe src="https://google.com" width="100%" height="650px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+###### <iframe src="https://google.com/file/d/1z1sxov87jJomtvs8JPKW7HzwSiZ0MOvP/preview" width="100%" height="650px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
 
 
 
