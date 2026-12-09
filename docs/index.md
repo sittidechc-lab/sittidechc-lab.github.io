@@ -1,17 +1,17 @@
-# Welcome to MkDocs
+# ยินดีต้อนรับสู่คลังสื่อการสอนและผลงานโปรแกรม
 
-For full documentation visit [mkdocs.org](https://www.mkdocs.org).
+สวัสดีครับ ผม **อ.สิทธิเดช** เว็บไซต์นี้จัดทำขึ้นเพื่อเป็นแหล่งรวบรวมเอกสารประกอบการสอน ใบงาน และโปรแกรมต่างๆ ที่พัฒนาขึ้น เพื่อให้นักเรียนและผู้ที่สนใจสามารถเข้ามาศึกษาและดาวน์โหลดไปใช้งานได้ฟรีครับ
 
-## Commands
+---
 
-* `mkdocs new [dir-name]` - Create a new project.
-* `mkdocs serve` - Start the live-reloading docs server.
-* `mkdocs build` - Build the documentation site.
-* `mkdocs -h` - Print help message and exit.
+## 📚 หมวดหมู่เนื้อหาภายในเว็บไซต์
 
-## Project layout
+* **[สื่อการสอน](lesson1.md)** — สรุปเนื้อหาบทเรียน คู่มือปฏิบัติการ และตัวอย่างโค้ด
+* **[คลังใบงาน (PDF)](worksheets.md)** — ดาวน์โหลดเอกสารใบงาน แบบฝึกหัด และสไลด์ประกอบการบรรยาย
+* **[ผลงานโปรแกรม](software.md)** — ซอฟต์แวร์และเครื่องมือที่พัฒนาขึ้น พร้อมคู่มือการใช้งาน
 
-    mkdocs.yml    # The configuration file.
-    docs/
-        index.md  # The documentation homepage.
-        ...       # Other markdown pages, images and other files.
+---
+
+## 📬 ช่องทางการติดต่อ
+* **GitHub:** [https://github.com](https://github.com)
+* **อีเมล:** (พิมพ์อีเมลของคุณตรงนี้)
