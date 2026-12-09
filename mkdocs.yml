@@ -3,19 +3,17 @@ theme:
   name: material
   language: th
   font:
-    text: Prompt # ฟอนต์เนื้อหาหลัก (เปลี่ยนเป็น Sarabun หรือ Kanit ได้)
-    code: JetBrains Mono # ฟอนต์สำหรับแสดงโค้ดโปรแกรม
+    text: Prompt
+    code: JetBrains Mono
   logo: assets/profile.jpg
   favicon: assets/profile.jpg
   palette:
-    # โหมดสว่าง
     - scheme: default
       primary: teal
       accent: amber
       toggle:
         icon: material/brightness-7
         name: สลับเป็นโหมดมืด
-    # โหมดมืด
     - scheme: slate
       primary: teal
       accent: amber
@@ -24,14 +22,21 @@ theme:
         name: สลับเป็นโหมดสว่าง
   features:
     - navigation.tabs
+    - content.tabs.link
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
 
 extra_css:
   - stylesheets/extra.css
 
 nav:
   - หน้าแรก: index.md
-  - สื่อการสอน:
-      - บทที่ 1 แนะนำรายวิชา: lesson1.md
-      - บทที่ 2 พื้นฐานการใช้งาน: lesson2.md
-  - คลังใบงาน (PDF): worksheets.md
+  - การออกแบบระบบไฟฟ้า (30104-2004): design/index.md
+  - การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า (30104-2008): programming/index.md
+  - การเขียนแบบไฟฟ้าด้วยคอมพิวเตอร์ (30104-2006): cad/index.md
   - ผลงานโปรแกรม: software.md
