@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/profile.jpg" alt="อ.สิทธิเดช" width="180" height="180" style="border-radius: 50%; object-fit: cover; border: 4px solid #009688; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+  <img src="assets/profile.jpg" alt="ครูสิทธิเดช ไชยทองพันธ์" width="180" height="180" style="border-radius: 50%; object-fit: cover; border: 4px solid #009688; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
   <h1>อ.สิทธิเดช</h1>
   <p><strong>คลังสื่อการสอน เอกสารประกอบการเรียน ใบงาน และผลงานโปรแกรม</strong></p>
 </div>
