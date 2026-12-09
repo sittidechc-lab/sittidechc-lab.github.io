@@ -1,18 +1,21 @@
-site_name: คลังสื่อการสอนและผลงาน - อ.สิทธิเดช
+site_name: คลังสื่อการสอนและผลงาน - ครูสิทธิเดช ไชยทองพันธ์
 theme:
   name: material
   language: th
+  font:
+    text: Prompt # ฟอนต์เนื้อหาหลัก (เปลี่ยนเป็น Sarabun หรือ Kanit ได้)
+    code: JetBrains Mono # ฟอนต์สำหรับแสดงโค้ดโปรแกรม
   logo: assets/profile.jpg
   favicon: assets/profile.jpg
   palette:
-    # โหมดสว่าง (ค่าเริ่มต้น)
+    # โหมดสว่าง
     - scheme: default
-      primary: teal # สามารถเปลี่ยนชื่อสีตรงนี้ได้ตามตารางก่อนหน้า
+      primary: teal
       accent: amber
       toggle:
         icon: material/brightness-7
         name: สลับเป็นโหมดมืด
-    # โหมดมืด (Dark Mode)
+    # โหมดมืด
     - scheme: slate
       primary: teal
       accent: amber
@@ -21,6 +24,9 @@ theme:
         name: สลับเป็นโหมดสว่าง
   features:
     - navigation.tabs
+
+extra_css:
+  - stylesheets/extra.css
 
 nav:
   - หน้าแรก: index.md
