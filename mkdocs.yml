@@ -1,0 +1,16 @@
+site_name: kru-sittidej.github.io คลังสื่อการสอนและผลงาน - อ.สิทธิเดช # เปลี่ยนชื่อเว็บเป็นชื่อของคุณได้เลย
+theme:
+  name: material
+  language: th
+  palette:
+    primary: indigo # สีหลัก (เปลี่ยนเป็น blue, teal, green, deep purple ได้)
+  features:
+    - navigation.tabs # แสดงแถบเมนูด้านบน ดูง่ายสไตล์เว็บผู้สอน
+
+nav:
+  - หน้าแรก: index.md
+  - สื่อการสอน:
+      - บทที่ 1 แนะนำรายวิชา: lesson1.md
+      - บทที่ 2 พื้นฐานการใช้งาน: lesson2.md
+  - คลังใบงาน (PDF): worksheets.md
+  - ผลงานโปรแกรม: software.md
