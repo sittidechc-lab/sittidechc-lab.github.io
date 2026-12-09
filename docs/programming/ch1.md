@@ -6,7 +6,7 @@
 
 # <p>
 
-# &#x20; <a href="https://google.com/uc?export=download\&id=1lwqZbO41grUvx8TQm\_3rXx0mxtPv6JA9" target="\_blank">📥 คลิกเพื่อดาวน์โหลดเอกสารทฤษฎี บทที่ 1 (PDF)</a>
+# &#x20; <a href="https://drive.google.com/uc?export=download\&id=1lwqZbO41grUvx8TQm\_3rXx0mxtPv6JA9" target="\_blank">📥 คลิกเพื่อดาวน์โหลดเอกสารทฤษฎี บทที่ 1 (PDF)</a>
 
 # </p>
 
@@ -16,7 +16,7 @@
 
 # 
 
-<iframe src="https://google.com/file/d/1lwqZbO41grUvx8TQm\_3rXx0mxtPv6JA9/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+<iframe src="https://drive.google.com/file/d/1lwqZbO41grUvx8TQm\_3rXx0mxtPv6JA9/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
 
 
 
