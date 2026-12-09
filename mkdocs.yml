@@ -2,8 +2,23 @@ site_name: คลังสื่อการสอนและผลงาน - 
 theme:
   name: material
   language: th
+  logo: assets/profile.jpg
+  favicon: assets/profile.jpg
   palette:
-    primary: indigo
+    # โหมดสว่าง (ค่าเริ่มต้น)
+    - scheme: default
+      primary: teal # สามารถเปลี่ยนชื่อสีตรงนี้ได้ตามตารางก่อนหน้า
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: สลับเป็นโหมดมืด
+    # โหมดมืด (Dark Mode)
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: สลับเป็นโหมดสว่าง
   features:
     - navigation.tabs
 
