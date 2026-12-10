@@ -6,7 +6,7 @@
 
 <p>
 
-&#x20; <a href="https://drive.google.com/uc?export=download\\\&id=1H2uCjrW0OU2e59-\_F4lKfIdILiRwna4X" target="\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์บทที่ 4 (PDF)</a>
+&#x20; <a href="https://drive.google.com/uc?export=download\\\&id=1H2uCjrW0OU2e59-\_F4lKfIdILiRwna4X" target="\\\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์บทที่ 4 (PDF)</a>
 
 ###### </p>
 
