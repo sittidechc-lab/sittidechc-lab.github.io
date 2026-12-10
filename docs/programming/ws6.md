@@ -2,7 +2,7 @@
 
 <p><strong>รายวิชา:</strong> การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า (30104-2008) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
 
-###### <p><a href="https://drive.google.com/uc?export=download\\\&id=174\_xEhrIcUNcW8dUxyWOtAByMNF2MY\_h" target="\\\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 6 (PDF)</a></p>
+###### <p><a href="https://drive.google.com/uc?export=download\&id=174\_xEhrIcUNcW8dUxyWOtAByMNF2MY\_h" target="\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 6 (PDF)</a></p>
 
 ###### <hr>
 
