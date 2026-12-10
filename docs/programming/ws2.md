@@ -7,7 +7,7 @@
 <p>
 
 &#x20; <a href="https://drive.google.com/uc?export=download\&id=
-1Rb0T0kFU8k5DyidWvfFtl-TIiLH\_2Pkf" target="\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงาน (PDF)</a>
+1xBA2aqiDc72ujYhEv1meC8SFwOikFq5d" target="\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงาน (PDF)</a>
 
 ###### </p>
 
@@ -18,7 +18,7 @@
 ###### 
 
 ###### <iframe 
-src="https://drive.google.com/file/d/1Rb0T0kFU8k5DyidWvfFtl-TIiLH\_2Pkf/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+src="https://drive.google.com/file/d/1xBA2aqiDc72ujYhEv1meC8SFwOikFq5d/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
 
 
 
