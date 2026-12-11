@@ -1,20 +1,5 @@
-<h1>ใบงานที่ 9:การทำซ้ำและคำสั่งควบคุมลูป</h1>
-
-
-
+<h1>ใบงานที่ 9: การสร้างฟังก์ชัน (Functions: def and return)</h1>
 <p><strong>รายวิชา:</strong> การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า (30104-2008) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
-
-
-
-###### <p><a href="https://drive.google.com/uc?export=download\\\&id=1gJnOuYq\_tZT7BdolyHWS\_jEjXZSzOZKL" target="\\\_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 9 (PDF)</a></p>
-
-###### 
-
-###### &#x20;<hr>
-
-###### 
-
-###### &#x20;<iframe src="https://drive.google.com/file/d/1gJnOuYq\_tZT7BdolyHWS\_jEjXZSzOZKL/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
-
-
-
+<p><a href="https://drive.google.com/uc?export=download&id=ใส่_FILE_ID_ใบงานที่9" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 9 (PDF)</a></p>
+<hr>
+<iframe src="https://drive.google.com/file/d/ใส่_FILE_ID_ใบงานที่9/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
