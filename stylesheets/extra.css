@@ -1,0 +1,9 @@
+@import url('https://googleapis.com');
+
+:root {
+  --md-text-font: "Prompt", sans-serif;
+}
+
+body, input, button, .md-nav, .md-tabs, h1, h2, h3, h4 {
+  font-family: "Prompt", sans-serif !important;
+}
