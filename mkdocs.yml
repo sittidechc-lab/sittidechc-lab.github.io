@@ -50,6 +50,9 @@ nav:
           - บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment):
               - เนื้อหาทฤษฎี บทที่ 5: design/ch5.md
               - ใบงานที่ 5: design/ws5.md
+          - บทที่ 6 การต่อลงดิน (Grounding & Earthing):
+              - เนื้อหาทฤษฎี บทที่ 6: design/ch6.md
+              - ใบงานที่ 6: design/ws6.md
       - 2. การเขียนโปรแกรมฯ ควบคุมไฟฟ้า (30104-2008):
           - บทที่ 1 คำสั่งแสดงผล print():
               - เนื้อหาทฤษฎี บทที่ 1: programming/ch1.md
