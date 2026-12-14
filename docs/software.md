@@ -4,33 +4,25 @@
 
 ---
 
-## 💻 1. โปรแกรมสำหรับคอมพิวเตอร์ Windows (ไฟล์ติดตั้ง / พกพา .exe)
+## 💻 1. โปรแกรมสำหรับคอมพิวเตอร์ Windows (ไฟล์ .exe)
 
 <div class="grid cards" markdown>
 
--   ⚡ **DesignEEE26M (โปรแกรมคำนวณออกแบบระบบไฟฟ้า)**
+-   ⚡ **DesignEEE27M (โปรแกรมคำนวณออกแบบระบบไฟฟ้า)**
 
     ---
 
     โปรแกรมช่วยคำนวณโหลดไฟฟ้า เลือกขนาดสายไฟฟ้าตามกลุ่มการติดตั้ง ตัวคูณปรับค่า (Ca, Cg) แรงดันตก ขนาดท่อร้อยสาย เซอร์กิตเบรกเกอร์ และระบบต่อลงดิน ตามมาตรฐาน วสท.
 
-    [📥 ดาวน์โหลดโปรแกรม (.exe)](วางลิงก์_GOOGLE_DRIVE_DESIGNEEE26M_ที่นี่){ .md-button .md-button--primary target="_blank" }
+    [📥 ดาวน์โหลดโปรแกรม (.exe)](https://drive.google.com/uc?export=download&id=1R0rO_xU6ugVnhJr9NV-YT2LJW6OQr1zx){ .md-button .md-button--primary target="_blank" }
 
--   📅 **SchoolPlanner (ระบบจัดตารางสอนและบริหารแผนการเรียน)**
+-   📅 **SchoolPlannerV9.93 (ระบบจัดตารางสอนและบริหารแผนการเรียน)**
 
     ---
 
     โปรแกรมจัดตารางสอน ตารางเรียน คำนวณคาบสอนสะสมครูผู้สอน แยกตามระดับชั้น ปวช./ปวส. และสาขาวิชา พร้อมระบบฐานข้อมูล SQLite และส่งออกเอกสาร PDF อัตโนมัติ
 
-    [📥 ดาวน์โหลดโปรแกรม (.exe)](วางลิงก์_GOOGLE_DRIVE_SCHOOLPLANNER_ที่นี่){ .md-button .md-button--primary target="_blank" }
-
--   📂 **GovDoc Manager (ระบบจัดการหนังสือราชการ)**
-
-    ---
-
-    โปรแกรมจัดเก็บ ค้นหา และติดตามสถานะหนังสือราชการเข้า-ออก แยกหมวดหมู่เอกสารในหน่วยงานการศึกษา พร้อมระบบสำรองฐานข้อมูลที่รวดเร็ว
-
-    [📥 ดาวน์โหลดโปรแกรม (.exe)](วางลิงก์_GOOGLE_DRIVE_GOVDOC_ที่นี่){ .md-button .md-button--primary target="_blank" }
+    [📥 ดาวน์โหลดโปรแกรม (.exe)](https://drive.google.com/uc?export=download&id=10RgP7694ZTTrziMROP--SO3Wb3Il2aRk){ .md-button .md-button--primary target="_blank" }
 
 </div>
 
