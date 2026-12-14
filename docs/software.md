@@ -89,3 +89,19 @@
     [🚀 เปิดใช้งานออนไลน์](../apps/skill/DSD_Exam_Mobile_Offline.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/skill/DSD_Exam_Mobile_Offline.html){ .md-button download="DSD_Exam_Mobile_Offline.html" }
 
 </div>
+
+---
+
+## ⚡ 5. เว็บแอปวิเคราะห์วงจรไฟฟ้ากระแสสลับ (AC & RLC Circuit)
+
+<div class="grid cards" markdown>
+
+-   📐 **AC Power Triangle & RLC Analyzer (วิเคราะห์วงจรไฟฟ้ากระแสสลับ 1 เฟส / 3 เฟส)**
+
+    ---
+
+    วิเคราะห์วงจร AC 1 เฟส (220V) และ 3 เฟส (380V/400V) ปรับมุมเฟส θ แบบ Real-time แสดงสามเหลี่ยมกำลังไฟฟ้า (S, P, Q) เวกเตอร์เฟสเซอร์ กราฟคลื่น V(t), I(t) พร้อมออกแบบ Capacitor Bank (µF) จัดสเต็ปมาตรฐาน (kVAR) และเลือกขนาด HRC Fuse กับ Capacitor Duty Contactor แก้ค่า PF = 0.95 อัตโนมัติ
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/circuit/AC_Power_Triangle_RLC.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/circuit/AC_Power_Triangle_RLC.html){ .md-button download="AC_Power_Triangle_RLC.html" }
+
+</div>
