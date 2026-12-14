@@ -147,3 +147,18 @@
     [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_star_delta_bridge.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_star_delta_bridge.html){ .md-button download="dc_star_delta_bridge.html" }
 
 </div>
+---
+
+## 🖨️ 7. โปรแกรมและเครื่องมืออรรถประโยชน์ทั่วไป (General Utilities)
+
+<div class="grid cards" markdown>
+
+-   📄 **PDF Bulk Printer V1 (โปรแกรมสั่งพิมพ์ไฟล์ PDF หลายไฟล์พร้อมกัน)**
+
+    ---
+
+    โปรแกรมสำหรับคอมพิวเตอร์ Windows ช่วยนำเข้าไฟล์เอกสาร `.pdf` หลายไฟล์พร้อมกัน จัดเรียงลำดับ และสั่งพิมพ์ออกเครื่องพิมพ์รวดเดียวในคลิกเดียว ลดขั้นตอนการเปิดพิมพ์ทีละไฟล์
+
+    [📥 ดาวน์โหลดโปรแกรม (.exe)](https://drive.google.com/uc?export=download&id=1fMKTTWG5v0fKXj99avSF4ZaV6NKTxpya){ .md-button .md-button--primary target="_blank" }
+
+</div>
