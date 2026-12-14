@@ -24,6 +24,14 @@
 
     [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_ongrid.html){ .md-button .md-button--primary target="_blank" }
 
+-   🔋 **Solar Hybrid & Battery Designer (PEA / MEA & วสท. 2565)**
+
+    ---
+
+    ออกแบบระบบโซลาร์เซลล์ Hybrid + แบตเตอรี่ LiFePO4 ลดค่าไฟทั้งกลางวัน-กลางคืน (TOU/ขั้นบันได) แยกวงจรโหลดสำรองฉุกเฉิน (Backup EPS) และวาดแผนภาพ SLD
+
+    [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_hybrid.html){ .md-button .md-button--primary target="_blank" }
+
 </div>
 
 ---
