@@ -1,2 +1,9 @@
-<h1>เอกสารประกอบรายวิชา 30104-2006 (answer_sheet)</h1>
-<p>อยู่ระหว่างอัปเดตลิงก์เอกสาร...</p>
+<h1>กระดาษคำตอบปรนัย (20 ข้อ)</h1>
+
+<p><strong>รายวิชา:</strong> การเขียนแบบไฟฟ้าด้วยคอมพิวเตอร์ (30104-2006) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
+
+<p><a href="https://drive.google.com/uc?export=download&id=1U3YYGUEE4af4KqwZurxV69mHqHcXbVHN" target="_blank">📥 คลิกเพื่อดาวน์โหลดกระดาษคำตอบปรนัย 20 ข้อ (PDF)</a></p>
+
+<hr>
+
+<iframe src="https://drive.google.com/file/d/1U3YYGUEE4af4KqwZurxV69mHqHcXbVHN/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
