@@ -59,6 +59,9 @@ nav:
           - บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders):
               - เนื้อหาทฤษฎี บทที่ 8: design/ch8.md
               - ใบงานที่ 8: design/ws8.md
+          - บทที่ 9 การคำนวณโหลด (Load Calculation):
+              - เนื้อหาทฤษฎี บทที่ 9: design/ch9.md
+              - ใบงานที่ 9: design/ws9.md
       - 2. การเขียนโปรแกรมฯ ควบคุมไฟฟ้า (30104-2008):
           - บทที่ 1 คำสั่งแสดงผล print():
               - เนื้อหาทฤษฎี บทที่ 1: programming/ch1.md
