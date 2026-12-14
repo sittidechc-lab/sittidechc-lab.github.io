@@ -8,11 +8,13 @@
 
 <div class="grid cards" markdown>
 
--   **รอเพิ่มรายการโปรแกรมโซล่าร์เซลล์**
+-   ☀️ **Solar Off-Grid & LiFePO4 Battery Designer (มาตรฐาน วสท.)**
 
     ---
 
-    วางไฟล์ `.html` ใน `docs/apps/solar/`
+    ออกแบบระบบโซลาร์เซลล์ Off-Grid 100% + แบตเตอรี่ LiFePO4 ครอบคลุมบ้านสวน บ้านพักอาศัย ฟาร์ม และโรงงาน 3 เฟส พร้อมจัดสตริงและวาดวงจร SLD
+
+    [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_offgrid.html){ .md-button .md-button--primary target="_blank" }
 
 </div>
 
