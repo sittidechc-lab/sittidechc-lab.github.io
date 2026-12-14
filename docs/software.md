@@ -40,11 +40,13 @@
 
 <div class="grid cards" markdown>
 
--   **รอเพิ่มรายการโปรแกรมข้อสอบ V-NET**
+-   📝 **V-NET Ready Mobile V2 (ระบบฝึกทำข้อสอบ V-NET)**
 
     ---
 
-    วางไฟล์ `.html` ใน `docs/apps/vnet/`
+    โปรแกรมฝึกทำข้อสอบมาตรฐานวิชาชีพ V-NET ระดับ ปวช. / ปวส. รองรับการใช้งานบนมือถือและคอมพิวเตอร์ รู้ผลคะแนนทันที
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/vnet/VNET_Ready_Mobile_V2.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/vnet/VNET_Ready_Mobile_V2.html){ .md-button download="VNET_Ready_Mobile_V2.html" }
 
 </div>
 
@@ -54,10 +56,12 @@
 
 <div class="grid cards" markdown>
 
--   **รอเพิ่มรายการโปรแกรมข้อสอบมาตรฐานฝีมือแรงงาน**
+-   🏆 **DSD Exam Mobile Offline (ระบบฝึกทำข้อสอบมาตรฐานฝีมือแรงงาน)**
 
     ---
 
-    วางไฟล์ `.html` ใน `docs/apps/skill/`
+    โปรแกรมฝึกทำข้อสอบมาตรฐานฝีมือแรงงานแห่งชาติ (กรมพัฒนาฝีมือแรงงาน) และเตรียมความพร้อมแข่งขันทักษะวิชาชีพ ปวช. รองรับการใช้งานบนมือถือและออฟไลน์
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/skill/DSD_Exam_Mobile_Offline.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/skill/DSD_Exam_Mobile_Offline.html){ .md-button download="DSD_Exam_Mobile_Offline.html" }
 
 </div>
