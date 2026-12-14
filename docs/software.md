@@ -14,7 +14,7 @@
 
     ออกแบบระบบโซลาร์เซลล์ Off-Grid 100% + แบตเตอรี่ LiFePO4 ครอบคลุมบ้านสวน บ้านพักอาศัย ฟาร์ม และโรงงาน 3 เฟส พร้อมจัดสตริงและวาดวงจร SLD
 
-    [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_offgrid.html){ .md-button .md-button--primary target="_blank" }
+    [🚀 เปิดใช้งานโปรแกรม](../apps/solar/SolarOffGrid_Designer.html){ .md-button .md-button--primary target="_blank" }
 
 -   ⚡ **Solar Tariff & ROI Designer (PEA / MEA & วสท. 2565)**
 
@@ -22,7 +22,7 @@
 
     ออกแบบระบบโซลาร์เซลล์ On-Grid คำนวณบิลค่าไฟขั้นบันไดและอัตรา TOU ก่อน-หลังติดตั้ง จัดสตริงแผง สเปกสายไฟ และแผนภาพเส้นเดี่ยว (SLD)
 
-    [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_ongrid.html){ .md-button .md-button--primary target="_blank" }
+    [🚀 เปิดใช้งานโปรแกรม](../apps/solar/solar_tariff_roi_designer.html){ .md-button .md-button--primary target="_blank" }
 
 -   🔋 **Solar Hybrid & Battery Designer (PEA / MEA & วสท. 2565)**
 
@@ -30,7 +30,7 @@
 
     ออกแบบระบบโซลาร์เซลล์ Hybrid + แบตเตอรี่ LiFePO4 ลดค่าไฟทั้งกลางวัน-กลางคืน (TOU/ขั้นบันได) แยกวงจรโหลดสำรองฉุกเฉิน (Backup EPS) และวาดแผนภาพ SLD
 
-    [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_hybrid.html){ .md-button .md-button--primary target="_blank" }
+    [🚀 เปิดใช้งานโปรแกรม](../apps/solar/solar_hybrid_bess_designer.html){ .md-button .md-button--primary target="_blank" }
 
 </div>
 
