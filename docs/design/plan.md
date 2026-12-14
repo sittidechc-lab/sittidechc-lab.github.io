@@ -1,3 +1,9 @@
-# โครงการสอน (Course Syllabus) 30104-2004
+<h1>โครงการสอน (Course Syllabus)</h1>
 
-รออัปเดตลิงก์ Google Drive
+<p><strong>รายวิชา:</strong> การออกแบบระบบไฟฟ้า (30104-2004) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
+
+<p><a href="https://drive.google.com/uc?export=download&id=1UPK6YRPgWamsUNL4h3y0LNJ69gn4QfJS" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์โครงการสอน ครบ 10 บทเรียน (PDF)</a></p>
+
+<hr>
+
+<iframe src="https://drive.google.com/file/d/1UPK6YRPgWamsUNL4h3y0LNJ69gn4QfJS/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
