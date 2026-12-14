@@ -105,3 +105,19 @@
     [🚀 เปิดใช้งานออนไลน์](../apps/circuit/AC_Power_Triangle_RLC.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/circuit/AC_Power_Triangle_RLC.html){ .md-button download="AC_Power_Triangle_RLC.html" }
 
 </div>
+
+---
+
+## 🔋 6. เว็บแอปวิเคราะห์วงจรไฟฟ้ากระแสตรง (DC Circuit Suite)
+
+<div class="grid cards" markdown>
+
+-   🔌 **DC Circuit Analyzer 6 Tabs (วิเคราะห์วงจรไฟฟ้ากระแสตรง 6 ทฤษฎี)**
+
+    ---
+
+    วิเคราะห์วงจรไฟฟ้ากระแสตรงครบ 6 ทฤษฎีในแอปเดียว ได้แก่ วงจรอนุกรม, ขนาน, ผสม, Mesh Loop (3 ลูป), Nodal Analysis (2 โหนด) และ Thevenin & Norton พร้อมภาพวาดผังวงจรและลูกศรทิศทางกระแส
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/DC_Circuit_Analyzer_6Tabs.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/DC_Circuit_Analyzer_6Tabs.html){ .md-button download="DC_Circuit_Analyzer_6Tabs.html" }
+
+</div>
