@@ -21,7 +21,6 @@ theme:
         icon: material/brightness-4
         name: สลับเป็นโหมดสว่าง
   features:
-    - navigation.expand
 
 markdown_extensions:
   - attr_list
