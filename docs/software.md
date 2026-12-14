@@ -161,4 +161,13 @@
 
     [📥 ดาวน์โหลดโปรแกรม (.exe)](https://drive.google.com/uc?export=download&id=1fMKTTWG5v0fKXj99avSF4ZaV6NKTxpya){ .md-button .md-button--primary target="_blank" }
 
+
+-   🛡️ **USB Antivirus & Shortcut Fixer (โปรแกรมฆ่าไวรัสและกู้คืนไฟล์ใน USB)**
+
+    ---
+
+    โปรแกรมสำหรับคอมพิวเตอร์ Windows ช่วยตรวจจับและกำจัดไวรัสซ่อนไฟล์ (Shortcut Virus) บนแฟลชไดรฟ์ USB พร้อมกู้คืนโฟลเดอร์และไฟล์งานที่ถูกซ่อนให้กลับมาใช้งานได้ตามปกติ
+
+    [📥 ดาวน์โหลดโปรแกรม (.exe)](https://drive.google.com/uc?export=download&id=1GcibhGG_BHxBSEAXtzIQero-pg224wvY){ .md-button .md-button--primary target="_blank" }
+
 </div>
