@@ -6,12 +6,12 @@
 
 <h3>1. ไฟล์สอบปฏิบัติกลางภาคเรียน</h3>
 <ul>
-<li><a href="https://drive.google.com/uc?export=download&id=ID_แม่แบบกลางภาค" target="_blank">📊 ดาวน์โหลดแม่แบบโจทย์เปล่ากลางภาค (สำหรับนักศึกษา) (.xlsx)</a></li>
-<li><a href="https://drive.google.com/uc?export=download&id=ID_เฉลยกลางภาค" target="_blank">✅ ดาวน์โหลดเฉลยปฏิบัติกลางภาค (ผูกสูตรสำเร็จรูป) (.xlsx)</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1xiedIxWHxCR093BiZ3357h-sBrAMWkOx/export?format=xlsx" target="_blank">📊 ดาวน์โหลดแม่แบบโจทย์เปล่ากลางภาค (สำหรับนักศึกษา) (.xlsx)</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1CEQnQQ_c8io_UCJ3pFKNngXAJH6Wg4YE/export?format=xlsx" target="_blank">✅ ดาวน์โหลดเฉลยปฏิบัติกลางภาค (ผูกสูตรสำเร็จรูป) (.xlsx)</a></li>
 </ul>
 
 <h3>2. ไฟล์สอบปฏิบัติปลายภาคเรียน</h3>
 <ul>
-<li><a href="https://drive.google.com/uc?export=download&id=ID_แม่แบบปลายภาค" target="_blank">📊 ดาวน์โหลดแม่แบบโจทย์เปล่าปลายภาค (สำหรับนักศึกษา) (.xlsx)</a></li>
-<li><a href="https://drive.google.com/uc?export=download&id=ID_เฉลยปลายภาค" target="_blank">✅ ดาวน์โหลดเฉลยปฏิบัติปลายภาค (ผูกสูตรสำเร็จรูป) (.xlsx)</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1xVrimInQLtbJtU5IpEtEIIGrYN6SiVfJ/export?format=xlsx" target="_blank">📊 ดาวน์โหลดแม่แบบโจทย์เปล่าปลายภาค (สำหรับนักศึกษา) (.xlsx)</a></li>
+<li><a href="https://docs.google.com/spreadsheets/d/1DWS6xsxkbIidHPWEtK09fzq8Mqfxsjtm/export?format=xlsx" target="_blank">✅ ดาวน์โหลดเฉลยปฏิบัติปลายภาค (ผูกสูตรสำเร็จรูป) (.xlsx)</a></li>
 </ul>
