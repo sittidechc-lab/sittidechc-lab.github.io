@@ -1,4 +1,96 @@
+# 🛠️ ผลงานโปรแกรมและเว็บแอปพลิเคชันเพื่อการศึกษา
 
+รวมซอฟต์แวร์บนคอมพิวเตอร์ (`.exe`) และเว็บแอปพลิเคชัน (`.html`) ทางด้านวิศวกรรมไฟฟ้า การบริหารจัดการสถานศึกษา และคลังข้อสอบออนไลน์ พัฒนาโดย **ครูสิทธิเดช ไชยทองพันธ์**
+
+---
+
+## 💻 1. โปรแกรมสำหรับคอมพิวเตอร์ Windows (ไฟล์ .exe)
+
+<div class="grid cards" markdown>
+
+-   ⚡ **DesignEEE27M (โปรแกรมคำนวณออกแบบระบบไฟฟ้า)**
+
+    ---
+
+    โปรแกรมช่วยคำนวณโหลดไฟฟ้า เลือกขนาดสายไฟฟ้าตามกลุ่มการติดตั้ง ตัวคูณปรับค่า (Ca, Cg) แรงดันตก ขนาดท่อร้อยสาย เซอร์กิตเบรกเกอร์ และระบบต่อลงดิน ตามมาตรฐาน วสท. 2564
+
+    [📥 ดาวน์โหลดโปรแกรม (.exe)](https://https://google.comuc?export=download&id=1R0rO_xU6ugVnhJr9NV-YT2LJW6OQr1zx){ .md-button .md-button--primary target="_blank" }
+
+-   📅 **SchoolPlannerV9.93 (ระบบจัดตารางสอนและบริหารแผนการเรียน)**
+
+    ---
+
+    โปรแกรมจัดตารางสอน ตารางเรียน คำนวณคาบสอนสะสมครูผู้สอน แยกตามระดับชั้น ปวช./ปวส. และสาขาวิชา พร้อมระบบฐานข้อมูล SQLite และส่งออกเอกสาร PDF อัตโนมัติ
+
+    [📥 ดาวน์โหลดโปรแกรม (.exe)](https://https://google.comuc?export=download&id=10RgP7694ZTTrziMROP--SO3Wb3Il2aRk){ .md-button .md-button--primary target="_blank" }
+
+</div>
+
+---
+
+## ☀️ 2. เว็บแอปคำนวณและออกแบบระบบโซลาร์เซลล์ (Solar Cell)
+
+<div class="grid cards" markdown>
+
+-   ☀️ **Solar Off-Grid & LiFePO4 Battery Designer (มาตรฐาน วสท.)**
+
+    ---
+
+    ออกแบบระบบโซลาร์เซลล์ Off-Grid 100% + แบตเตอรี่ LiFePO4 ครอบคลุมบ้านสวน บ้านพักอาศัย ฟาร์ม และโรงงาน 3 เฟส พร้อมจัดสตริงและวาดวงจร SLD
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/solar/SolarOffGrid_Designer.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/solar/SolarOffGrid_Designer.html){ .md-button download="SolarOffGrid_Designer.html" }
+
+-   ⚡ **Solar Tariff & ROI Designer (PEA / MEA & วสท. 2565)**
+
+    ---
+
+    ออกแบบระบบโซลาร์เซลล์ On-Grid คำนวณบิลค่าไฟขั้นบันไดและอัตรา TOU ก่อน-หลังติดตั้ง จัดสตริงแผง สเปกสายไฟ และแผนภาพเส้นเดี่ยว (SLD)
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/solar/solar_tariff_roi_designer.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/solar/solar_tariff_roi_designer.html){ .md-button download="solar_tariff_roi_designer.html" }
+
+-   🔋 **Solar Hybrid & Battery Designer (PEA / MEA & วสท. 2565)**
+
+    ---
+
+    ออกแบบระบบโซลาร์เซลล์ Hybrid + แบตเตอรี่ LiFePO4 ลดค่าไฟทั้งกลางวัน-กลางคืน (TOU/ขั้นบันได) แยกวงจรโหลดสำรองฉุกเฉิน (Backup EPS) และวาดแผนภาพ SLD
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/solar/solar_hybrid_bess_designer.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/solar/solar_hybrid_bess_designer.html){ .md-button download="solar_hybrid_bess_designer.html" }
+
+</div>
+
+---
+
+## 📝 3. เว็บแอปฝึกทำข้อสอบ V-NET (ระดับ ปวช. / ปวส.)
+
+<div class="grid cards" markdown>
+
+-   📝 **V-NET Ready Mobile V2 (ระบบฝึกทำข้อสอบ V-NET)**
+
+    ---
+
+    โปรแกรมฝึกทำข้อสอบมาตรฐานวิชาชีพ V-NET ระดับ ปวช. / ปวส. รองรับการใช้งานบนมือถือและคอมพิวเตอร์ รู้ผลคะแนนทันที
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/vnet/VNET_Ready_Mobile_V2.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/vnet/VNET_Ready_Mobile_V2.html){ .md-button download="VNET_Ready_Mobile_V2.html" }
+
+</div>
+
+---
+
+## 🏆 4. เว็บแอปฝึกทำข้อสอบ กรมพัฒนาฝีมือแรงงาน & แข่งทักษะ ปวช.
+
+<div class="grid cards" markdown>
+
+-   🏆 **DSD Exam Mobile Offline (ระบบฝึกทำข้อสอบมาตรฐานฝีมือแรงงาน)**
+
+    ---
+
+    โปรแกรมฝึกทำข้อสอบมาตรฐานฝีมือแรงงานแห่งชาติ (กรมพัฒนาฝีมือแรงงาน) และเตรียมความพร้อมแข่งขันทักษะวิชาชีพ ปวช. รองรับการใช้งานบนมือถือและออฟไลน์
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/skill/DSD_Exam_Mobile_Offline.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/skill/DSD_Exam_Mobile_Offline.html){ .md-button download="DSD_Exam_Mobile_Offline.html" }
+
+</div>
+
+---
 
 ## ⚡ 5. เว็บแอปวิเคราะห์วงจรไฟฟ้ากระแสสลับ (AC & RLC Circuit)
 
