@@ -170,4 +170,13 @@
 
     [📥 ดาวน์โหลดโปรแกรม (.exe)](https://drive.google.com/uc?export=download&id=1GcibhGG_BHxBSEAXtzIQero-pg224wvY){ .md-button .md-button--primary target="_blank" }
 
+
+-   📅 **Thai Holidays 2570–2579 (ระบบตรวจสอบวันหยุดราชการไทย 10 ปี)**
+
+    ---
+
+    เว็บแอปพลิเคชันแสดงวันหยุดราชการ วันสำคัญทางศาสนา และวันหยุดชดเชยของประเทศไทย พ.ศ. 2570–2579 เลือกดูทีละปี สรุปจำนวนวันหยุดแยกตามวันจันทร์–อาทิตย์ พร้อมตัวกรองวันที่หยุด
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/utilities/thai_holidays_2570_2579.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/utilities/thai_holidays_2570_2579.html){ .md-button download="thai_holidays_2570_2579.html" }
+
 </div>
