@@ -126,15 +126,6 @@
 
     วิเคราะห์โครงข่ายบริดจ์ซ้อน 2 ชั้น (8 ตัวต้านทาน) แปลงโครงข่ายเดลตา-สตาร์ (Δ → Y) พร้อมกัน 2 ชุดเป็น Double Star วาดแผนผังเปรียบเทียบ และแก้สมการเมทริกซ์ 4 โหนดหากระแสทุกสาขา
 
-    [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/DC_Double_Bridge_Analyzer.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/DC_Double_Bridge_Analyzer.html){ .md-button download="DC_Double_Bridge_Analyzer.html" }
-
-<
--   🕸️ **DC Double Bridge Analyzer (โครงข่ายบริดจ์ซ้อน 2 ชั้น 8 ตัวต้านทาน)**
-
-    ---
-
-    วิเคราะห์โครงข่ายบริดจ์ซ้อน 2 ชั้น (8 ตัวต้านทาน) แปลงโครงข่ายเดลตา-สตาร์ (Δ → Y) พร้อมกัน 2 ชุดเป็น Double Star วาดแผนผังเปรียบเทียบ และแก้สมการเมทริกซ์ 4 โหนดหากระแสทุกสาขา
-
     [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_double_bridge.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_double_bridge.html){ .md-button download="dc_double_bridge.html" }
 
 </div>
