@@ -65,6 +65,12 @@ nav:
               - เนื้อหาทฤษฎี บทที่ 10: design/ch10.md
               - ใบงานที่ 10: design/ws10.md
       - 2. การเขียนโปรแกรมฯ ควบคุมไฟฟ้า (30104-2008):
+          - เอกสารผู้สอนและแผนการสอน:
+              - โครงการสอน (Course Syllabus): programming/plan.md
+              - แบบวิเคราะห์หลักสูตรรายวิชา: programming/analysis.md
+              - แผนการจัดการเรียนรู้รายหน่วย (บทที่ 1-25): programming/units.md
+          - แบบทดสอบและกระดาษคำตอบ:
+              - ข้อสอบกลางภาคและปลายภาคพร้อมเฉลย: programming/exam_all.md
           - บทที่ 1 คำสั่งแสดงผล print():
               - เนื้อหาทฤษฎี บทที่ 1: programming/ch1.md
               - ใบงานที่ 1: programming/ws1.md
