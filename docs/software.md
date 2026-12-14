@@ -118,7 +118,7 @@
 
     วิเคราะห์วงจรไฟฟ้ากระแสตรงครบ 6 ทฤษฎีในแอปเดียว ได้แก่ วงจรอนุกรม, ขนาน, ผสม, Mesh Loop (3 ลูป), Nodal Analysis (2 โหนด) และ Thevenin & Norton พร้อมภาพวาดผังวงจรและลูกศรทิศทางกระแส
 
-    [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/DC_Circuit_Analyzer_6Tabs.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/DC_Circuit_Analyzer_6Tabs.html){ .md-button download="DC_Circuit_Analyzer_6Tabs.html" }
+    [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_circuit_6in1.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_circuit_6in1.html){ .md-button download="dc_circuit_6in1.html" }
 
 -   🕸️ **DC Double Bridge Analyzer (โครงข่ายบริดจ์ซ้อน 2 ชั้น 8 ตัวต้านทาน)**
 
