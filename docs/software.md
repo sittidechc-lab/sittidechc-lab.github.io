@@ -16,6 +16,14 @@
 
     [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_offgrid.html){ .md-button .md-button--primary target="_blank" }
 
+-   ⚡ **Solar Tariff & ROI Designer (PEA / MEA & วสท. 2565)**
+
+    ---
+
+    ออกแบบระบบโซลาร์เซลล์ On-Grid คำนวณบิลค่าไฟขั้นบันไดและอัตรา TOU ก่อน-หลังติดตั้ง จัดสตริงแผง สเปกสายไฟ และแผนภาพเส้นเดี่ยว (SLD)
+
+    [🚀 เปิดใช้งานโปรแกรม](apps/solar/solar_ongrid.html){ .md-button .md-button--primary target="_blank" }
+
 </div>
 
 ---
