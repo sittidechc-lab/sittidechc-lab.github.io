@@ -137,4 +137,13 @@
 
     [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_ladder_network.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_ladder_network.html){ .md-button download="dc_ladder_network.html" }
 
+
+-   ⭐ **DC Star-Delta & Wheatstone Bridge (แปลงวงจร Δ → Y และบริดจ์)**
+
+    ---
+
+    วิเคราะห์วงจรบริดจ์สมดุลและไม่สมดุล (Wheatstone Bridge) พร้อมระบบแปลงโครงข่ายเดลตา-สตาร์ (Δ → Y) วาดแผนผังเปรียบเทียบ และคำนวณกระแสไฟฟ้าผ่านทุกสาขาอย่างละเอียด
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_star_delta_bridge.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_star_delta_bridge.html){ .md-button download="dc_star_delta_bridge.html" }
+
 </div>
