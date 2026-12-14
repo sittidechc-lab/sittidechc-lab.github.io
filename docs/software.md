@@ -128,4 +128,13 @@
 
     [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_double_bridge.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_double_bridge.html){ .md-button download="dc_double_bridge.html" }
 
+
+-   🪜 **DC Ladder Network Analyzer (โครงข่ายบันได 3 ขั้น 6 ตัวต้านทาน)**
+
+    ---
+
+    วิเคราะห์โครงข่ายบันได 3 ขั้น (6 ตัวต้านทาน) ยุบวงจรทีละขั้นจากขวาไปซ้าย (Backward Reduction) พร้อมวาดผังวงจร แสดงแรงดันโหนด และลูกศรทิศทางกระแสทุกสาขา
+
+    [🚀 เปิดใช้งานออนไลน์](../apps/dc_circuit/dc_ladder_network.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/dc_circuit/dc_ladder_network.html){ .md-button download="dc_ladder_network.html" }
+
 </div>
