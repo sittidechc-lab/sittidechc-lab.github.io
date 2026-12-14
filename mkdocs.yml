@@ -56,6 +56,9 @@ nav:
           - บทที่ 7 วงจรย่อยและสายป้อนไฟฟ้า (Branch Circuits & Feeders):
               - เนื้อหาทฤษฎี บทที่ 7: design/ch7.md
               - ใบงานที่ 7: design/ws7.md
+          - บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders):
+              - เนื้อหาทฤษฎี บทที่ 8: design/ch8.md
+              - ใบงานที่ 8: design/ws8.md
       - 2. การเขียนโปรแกรมฯ ควบคุมไฟฟ้า (30104-2008):
           - บทที่ 1 คำสั่งแสดงผล print():
               - เนื้อหาทฤษฎี บทที่ 1: programming/ch1.md
