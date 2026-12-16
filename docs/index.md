@@ -86,5 +86,5 @@
 ---
 
 <div align="center">
-  <img src="https://hits.sh" alt="Visitor Counter">
+  <img src="https://hits.shkru-sittidej.github.io.svg?style=for-the-badge&label=Visitors&color=009688&labelColor=0f172a" alt="Visitor Counter">
 </div>
