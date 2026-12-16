@@ -51,6 +51,22 @@
 
     [➔ เข้าสู่บทเรียนและใบงาน](iot/ch1.md)
 
+-   🔌 **วงจรไฟฟ้า (30104-2002)**
+
+    ---
+
+    รวมเนื้อหาทฤษฎี ใบงานปฏิบัติการ และจำลองวงจรไฟฟ้ากระแสตรง-กระแสสลับด้วยโปรแกรม NI Multisim
+
+    [➔ เข้าสู่บทเรียนและใบงาน](circuits/ch1.md)
+
+-   🧮 **คณิตศาสตร์ไฟฟ้า (30104-2009)**
+
+    ---
+
+    รวมเอกสารทฤษฎีและใบงานเรขาคณิตวิเคราะห์ เฟสเซอร์ ตัวแปรเชิงซ้อน แคลคูลัส อนุกรมฟูเรียร์ ลาปลาส และ Python
+
+    [➔ เข้าสู่บทเรียนและใบงาน](math/ch1.md)
+
 </div>
 
 ---
@@ -62,5 +78,5 @@
 ---
 
 <div align="center">
-  <img src="https://hits.sh/kru-sittidej.github.io.svg?style=for-the-badge&label=ผู้เข้าชมเว็บไซต์&color=009688&labelColor=0f172a" alt="Visitor Counter">
+  <img src="https://hits.sh/kru-sittidej.github.io.svg?style=for-the-badge&label=Visitors&color=009688&labelColor=0f172a" alt="Visitor Counter">
 </div>
