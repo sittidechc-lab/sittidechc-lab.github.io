@@ -3,7 +3,6 @@
   <h1>ครูสิทธิเดช ไชยทองพันธ์</h1>
   <p><strong>แผนกวิชาช่างไฟฟ้ากำลัง | วิทยาลัยเทคนิคสกลนคร</strong></p>
   <p>คลังสื่อการสอน เอกสารประกอบการเรียน ใบงานปฏิบัติการ และซอฟต์แวร์เพื่อการศึกษา</p>
-
 </div>
 
 ---
@@ -87,5 +86,5 @@
 ---
 
 <div align="center">
-  <img src="https://hits.sh/kru-sittidej.github.io.svg?style=for-the-badge&label=Visitors&color=009688&labelColor=0f172a" alt="Visitor Counter">
+  <img src="https://hits.sh" alt="Visitor Counter">
 </div>
