@@ -1,2 +1,9 @@
-<h1>เฉลยข้อสอบวัดผลปลายภาคเรียน: การออกแบบระบบไฟฟ้าจากเซลล์แสงอาทิตย์ (30104-2065)</h1>
-<p>อยู่ระหว่างอัปโหลดลิงก์เอกสาร...</p>
+<h1>ข้อสอบปลายภาคและเฉลย (บทที่ 8-15)</h1>
+
+<p><strong>รายวิชา:</strong> การออกแบบระบบไฟฟ้าจากเซลล์แสงอาทิตย์ (30104-2065) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
+
+<p><a href="https://drive.google.com/uc?export=download&id=106R-ThUY26jlEbs505EdVNMvVdPvaftV" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ข้อสอบปลายภาคและเฉลย (บทที่ 8-15) (PDF)</a></p>
+
+<hr>
+
+<iframe src="https://drive.google.com/file/d/106R-ThUY26jlEbs505EdVNMvVdPvaftV/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
