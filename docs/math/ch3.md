@@ -1,2 +1,9 @@
-<h1>บทที่ 3: คณิตศาสตร์ไฟฟ้า (30104-2009)</h1>
-<p>อยู่ระหว่างอัปโหลดเอกสารประกอบการสอน...</p>
+<h1>บทที่ 3: เวกเตอร์และแผนผังเฟสเซอร์ (Vectors & Phasors)</h1>
+
+<p><strong>รายวิชา:</strong> คณิตศาสตร์ไฟฟ้า (30104-2009) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
+
+<p><a href="https://drive.google.com/uc?export=download&id=1Ag5_C14P6hdgzPVFGrvRbHhSTKugPoiD" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์บทที่ 3 (PDF)</a></p>
+
+<hr>
+
+<iframe src="https://drive.google.com/file/d/1Ag5_C14P6hdgzPVFGrvRbHhSTKugPoiD/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
