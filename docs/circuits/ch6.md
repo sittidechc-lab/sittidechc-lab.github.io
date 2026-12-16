@@ -1,15 +1,9 @@
-# บทที่ 6 วงจรออปแอมป์ (Operational Amplifier)
+<h1>บทที่ 6: วงจรออปแอมป์ (Operational Amplifier)</h1>
 
-**รายวิชา:** วงจรไฟฟ้า (รหัสวิชา 30104-2002) | **ระดับชั้น:** ปวส. แผนกวิชาไฟฟ้า วิทยาลัยเทคนิคสกลนคร  
-**ผู้สอน:** ครูสิทธิเดช ไชยทองพันธ์
+<p><strong>รายวิชา:</strong> วงจรไฟฟ้า (30104-2002) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
 
----
+<p><a href="https://drive.google.com/uc?export=download&id=15IhjUSSqL58beAjrHo7OOdJeFpEKzlJq" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์บทที่ 6 (PDF)</a></p>
 
-## เอกสารประกอบการสอน ภาคทฤษฎี บทที่ 6
+<hr>
 
-[📥 ดาวน์โหลดไฟล์ PDF](https://google.com15IhjUSSqL58beAjrHo7OOdJeFpEKzlJq){ .md-button .md-button--primary }
-[👁️ เปิดดูเอกสารในแท็บใหม่](https://google.com15IhjUSSqL58beAjrHo7OOdJeFpEKzlJq/view){ .md-button }
-
-<br><br>
-
-<iframe src='https://google.com15IhjUSSqL58beAjrHo7OOdJeFpEKzlJq/preview' width='100%' height='800' allow='autoplay' style='border: 1px solid #cbd5e1; border-radius: 8px;'></iframe>
+<iframe src="https://drive.google.com/file/d/15IhjUSSqL58beAjrHo7OOdJeFpEKzlJq/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
