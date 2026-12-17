@@ -4,6 +4,6 @@
 
 ---
 
-[📥 เปิด / ดาวน์โหลดเอกสารใบความรู้ที่ 2 (PDF)](https://google.com1IxJEyUBwKlOYYxSEEqqO4FtSj860MIQ5/view?usp=sharing){: .md-button .md-button--primary target="_blank" }
+[📥 เปิด / ดาวน์โหลดเอกสารใบความรู้ที่ 2 (PDF)](https://https://google.com/1IxJEyUBwKlOYYxSEEqqO4FtSj860MIQ5/view?usp=sharing){: .md-button .md-button--primary target="_blank" }
 
-<iframe src="https://google.com1IxJEyUBwKlOYYxSEEqqO4FtSj860MIQ5/preview" width="100%" height="820" allow="autoplay" style="border: 1px solid #ccc; border-radius: 8px; margin-top: 16px;"></iframe>
+<iframe src="https://https://google.com/1IxJEyUBwKlOYYxSEEqqO4FtSj860MIQ5/preview" width="100%" height="820" allow="autoplay" style="border: 1px solid #ccc; border-radius: 8px; margin-top: 16px;"></iframe>
