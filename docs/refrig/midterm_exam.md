@@ -1,3 +1,9 @@
-# เอกสารรายวิชา 30104-0005 เครื่องทำความเย็นและปรับอากาศ
+<h1>ข้อสอบกลางภาคเรียน (หน่วยที่ 1-8)</h1>
 
-*อยู่ระหว่างอัปโหลดเอกสาร PDF...*
+<p><strong>รายวิชา:</strong> เครื่องทำความเย็นและปรับอากาศ (30104-0005) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
+
+<p><a href="https://drive.google.com/uc?export=download&id=1bxYpWLWxP7mGrY36DewAGA_URTpDnF4L" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ข้อสอบกลางภาคเรียน (หน่วยที่ 1-8) (PDF)</a></p>
+
+<hr>
+
+<iframe src="https://drive.google.com/file/d/1bxYpWLWxP7mGrY36DewAGA_URTpDnF4L/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
