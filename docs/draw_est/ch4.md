@@ -1,9 +1,9 @@
-# ใบความรู้ที่ 4: การเขียนแบบระบบไฟฟ้าแสงสว่างและระบบไฟฟ้ากำลัง
+<h1>บทที่ 4: การเขียนแบบระบบไฟฟ้าแสงสว่างและระบบไฟฟ้ากำลัง</h1>
 
-**รายวิชา:** 30104-0002 การเขียนแบบไฟฟ้าและประมาณราคา (1-3-2) | **ผู้สอน:** ครูสิทธิเดช ไชยทองพันธ์
+<p><strong>รายวิชา:</strong> การเขียนแบบไฟฟ้าและประมาณราคา (30104-0002) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
 
----
+<p><a href="https://drive.google.com/uc?export=download&id=1cRcbSKLsko0xmgixpsOJyOraY8cWRPbQ" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์บทที่ 4 (PDF)</a></p>
 
-[📥 เปิด / ดาวน์โหลดเอกสารใบความรู้ที่ 4 (PDF)](https://https://google.com/1cRcbSKLsko0xmgixpsOJyOraY8cWRPbQ/view?usp=sharing){: .md-button .md-button--primary target="_blank" }
+<hr>
 
-<iframe src="https://https://google.com/1cRcbSKLsko0xmgixpsOJyOraY8cWRPbQ/preview" width="100%" height="820" allow="autoplay" style="border: 1px solid #ccc; border-radius: 8px; margin-top: 16px;"></iframe>
+<iframe src="https://drive.google.com/file/d/1cRcbSKLsko0xmgixpsOJyOraY8cWRPbQ/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>

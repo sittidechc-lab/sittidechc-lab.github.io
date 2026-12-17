@@ -1,9 +1,9 @@
-# ใบความรู้ที่ 1: หลักการเขียนแบบและสัญลักษณ์ทางไฟฟ้าตามมาตรฐานสากล
+<h1>บทที่ 1: หลักการเขียนแบบและสัญลักษณ์ทางไฟฟ้าตามมาตรฐานสากล</h1>
 
-**รายวิชา:** 30104-0002 การเขียนแบบไฟฟ้าและประมาณราคา (1-3-2) | **ผู้สอน:** ครูสิทธิเดช ไชยทองพันธ์
+<p><strong>รายวิชา:</strong> การเขียนแบบไฟฟ้าและประมาณราคา (30104-0002) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
 
----
+<p><a href="https://drive.google.com/uc?export=download&id=1D0-VZ2tQDnPpKpLiAj6HFGMvduBxxjUT" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์บทที่ 1 (PDF)</a></p>
 
-[📥 เปิด / ดาวน์โหลดเอกสารใบความรู้ที่ 1 (PDF)](https://https://google.com/1D0-VZ2tQDnPpKpLiAj6HFGMvduBxxjUT/view?usp=sharing){: .md-button .md-button--primary target="_blank" }
+<hr>
 
-<iframe src="https://https://google.com/1D0-VZ2tQDnPpKpLiAj6HFGMvduBxxjUT/preview" width="100%" height="820" allow="autoplay" style="border: 1px solid #ccc; border-radius: 8px; margin-top: 16px;"></iframe>
+<iframe src="https://drive.google.com/file/d/1D0-VZ2tQDnPpKpLiAj6HFGMvduBxxjUT/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
