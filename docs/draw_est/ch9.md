@@ -1,3 +1,9 @@
-# ใบความรู้ บทที่ 9: การเขียนแบบไฟฟ้าและประมาณราคา (30104-0002)
+# ใบความรู้ที่ 9: หลักการประมาณราคาและคุณสมบัติวัสดุอุปกรณ์ไฟฟ้า
 
-*อยู่ระหว่างอัปโหลดเอกสารใบความรู้ PDF...*
+**รายวิชา:** 30104-0002 การเขียนแบบไฟฟ้าและประมาณราคา (1-3-2) | **ผู้สอน:** ครูสิทธิเดช ไชยทองพันธ์
+
+---
+
+[📥 เปิด / ดาวน์โหลดเอกสารใบความรู้ที่ 9 (PDF)](https://google.com1IbRl0Vcp6FEh5zD4G77_zvZfWvix-rsi/view?usp=sharing){: .md-button .md-button--primary target="_blank" }
+
+<iframe src="https://google.com1IbRl0Vcp6FEh5zD4G77_zvZfWvix-rsi/preview" width="100%" height="820" allow="autoplay" style="border: 1px solid #ccc; border-radius: 8px; margin-top: 16px;"></iframe>
