@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วิเคราะห์วงจร AC (1 เฟส / 3 เฟส) + สามเหลี่ยม S, P, Q + เวกเตอร์ + แก้ค่า PF + เลือกอุปกรณ์ป้องกัน</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; font-family: 'Prompt', Tahoma, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; }
+  .header {
+    background: #0f172a; color: #ffffff; text-align: center;
+    padding: 14px 16px 10px 16px;
+    border-bottom: 4px solid #2563eb;
+  }
+  .header-title { font-size: 1.15rem; font-weight: 700; }
+  .header-credit { font-size: 0.85rem; color: #38bdf8; font-weight: 600; margin-top: 4px; }
+  .container {
+    max-width: 1200px; margin: 14px auto; background: #ffffff;
+    border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 14px 16px;
+  }
+  .card-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 10px;
+  }
+  .input-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .input-group { display: flex; align-items: center; gap: 5px; }
+  .input-group label { font-size: 0.85rem; font-weight: 600; }
+  .input-group input, .input-group select {
+    padding: 5px 6px; text-align: center; font-weight: 700;
+    font-size: 0.92rem; border: 1.5px solid #94a3b8; border-radius: 5px;
+    background: #ffffff;
+  }
+  .input-group input { width: 72px; }
+  .btn {
+    border: none; border-radius: 5px; padding: 6px 13px; font-weight: 600;
+    font-size: 0.84rem; cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-green { background: #059669; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .preset-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;
+  }
+  .slider-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+  }
+  .slider-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 1; }
+  input[type=range] { flex: 1; min-width: 200px; max-width: 350px; accent-color: #2563eb; cursor: pointer; }
+  .pf-badge {
+    padding: 4px 12px; border-radius: 6px; font-weight: 700; font-size: 0.88rem;
+    border: 1px solid currentColor;
+  }
+  .canvas-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 10px; margin-bottom: 12px;
+  }
+  canvas {
+    width: 100%; height: auto; background: #f8fafc;
+    border: 1px solid #cbd5e1; border-radius: 8px; display: block;
+  }
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 10px;
+  }
+  .console-box {
+    background: #0f172a; color: #f8fafc; border-radius: 8px;
+    padding: 13px 16px; font-size: 0.89rem; line-height: 1.62;
+    border-left: 5px solid #2563eb;
+  }
+  .cap-box {
+    background: #064e3b; color: #ecfdf5; border-radius: 8px;
+    padding: 13px 16px; font-size: 0.89rem; line-height: 1.62;
+    border-left: 5px solid #10b981;
+  }
+  .console-title { color: #38bdf8; font-weight: 700; margin-bottom: 4px; }
+  .cap-title { color: #6ee7b7; font-weight: 700; margin-bottom: 4px; }
+  .step-table {
+    width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.81rem;
+    background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden;
+  }
+  .step-table th, .step-table td {
+    padding: 5px 6px; border: 1px solid rgba(255,255,255,0.2); text-align: center;
+  }
+  .step-table th { background: rgba(0,0,0,0.25); color: #fde047; font-weight: 700; }
+  .footer-credit {
+    text-align: center; margin-top: 12px; padding-top: 8px;
+    border-top: 1px solid #e2e8f0; font-size: 0.85rem;
+    color: #475569; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">วงจรไฟฟ้ากระแสสลับ (AC) 1 เฟส / 3 เฟส : ปรับมุมเฟสเรียลไทม์ + สามเหลี่ยม S, P, Q + แก้ค่า Power Factor</div>
+  <div class="header-credit">Programmed by Mr. Sittidech Chaithongphan</div>
+</div>
+
+<div class="container">
+  <!-- ส่วนที่ 1: ระบบไฟฟ้าและพารามิเตอร์ RLC -->
+  <div class="card-box">
+    <div class="input-row">
+      <div class="input-group">
+        <label>ระบบไฟฟ้า:</label>
+        <select id="sysPhase" onchange="onSystemChange()">
+          <option value="1">1 เฟส (220V/230V)</option>
+          <option value="3">3 เฟส (380V/400V)</option>
+        </select>
+      </div>
+      <div class="input-group"><label id="lblV">แรงดัน VLN (V):</label><input type="number" id="inV" value="220" step="any"></div>
+      <div class="input-group"><label>ความถี่ f (Hz):</label><input type="number" id="inF" value="50" step="any"></div>
+      <div class="input-group"><label>R (Ω/เฟส):</label><input type="number" id="inR" value="40" step="any"></div>
+      <div class="input-group"><label>XL (Ω/เฟส):</label><input type="number" id="inXL" value="50" step="any"></div>
+      <div class="input-group"><label>XC (Ω/เฟส):</label><input type="number" id="inXC" value="20" step="any"></div>
+      <button class="btn btn-primary" onclick="calcFromRLC()">คำนวณจาก R, XL, XC</button>
+    </div>
+    <div class="preset-row">
+      <span style="font-size:0.84rem;font-weight:700;color:#475569;">โหลดตัวอย่าง:</span>
+      <button class="btn" style="background:#fef3c7;color:#b45309;border:1px solid #f59e0b;" onclick="applyPreset(1,220,50,30,45,5)">1. มอเตอร์ 1 เฟส (220V)</button>
+      <button class="btn" style="background:#ffedd5;color:#c2410c;border:1px solid #f97316;" onclick="applyPreset(3,380,50,12,16,0)">2. มอเตอร์โรงงาน 3 เฟส (380V)</button>
+      <button class="btn" style="background:#dcfce7;color:#047857;border:1px solid #10b981;" onclick="applyPreset(1,220,50,40,20,20)">3. ฮีตเตอร์ (PF = 1.0)</button>
+      <button class="btn" style="background:#f3e8ff;color:#6d28d9;border:1px solid #8b5cf6;" onclick="applyPreset(1,220,50,30,10,50)">4. คาปาซิเตอร์ (Leading)</button>
+    </div>
+  </div>
+
+  <!-- ส่วนที่ 2: สไลเดอร์ปรับมุมเฟส Real-time -->
+  <div class="slider-box">
+    <div class="slider-controls">
+      <span style="font-size:0.87rem;font-weight:700;color:#1e3a8a;">🎛️ ปรับมุมเฟส θ (ตรึงกำลังรวม P คงที่):</span>
+      <input type="range" id="phaseSlider" min="-85" max="85" step="0.5" value="36.9" oninput="onSliderChange(this.value)">
+      <span id="pfBadge" class="pf-badge">PF = 0.800 (Lag)</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-amber" onclick="simulateTargetPF(0.95)">จำลองแก้ PF = 0.95</button>
+      <button class="btn btn-green" onclick="resetUnityPF()">รีเซ็ต PF = 1.0 (0°)</button>
+    </div>
+  </div>
+
+  <!-- ส่วนที่ 3: กราฟ 3 ช่อง -->
+  <div class="canvas-grid">
+    <canvas id="triCanvas" width="370" height="290"></canvas>
+    <canvas id="vecCanvas" width="340" height="290"></canvas>
+    <canvas id="waveCanvas" width="410" height="290"></canvas>
+  </div>
+
+  <!-- ส่วนที่ 4: กล่องสรุปผลวิเคราะห์ 2 คอลัมน์ -->
+  <div class="summary-grid">
+    <div class="console-box" id="outBox"></div>
+    <div class="cap-box" id="capBox"></div>
+  </div>
+
+  <!-- เครดิตผู้พัฒนาด้านล่าง -->
+  <div class="footer-credit">Programmed by Mr. Sittidech Chaithongphan</div>
+</div>
+
+<script>
+let fixedPWatt = 1000.0;
+
+function onSystemChange() {
+  const sys = parseInt(document.getElementById('sysPhase').value);
+  const inV = document.getElementById('inV');
+  const lblV = document.getElementById('lblV');
+  if (sys === 3) {
+    lblV.textContent = "แรงดันสาย VLL (V):";
+    if (parseFloat(inV.value) < 300) inV.value = 380;
+  } else {
+    lblV.textContent = "แรงดันเฟส VLN (V):";
+    if (parseFloat(inV.value) > 300) inV.value = 220;
+  }
+  calcFromRLC();
+}
+
+function applyPreset(sys, v, f, r, xl, xc) {
+  document.getElementById('sysPhase').value = sys;
+  document.getElementById('lblV').textContent = sys === 3 ? "แรงดันสาย VLL (V):" : "แรงดันเฟส VLN (V):";
+  document.getElementById('inV').value = v;
+  document.getElementById('inF').value = f;
+  document.getElementById('inR').value = r;
+  document.getElementById('inXL').value = xl;
+  document.getElementById('inXC').value = xc;
+  calcFromRLC();
+}
+
+function resetUnityPF() {
+  document.getElementById('phaseSlider').value = 0;
+  onSliderChange(0);
+}
+
+function simulateTargetPF(targetPf) {
+  const curTheta = parseFloat(document.getElementById('phaseSlider').value);
+  const targetDeg = Math.acos(targetPf) * 180 / Math.PI;
+  const newTheta = curTheta < 0 ? -targetDeg : targetDeg;
+  document.getElementById('phaseSlider').value = newTheta.toFixed(1);
+  onSliderChange(newTheta);
+}
+
+function calcFromRLC() {
+  const sys = parseInt(document.getElementById('sysPhase').value);
+  const v = parseFloat(document.getElementById('inV').value);
+  const f = parseFloat(document.getElementById('inF').value);
+  const r = parseFloat(document.getElementById('inR').value);
+  const xl = parseFloat(document.getElementById('inXL').value);
+  const xc = parseFloat(document.getElementById('inXC').value);
+  if (!(v > 0 && f > 0 && r > 0 && xl >= 0 && xc >= 0)) {
+    alert("กรุณากรอกค่าตัวเลขที่ถูกต้อง (V > 0, f > 0, R > 0 และ XL, XC ไม่ติดลบ)");
+    return;
+  }
+  const xNet = xl - xc;
+  const z = Math.hypot(r, xNet);
+  const vPhase = sys === 3 ? (v / Math.sqrt(3)) : v;
+  const iLine = vPhase / z;
+  const thetaDeg = Math.atan2(xNet, r) * 180 / Math.PI;
+  fixedPWatt = (sys === 3 ? 3 : 1) * (iLine * iLine) * r;
+  document.getElementById('phaseSlider').value = thetaDeg.toFixed(1);
+  updateVisuals(sys, v, f, fixedPWatt, thetaDeg);
+}
+
+function onSliderChange(val) {
+  const sys = parseInt(document.getElementById('sysPhase').value);
+  let v = parseFloat(document.getElementById('inV').value);
+  let f = parseFloat(document.getElementById('inF').value);
+  if (!(v > 0)) v = sys === 3 ? 380 : 220;
+  if (!(f > 0)) f = 50;
+  updateVisuals(sys, v, f, fixedPWatt, parseFloat(val));
+}
+
+function recommendCapacitorSteps(reqKvar) {
+  const stdSizes = [50, 30, 25, 20, 15, 10, 5, 2.5, 1];
+  if (reqKvar <= 0.5) return [{ size: 1, count: 1 }];
+  let rem = reqKvar;
+  const steps = [];
+  for (const s of stdSizes) {
+    if (rem >= s * 0.85) {
+      const cnt = Math.max(1, Math.floor(rem / s));
+      steps.push({ size: s, count: cnt });
+      rem -= cnt * s;
+      if (rem < 0.6) break;
+    }
+  }
+  if (steps.length === 0) steps.push({ size: 1, count: 1 });
+  return steps;
+}
+
+function selectProtectionDevices(stepKvar, sys, vRms) {
+  // กระแสพิกัดคาปาซิเตอร์ Ic = Qc / (sqrt(3)*VLL) สำหรับ 3 เฟส หรือ Qc / VLN สำหรับ 1 เฟส
+  const vDenom = sys === 3 ? (Math.sqrt(3) * vRms) : vRms;
+  const ic = (stepKvar * 1000.0) / vDenom;
+
+  // มาตรฐาน IEC 60831 / วสท.: HRC Fuse >= 1.6 ถึง 2.0 เท่าของ Ic (ใช้ 1.65 * Ic)
+  const stdFuses = [2, 4, 6, 10, 16, 20, 25, 32, 35, 40, 50, 63, 80, 100, 125, 160, 200];
+  const minFuse = ic * 1.65;
+  const fuseRating = stdFuses.find(f => f >= minFuse) || Math.ceil(minFuse);
+
+  // Capacitor Duty Contactor (AC-6b) พิกัดกระแสต่อเนื่อง >= 1.35 * Ic และพิกัด kVAR ที่ 400V
+  const stdContactorKvar = [5, 10, 12.5, 15, 16.7, 20, 25, 30, 40, 50, 60, 75, 80];
+  const stdContactorAmp = [9, 12, 16, 18, 25, 32, 40, 50, 65, 80, 95, 115, 150];
+  const minContAmp = ic * 1.35;
+  const contKvar = stdContactorKvar.find(k => k >= stepKvar) || stepKvar;
+  const contAmp = stdContactorAmp.find(a => a >= minContAmp) || Math.ceil(minContAmp);
+
+  return { ic, fuseRating, contKvar, contAmp };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width=3) {
+  const headlen = 10;
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function updateVisuals(sys, vRms, freq, pWatt, thetaDeg) {
+  const thetaRad = thetaDeg * Math.PI / 180;
+  const pf = Math.cos(thetaRad);
+  const sVa = pWatt / Math.max(pf, 1e-4);
+  const qVar = pWatt * Math.tan(thetaRad);
+
+  const vFactor = sys === 3 ? (Math.sqrt(3) * vRms) : vRms;
+  const iRms = sVa / vFactor;
+  const iMinIdeal = pWatt / vFactor;
+  const extraPct = ((iRms - iMinIdeal) / iMinIdeal) * 100;
+
+  let loadType, pfStatus, qColor, badgeBg, badgeFg, modeTag;
+  if (Math.abs(thetaDeg) <= 1.0) {
+    loadType = "โหลดอุดมคติ / เรโซแนนซ์ (Unity PF)";
+    pfStatus = "PF = 1.000 (ดีเยี่ยม! ไม่มีกำลังสูญเสียรีแอกทีฟ)";
+    qColor = "#059669"; badgeBg = "#dcfce7"; badgeFg = "#047857"; modeTag = "Unity";
+  } else if (thetaDeg > 1.0) {
+    loadType = "โหลดเหนี่ยวนำ (Inductive - กระแสล้าหลัง)";
+    pfStatus = `PF = ${pf.toFixed(3)} Lagging (I ล้าหลัง V ${thetaDeg.toFixed(1)}°)`;
+    qColor = "#d97706"; badgeBg = "#fef3c7"; badgeFg = "#b45309"; modeTag = "Lag";
+  } else {
+    loadType = "โหลดเก็บประจุ (Capacitive - กระแสนำหน้า)";
+    pfStatus = `PF = ${pf.toFixed(3)} Leading (I นำหน้า V ${Math.abs(thetaDeg).toFixed(1)}°)`;
+    qColor = "#7c3aed"; badgeBg = "#f3e8ff"; badgeFg = "#6d28d9"; modeTag = "Lead";
+  }
+
+  const badge = document.getElementById('pfBadge');
+  badge.textContent = `PF = ${pf.toFixed(3)} (${modeTag})`;
+  badge.style.background = badgeBg; badge.style.color = badgeFg;
+
+  let impactMsg = "";
+  if (pf >= 0.95) {
+    impactMsg = "✅ <b>[PF ดีมาก (≥ 0.95)]</b> : กระแสไฟฟ้าต่ำสุด ประหยัดพลังงาน สายไฟไม่ร้อน และไม่เสียค่าปรับ PF";
+  } else if (pf >= 0.80) {
+    impactMsg = `⚠️ <b>[PF ปานกลาง (0.80 - 0.94)]</b> : กระแสสูงกว่าปกติ +${extraPct.toFixed(1)}% เริ่มมีกำลังสูญเสีย Q ในสายส่ง`;
+  } else {
+    impactMsg = `🚨 <b>[PF ต่ำมาก (< 0.80)]</b> : กระแสพุ่งสูงเกินจำเป็น +${extraPct.toFixed(1)}%! หม้อแปลง/สายไฟรับภาระหนัก เสียค่าปรับ PF`;
+  }
+
+  const sysLabel = sys === 3 ? `ระบบ 3 เฟส (VLL = ${vRms} V)` : `ระบบ 1 เฟส (VLN = ${vRms} V)`;
+  const curLabel = sys === 3 ? "กระแสสายจริง (IL)" : "กระแสจริง (Irms)";
+
+  document.getElementById('outBox').innerHTML = `
+    <div class="console-title">=== วิเคราะห์ผลกระทบ Power Factor [${sysLabel}] ===</div>
+    <div style="margin-bottom:6px;">${impactMsg}</div>
+    <div class="console-title">=== กำลังไฟฟ้ารวม (P รวม = ${pWatt.toLocaleString('en-US',{maximumFractionDigits:1})} W คงที่) ===</div>
+    <div>• <b>P รวม</b> = ${pWatt.toLocaleString('en-US',{maximumFractionDigits:1})} W (${(pWatt/1000).toFixed(2)} kW) &nbsp;|&nbsp; <b>Q รวม</b> = ${(qVar>=0?'+':'')+qVar.toLocaleString('en-US',{maximumFractionDigits:1})} VAR (${(qVar/1000).toFixed(2)} kVAR)</div>
+    <div>• <b>S รวม</b> = ${sVa.toLocaleString('en-US',{maximumFractionDigits:1})} VA (${(sVa/1000).toFixed(2)} kVA)</div>
+    <div>• <b>${curLabel}</b> = <span style="color:#fde047;font-weight:700;">${iRms.toFixed(2)} A</span> (อุดมคติ PF=1.0 คือ ${iMinIdeal.toFixed(2)} A ➔ สูงขึ้น <b>+${extraPct.toFixed(1)}%</b>)</div>
+  `;
+
+  // คำนวณ Capacitor Bank + สเต็ปมาตรฐาน + ฟิวส์ HRC และ Capacitor Duty Contactor
+  let capHtml = `<div class="cap-title">=== 🔋 ออกแบบ Capacitor Bank & อุปกรณ์ป้องกัน [${sysLabel}] ===</div>`;
+  if (thetaDeg <= 1.0) {
+    capHtml += `
+      <div>• ปัจจุบันโหลดไม่ได้มีสภาวะเหนี่ยวนำล้าหลัง (Lagging) หรือมีค่า <b>PF ≥ 0.95</b> อยู่แล้ว</div>
+      <div>• <b>ไม่จำเป็นต้องติดตั้งคาปาซิเตอร์เพิ่ม</b> (การต่อเพิ่มอาจเกิด Over-compensation)</div>
+    `;
+  } else if (pf >= 0.95) {
+    const qc100 = qVar;
+    const c100_uF = (qc100 / (2 * Math.PI * freq * vRms * vRms)) * 1e6;
+    capHtml += `
+      <div>✅ ค่าปัจจุบัน <b>PF = ${pf.toFixed(3)}</b> ผ่านเกณฑ์มาตรฐานการไฟฟ้า (≥ 0.95) แล้ว</div>
+      <div>• หากต้องการชดเชยถึง <b>PF = 1.00</b> ใช้ Qc รวม = <b>${(qc100/1000).toFixed(2)} kVAR</b> (${sys===3 ? 'C ต่อเดลต้า = ' + (c100_uF/3).toFixed(2) + ' µF/เฟส' : 'C = ' + c100_uF.toFixed(2) + ' µF'})</div>
+    `;
+  } else {
+    const thetaTarget95 = Math.acos(0.95);
+    const qTarget95 = pWatt * Math.tan(thetaTarget95);
+    const qc95 = qVar - qTarget95;
+    const qc95Kvar = qc95 / 1000.0;
+
+    const cSingle_uF = (qc95 / (2 * Math.PI * freq * vRms * vRms)) * 1e6;
+    const cDeltaPerPhase_uF = cSingle_uF / 3.0;
+
+    const sNew95 = pWatt / 0.95;
+    const iNew95 = sNew95 / vFactor;
+    const iSaved = iRms - iNew95;
+
+    const steps = recommendCapacitorSteps(qc95Kvar);
+    let totalRecKvar = 0;
+    let tableRows = "";
+    steps.forEach((st, idx) => {
+      totalRecKvar += st.size * st.count;
+      const dev = selectProtectionDevices(st.size, sys, vRms);
+      tableRows += `
+        <tr>
+          <td>สเต็ป ${idx+1}</td>
+          <td><b>${st.size} kVAR</b> (×${st.count})</td>
+          <td>${dev.ic.toFixed(2)} A</td>
+          <td><b>${dev.fuseRating} A</b> (gG)</td>
+          <td><b>${dev.contKvar} kVAR</b> (${dev.contAmp}A)</td>
+        </tr>
+      `;
+    });
+
+    capHtml += `
+      <div>🎯 <b>แก้ PF ${pf.toFixed(3)} ➔ 0.95 :</b> Qc = <span style="color:#fde047;font-weight:700;">${qc95Kvar.toFixed(2)} kVAR</span> | ${sys === 3
+        ? `C (Delta) = <span style="color:#fde047;font-weight:700;">${cDeltaPerPhase_uF.toFixed(2)} µF/เฟส</span>`
+        : `C = <span style="color:#fde047;font-weight:700;">${cSingle_uF.toFixed(2)} µF</span>`
+      } | ลดกระแส <b>${iSaved.toFixed(2)} A</b></div>
+      <div style="margin-top:4px;font-size:0.83rem;color:#a7f3d0;">📦 <b>ตารางจัดสเต็ปมาตรฐาน (รวม ${totalRecKvar.toFixed(1)} kVAR) และอุปกรณ์ป้องกันตามมาตรฐาน วสท./IEC:</b></div>
+      <table class="step-table">
+        <thead>
+          <tr>
+            <th>ชุดที่</th>
+            <th>ขนาดสเต็ป</th>
+            <th>กระแส Ic</th>
+            <th>HRC Fuse (≥1.65Ic)</th>
+            <th>Cap. Contactor (AC-6b)</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    `;
+  }
+  document.getElementById('capBox').innerHTML = capHtml;
+
+  drawPowerTriangle(pWatt, qVar, sVa, thetaDeg, pf, qColor);
+  drawPhasorVector(vRms, iRms, iMinIdeal, thetaRad, thetaDeg, qColor, sys);
+  drawWaveform(thetaRad, thetaDeg, iRms, iMinIdeal, pfStatus, qColor);
+}
+
+function drawPowerTriangle(p, q, s, thetaDeg, pf, qColor) {
+  const c = document.getElementById('triCanvas');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.font = "bold 12px Prompt, sans-serif"; ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+  ctx.fillText("1. สามเหลี่ยมกำลังไฟฟ้า (P คงที่, Q และ S ขยายตามมุม)", c.width/2, 20);
+
+  const x0 = 45, y0 = 160, baseW = 165;
+  const rawDy = baseW * Math.tan(thetaDeg * Math.PI / 180) * 0.65;
+  const dy = Math.max(Math.min(rawDy, 112), -112);
+  const xEnd = x0 + baseW, yEnd = y0 - dy;
+
+  ctx.fillStyle = "#eff6ff";
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xEnd, y0); ctx.lineTo(xEnd, yEnd); ctx.closePath(); ctx.fill();
+
+  if (Math.abs(thetaDeg) > 1.0) {
+    const r = 38;
+    const ang = Math.atan2(yEnd - y0, xEnd - x0);
+    ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x0, y0, r, 0, ang, ang < 0); ctx.stroke();
+    ctx.fillStyle = "#dc2626"; ctx.textAlign = "left";
+    ctx.fillText(`θ=${Math.abs(thetaDeg).toFixed(1)}°`, x0 + r + 6, y0 + (ang < 0 ? -8 : 16));
+  }
+
+  drawArrow(ctx, x0, y0, xEnd, y0, "#059669", 3);
+  ctx.fillStyle = "#047857"; ctx.textAlign = "center";
+  ctx.fillText(`P = ${(p/1000).toFixed(2)} kW (คงที่)`, (x0+xEnd)/2, y0 + (q >= 0 ? 18 : -10));
+
+  if (Math.abs(thetaDeg) > 0.5) {
+    drawArrow(ctx, xEnd, y0, xEnd, yEnd, qColor, 3);
+    ctx.fillStyle = qColor; ctx.textAlign = "left";
+    ctx.fillText(`Q=${(Math.abs(q)/1000).toFixed(2)}`, xEnd + 8, (y0+yEnd)/2 - 4);
+    ctx.fillText(`kVAR`, xEnd + 8, (y0+yEnd)/2 + 12);
+  }
+
+  drawArrow(ctx, x0, y0, xEnd, yEnd, "#2563eb", 3);
+  ctx.fillStyle = "#1d4ed8"; ctx.textAlign = "center";
+  ctx.fillText(`S=${(s/1000).toFixed(2)}kVA`, (x0+xEnd)/2 - 14, (y0+yEnd)/2 + (q >= 0 ? -12 : 20));
+
+  ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+  ctx.fillText(`PF = cos(${Math.abs(thetaDeg).toFixed(1)}°) = ${pf.toFixed(3)}`, c.width/2, 276);
+}
+
+function drawPhasorVector(vRms, iRms, iMinIdeal, thetaRad, thetaDeg, qColor, sys) {
+  const c = document.getElementById('vecCanvas');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.font = "bold 12px Prompt, sans-serif"; ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+  ctx.fillText(`2. เวกเตอร์เฟสเซอร์ (${sys===3?'3 เฟส':'1 เฟส'} : I ยาวขึ้นเมื่อ PF ต่ำ)`, c.width/2, 20);
+
+  const cx = 105, cy = 152;
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx-85, cy); ctx.lineTo(cx+145, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy-105); ctx.lineTo(cx, cy+105); ctx.stroke();
+
+  ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle = "#e2e8f0";
+  ctx.beginPath(); ctx.arc(cx, cy, 85, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+
+  const vLen = 115;
+  drawArrow(ctx, cx, cy, cx + vLen, cy, "#dc2626", 3.5);
+  ctx.fillStyle = "#dc2626"; ctx.textAlign = "left";
+  ctx.fillText(`V (${vRms}V)`, cx + vLen + 6, cy - 8);
+
+  const baseILen = 60;
+  ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + baseILen, cy - 3); ctx.stroke(); ctx.restore();
+
+  const ratio = Math.min(iRms / Math.max(iMinIdeal, 1e-6), 2.35);
+  const iLen = baseILen * ratio;
+  const ix = cx + iLen * Math.cos(thetaRad);
+  const iy = cy + iLen * Math.sin(thetaRad);
+  drawArrow(ctx, cx, cy, ix, iy, qColor, 3.5);
+
+  ctx.fillStyle = qColor; ctx.textAlign = "left";
+  const ldy = thetaDeg >= 0 ? 14 : -14;
+  ctx.fillText(`I=${iRms.toFixed(2)}A`, ix + 6, iy + ldy);
+  ctx.fillText(`(${(-thetaDeg>=0?'+':'')+(-thetaDeg).toFixed(1)}°)`, ix + 6, iy + ldy + 15);
+
+  if (Math.abs(thetaDeg) > 1.0) {
+    const r = 38;
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, thetaRad, thetaRad < 0); ctx.stroke();
+    const mid = thetaRad / 2;
+    ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+    ctx.fillText(`θ=${Math.abs(thetaDeg).toFixed(1)}°`, cx + (r+24)*Math.cos(mid), cy + (r+24)*Math.sin(mid));
+  }
+
+  ctx.fillStyle = qColor; ctx.textAlign = "center";
+  ctx.fillText(`กระแสจริง ${iRms.toFixed(2)} A (อุดมคติ ${iMinIdeal.toFixed(2)} A)`, c.width/2, 276);
+}
+
+function drawWaveform(thetaRad, thetaDeg, iRms, iMinIdeal, pfStatus, qColor) {
+  const c = document.getElementById('waveCanvas');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.font = "bold 12px Prompt, sans-serif"; ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+  ctx.fillText("3. กราฟคลื่น V(t) และ I(t) (แอมพลิจูด I สูงขึ้นเมื่อ PF ต่ำ)", c.width/2, 20);
+
+  const midY = 155, xStart = 35, xEnd = 385, width = xEnd - xStart;
+  ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(xStart, midY); ctx.lineTo(xEnd, midY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(xStart, 54); ctx.lineTo(xStart, 248); ctx.stroke();
+
+  const ratio = Math.min(iRms / Math.max(iMinIdeal, 1e-6), 2.1);
+  const iAmp = 42 * ratio;
+  const totalRad = 3 * Math.PI, steps = 180;
+
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let s = 0; s <= steps; s++) {
+    const frac = s / steps, x = xStart + frac * width, ang = frac * totalRad;
+    const yv = midY - 68 * Math.sin(ang);
+    if (s === 0) ctx.moveTo(x, yv); else ctx.lineTo(x, yv);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = qColor; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let s = 0; s <= steps; s++) {
+    const frac = s / steps, x = xStart + frac * width, ang = frac * totalRad;
+    const yi = midY - iAmp * Math.sin(ang - thetaRad);
+    if (s === 0) ctx.moveTo(x, yi); else ctx.lineTo(x, yi);
+  }
+  ctx.stroke();
+
+  const xVPeak = xStart + ((Math.PI / 2) / totalRad) * width;
+  const xIPeak = xStart + (((Math.PI / 2) + thetaRad) / totalRad) * width;
+  ctx.save(); ctx.setLineDash([3,2]); ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(xVPeak, midY-70); ctx.lineTo(xVPeak, 60); ctx.stroke(); ctx.restore();
+
+  if (Math.abs(thetaDeg) > 2.0 && xIPeak >= xStart && xIPeak <= xEnd) {
+    ctx.save(); ctx.setLineDash([3,2]); ctx.strokeStyle = qColor; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xIPeak, midY-iAmp); ctx.lineTo(xIPeak, 60); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xVPeak, 66); ctx.lineTo(xIPeak, 66); ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
+    ctx.fillText(`θ=${Math.abs(thetaDeg).toFixed(1)}°`, (xVPeak+xIPeak)/2, 54);
+  }
+
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(45, 38); ctx.lineTo(70, 38); ctx.stroke();
+  ctx.fillStyle = "#dc2626"; ctx.textAlign = "left"; ctx.fillText("V(t)", 75, 42);
+
+  ctx.strokeStyle = qColor; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(125, 38); ctx.lineTo(150, 38); ctx.stroke();
+  ctx.fillStyle = qColor; ctx.textAlign = "left"; ctx.fillText("I(t)", 155, 42);
+
+  ctx.fillStyle = qColor; ctx.textAlign = "center";
+  ctx.fillText(pfStatus, c.width/2, 276);
+}
+
+calcFromRLC();
+</script>
+</body>
+</html>
