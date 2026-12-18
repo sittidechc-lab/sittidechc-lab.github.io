@@ -320,6 +320,12 @@ nav:
           - บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT: iot/ch14.md
           - บทที่ 15 โครงงานบูรณาการเทคโนโลยี IoT (Smart Home / Smart Farm Mini Project): iot/ch15.md
       - 6. วงจรไฟฟ้า (30104-2002):
+          - เอกสารผู้สอนและแผนการสอน:
+              - โครงการจัดการเรียนรู้ (Course Syllabus): circuits/plan.md
+              - แบบวิเคราะห์หลักสูตรรายวิชา: circuits/analysis.md
+              - แผนการจัดการเรียนรู้รายหน่วย (บทที่ 1-15): circuits/units.md
+              - สรุปสูตรสำคัญประจำรายวิชา (15 บท): circuits/formula_sheet.md
+              - คู่มือเฉลยแบบฝึกหัดท้ายบท (15 บท): circuits/exercise_key.md
           - แบบทดสอบและกระดาษคำตอบ:
               - คลังแบบทดสอบย่อยรายบท (Quiz 15 บท): circuits/quiz_bank.md
               - ข้อสอบกลางภาคเรียน (บทที่ 1-7): circuits/midterm_exam.md
