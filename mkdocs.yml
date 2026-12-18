@@ -834,4 +834,23 @@ nav:
               - บทที่ 14 ตัวเก็บประจุในไฟฟ้ากระแสตรง: dc_circuits/ch14.md
               - บทที่ 15 ตัวเหนี่ยวนำในไฟฟ้ากระแสตรง: dc_circuits/ch15.md
           - ข้อสอบ เฉลย และกระดาษคำตอบ: dc_circuits/exams.md
+      - 2. ดิจิทัลเบื้องต้น (20104-2020):
+          - หน้าหลักและเอกสารรายวิชา: basic_digital/index.md
+          - บทเรียนและใบงาน (15 บท):
+              - บทที่ 1 สัญญาณดิจิทัลและระบบเลขฐาน: basic_digital/ch1.md
+              - บทที่ 2 การแปลงเลขฐานและคำนวณเลขฐานสอง: basic_digital/ch2.md
+              - บทที่ 3 รหัสไบนารีและบิตตรวจสอบพาริตี: basic_digital/ch3.md
+              - บทที่ 4 ลอจิกเกตพื้นฐานและแผนภาพเวลา: basic_digital/ch4.md
+              - บทที่ 5 ยูนิเวอร์แซลเกตและเกตพิเศษ: basic_digital/ch5.md
+              - บทที่ 6 คู่มือไอซีดิจิทัล TTL และ CMOS: basic_digital/ch6.md
+              - บทที่ 7 กฎพีชคณิตบูลีนและเดอมอร์แกน: basic_digital/ch7.md
+              - บทที่ 8 แผนผังคาร์โนห์ (Karnaugh Map): basic_digital/ch8.md
+              - บทที่ 9 การออกแบบวงจรคอมบิเนชัน: basic_digital/ch9.md
+              - บทที่ 10 วงจรบวกเลขและวงจรเปรียบเทียบ: basic_digital/ch10.md
+              - บทที่ 11 Encoder, Decoder, MUX และ DEMUX: basic_digital/ch11.md
+              - บทที่ 12 วงจรแลตช์และฟลิปฟลอป: basic_digital/ch12.md
+              - บทที่ 13 วงจรเลื่อนข้อมูล (Shift Registers): basic_digital/ch13.md
+              - บทที่ 14 วงจรนับไม่เข้าจังหวะ (Ripple Counter): basic_digital/ch14.md
+              - บทที่ 15 วงจรนับเข้าจังหวะ (Synchronous Counter): basic_digital/ch15.md
+          - ข้อสอบ เฉลย และกระดาษคำตอบ: basic_digital/exams.md
   - ผลงานโปรแกรมที่พัฒนา: software.md
