@@ -814,4 +814,17 @@ nav:
               - สัปดาห์ที่ 13 วิเคราะห์ผลและสร้างกราฟ: project/ws13.md
               - สัปดาห์ที่ 14 จัดทำรายงานฉบับสมบูรณ์และโปสเตอร์: project/ws14.md
               - สัปดาห์ที่ 15 นิทรรศการและสอบ Final Defense: project/ws15.md
+  - รายวิชาที่สอน (ปวช.):
+      - 1. วงจรไฟฟ้ากระแสตรง (20104-2002):
+          - เอกสารผู้สอนและแผนการสอน:
+              - โครงการจัดการเรียนรู้ (Course Syllabus): dc_circuits/plan.md
+              - แบบวิเคราะห์หลักสูตรรายวิชา: dc_circuits/analysis.md
+              - แผนการจัดการเรียนรู้รายหน่วย (บทที่ 1-15): dc_circuits/units.md
+          - แบบทดสอบและกระดาษคำตอบ:
+              - ข้อสอบกลางภาคเรียน (หน่วยที่ 1-8): dc_circuits/midterm_exam.md
+              - เฉลยข้อสอบกลางภาคเรียน: dc_circuits/midterm_key.md
+              - กระดาษคำตอบกลางภาคเรียน: dc_circuits/midterm_sheet.md
+              - ข้อสอบปลายภาคเรียน (หน่วยที่ 9-15): dc_circuits/final_exam.md
+              - เฉลยข้อสอบปลายภาคเรียน: dc_circuits/final_key.md
+              - กระดาษคำตอบปลายภาคเรียน: dc_circuits/final_sheet.md
   - ผลงานโปรแกรมที่พัฒนา: software.md
