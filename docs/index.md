@@ -7,6 +7,10 @@
 
 ---
 
+![ตัวอย่างการจำลองวงจรและเขียนโปรแกรมควบคุม Raspberry Pi 4](assets/piforge_demo.png)
+
+---
+
 ## 📚 เลือกรายวิชาที่ต้องการศึกษา (ระดับ ปวส.)
 
 <div class="grid cards" markdown>
