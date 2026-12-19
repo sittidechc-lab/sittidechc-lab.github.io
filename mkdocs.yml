@@ -23,6 +23,11 @@ theme:
   features:
   - navigation.tabs
   - navigation.tabs.sticky
+  - navigation.top
+  - navigation.footer
+  - navigation.path
+  - search.suggest
+  - search.highlight
 markdown_extensions:
 - attr_list
 - md_in_html
