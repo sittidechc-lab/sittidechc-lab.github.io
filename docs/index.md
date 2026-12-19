@@ -153,6 +153,19 @@
 
 ---
 
+## 🎬 วิดีโอสาธิตการใช้งานโปรแกรมที่พัฒนา
+
+### 1. โปรแกรมออกแบบระบบไฟฟ้า DesignEEE27M
+
+<iframe width="100%" height="400" src="https://youtube.comV5e2_P4QNXw" frameborder="0" allowfullscreen></iframe>
+
+### 2. โปรแกรม SchoolPlannerV9.93 (จัดตารางเรียน-ตารางสอน สอศ.)
+
+<iframe width="100%" height="400" src="https://youtube.comH0oNXpk5ES8" frameborder="0" allowfullscreen></iframe>
+
+
+---
+
 <div align="center">
   <p><strong>📊 สถิติผู้เข้าชมเว็บไซต์</strong></p>
   <img src="https://hits.sh/kru-sittidej.github.io.svg?style=for-the-badge&label=VISITORS&color=009688&labelColor=0f172a" alt="Visitor Counter">
