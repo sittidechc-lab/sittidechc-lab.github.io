@@ -861,4 +861,4 @@ nav:
   - ผลงานโปรแกรมที่พัฒนา: software.md
   - คำสั่ง AutoLISP (AutoCAD):
       - หน้าหลักและวิธีใช้งาน (APPLOAD): autolisp/index.md
-      - 1. วางหลอดไฟลงในห้องอัตโนมัติ (SSPF): autolisp/lisp1.md
+      - 1. วาง Block โคมไฟลงในห้องอัตโนมัติ (PLACELAMPS): autolisp/lisp1.md
