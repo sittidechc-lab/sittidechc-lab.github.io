@@ -8,27 +8,27 @@ theme:
   logo: assets/profile.jpg
   favicon: assets/profile.jpg
   palette:
-    - scheme: default
-      primary: teal
-      accent: amber
-      toggle:
-        icon: material/brightness-7
-        name: สลับเป็นโหมดมืด
-    - scheme: slate
-      primary: teal
-      accent: amber
-      toggle:
-        icon: material/brightness-4
-        name: สลับเป็นโหมดสว่าง
-  features: []
-
+  - scheme: default
+    primary: teal
+    accent: amber
+    toggle:
+      icon: material/brightness-7
+      name: สลับเป็นโหมดมืด
+  - scheme: slate
+    primary: teal
+    accent: amber
+    toggle:
+      icon: material/brightness-4
+      name: สลับเป็นโหมดสว่าง
+  features:
+  - navigation.tabs
+  - navigation.tabs.sticky
 markdown_extensions:
-  - attr_list
-  - md_in_html
-  - pymdownx.superfences
-
+- attr_list
+- md_in_html
+- pymdownx.superfences
 extra_css:
-  - stylesheets/extra.css
+- stylesheets/extra.css
 
 nav:
   - หน้าแรก: index.md
