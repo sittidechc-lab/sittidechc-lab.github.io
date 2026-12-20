@@ -1,3 +1,8 @@
+---
+hide:
+  - navigation
+---
+
 <div align="center">
   <img src="assets/profile.jpg" width="160" height="160" style="border-radius:50%;border:4px solid #009688;">
   <h1>ครูสิทธิเดช ไชยทองพันธ์</h1>
