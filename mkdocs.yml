@@ -867,3 +867,4 @@ nav:
   - คำสั่ง AutoLISP (AutoCAD):
       - หน้าหลักและวิธีใช้งาน (APPLOAD): autolisp/index.md
       - 1. วาง Block โคมไฟลงในห้องอัตโนมัติ (PLACELAMPS): autolisp/lisp1.md
+      - 2. สร้าง Wipeout ให้กับวัตถุ Block (BLOCKWIPEOUT): autolisp/lisp2.md
