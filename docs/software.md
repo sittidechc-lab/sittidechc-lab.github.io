@@ -179,9 +179,13 @@
 
     [🚀 เปิดใช้งานออนไลน์](../apps/utilities/thai_holidays_2570_2579.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/utilities/thai_holidays_2570_2579.html){ .md-button download="thai_holidays_2570_2579.html" }
 
+
+-   ⚡ **เครื่องมือแปลง Excel ตารางโหลด เป็น AutoLISP (.lsp)**
+
+    ---
+
+    เลือกไฟล์ตารางโหลด `.xlsx` และแปลงเป็นไฟล์ `.lsp` สำหรับสร้างตาราง Panelboard และ Feeder Schedule ใน AutoCAD อัตโนมัติ
+
+    [➔ เปิดใช้งานโปรแกรมบนเว็บ](apps/utilities/excel_to_autolisp.html)
+
 </div>
-
-
-### ⚡ เครื่องมือแปลง Excel ตารางโหลด เป็น AutoLISP (.lsp)
-
-* **[เปิดใช้งานโปรแกรมแปลง Excel ตารางโหลด เป็น LoadSchedule.lsp (ใช้งานบนเว็บทันที)](apps/utilities/excel_to_autolisp.html)** — เลือกไฟล์ตารางโหลด `.xlsx` และแปลงเป็นไฟล์ `.lsp` สำหรับสร้างตาราง Panelboard และ Feeder Schedule ใน AutoCAD อัตโนมัติ
