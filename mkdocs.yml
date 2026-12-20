@@ -53,9 +53,11 @@ nav:
               - ใบงานที่ 2: design/ws2.md
           - บทที่ 3 สายไฟฟ้า:
               - เนื้อหาทฤษฎี บทที่ 3: design/ch3.md
+              - ตารางพิกัดกระแสสายไฟฟ้า: design/table3.md
               - ใบงานที่ 3: design/ws3.md
           - บทที่ 4 ท่อและทางเดินสาย (Conduit & Raceway):
               - เนื้อหาทฤษฎี บทที่ 4: design/ch4.md
+              - ตารางขนาดท่อร้อยสายไฟฟ้า: design/table4.md
               - ใบงานที่ 4: design/ws4.md
           - บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment):
               - เนื้อหาทฤษฎี บทที่ 5: design/ch5.md
@@ -65,12 +67,15 @@ nav:
               - ใบงานที่ 6: design/ws6.md
           - บทที่ 7 วงจรย่อยและสายป้อนไฟฟ้า (Branch Circuits & Feeders):
               - เนื้อหาทฤษฎี บทที่ 7: design/ch7.md
+              - ตารางประกอบการออกแบบระบบไฟฟ้า: design/table7.md
               - ใบงานที่ 7: design/ws7.md
           - บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders):
               - เนื้อหาทฤษฎี บทที่ 8: design/ch8.md
+              - ตารางพิกัดกระแสและอุปกรณ์ป้องกันมอเตอร์: design/table8.md
               - ใบงานที่ 8: design/ws8.md
           - บทที่ 9 การคำนวณโหลด (Load Calculation):
               - เนื้อหาทฤษฎี บทที่ 9: design/ch9.md
+              - ตารางประกอบการออกแบบระบบไฟฟ้า: design/table9.md
               - ใบงานที่ 9: design/ws9.md
           - บทที่ 10 วงจรประธาน (Service Circuit):
               - เนื้อหาทฤษฎี บทที่ 10: design/ch10.md
