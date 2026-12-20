@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แปลงไฟล์ Excel ตารางโหลด เป็น AutoLISP (LoadSchedule.lsp)</title>
+  <script src="https://sheetjs.com"></script>
+  <style>
+    body { font-family: 'Prompt', 'Tahoma', sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 20px; }
+    .card { max-width: 720px; margin: 20px auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 28px; }
+    h1 { font-size: 1.45rem; color: #0f766e; margin-top: 0; }
+    .sub { color: #64748b; font-size: 0.92rem; margin-bottom: 20px; }
+    .drop-zone { border: 2px dashed #0d9488; border-radius: 10px; padding: 28px; text-align: center; background: #f0fdfa; cursor: pointer; transition: 0.2s; }
+    .drop-zone:hover { background: #ccfbf1; }
+    select, button { font-family: inherit; font-size: 1rem; padding: 10px 16px; border-radius: 8px; }
+    select { width: 100%; border: 1px solid #cbd5e1; margin-top: 8px; background: #fff; }
+    .btn { background: #0f766e; color: #fff; border: none; font-weight: bold; cursor: pointer; width: 100%; margin-top: 16px; }
+    .btn:hover { background: #115e59; }
+    .step { margin-top: 18px; display: none; }
+    .status { margin-top: 16px; padding: 12px 16px; border-radius: 8px; display: none; font-size: 0.95rem; }
+    .ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; margin-top: 22px; padding: 14px; border-radius: 8px; font-size: 0.88rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⚡ เครื่องมือแปลง Excel ตารางโหลด เป็น AutoLISP (.lsp)</h1>
+    <div class="sub">พัฒนาโดย: ครูสิทธิเดช ไชยทองพันธ์ | แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร</div>
+    <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
+      <strong>📂 คลิกเพื่อเลือกไฟล์ตารางโหลด Excel (.xlsx)</strong><br>
+      <span style="font-size:0.85rem;color:#475569;">ประมวลผลในเครื่องของคุณทันที ไม่มีการอัปโหลดข้อมูลขึ้นเซิร์ฟเวอร์</span>
+      <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none">
+    </div>
+    <div id="sheetBox" class="step">
+      <label for="sheetSelect"><strong>เลือกชื่อ Sheet ที่เก็บข้อมูลตารางโหลด:</strong></label>
+      <select id="sheetSelect"></select>
+      <button id="genBtn" class="btn">📥 สร้างและดาวน์โหลดไฟล์ LoadSchedule.lsp</button>
+    </div>
+    <div id="statusBox" class="status"></div>
+    <div class="info">
+      <strong>วิธีใช้งานใน AutoCAD:</strong><br>
+      1. โหลดไฟล์ <code>LoadSchedule.lsp</code> ด้วยคำสั่ง <code>APPLOAD</code><br>
+      2. พิมพ์ <code>LOADSCHEDULE</code> เพื่อวางตาราง Panelboard Load Schedule (31 คอลัมน์)<br>
+      3. พิมพ์ <code>FEEDERSCHEDULE</code> เพื่อวางตาราง Feeder Schedule (13 คอลัมน์)
+    </div>
+  </div>
+  <script>
+    let workbook = null;
+    function escapeLispStr(text) {
+      if (text === null || text === undefined) return '';
+      let s = String(text).trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\P');
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        let code = s.charCodeAt(i);
+        out += code > 127 ? '\\U+' + code.toString(16).toUpperCase().padStart(4, '0') : s[i];
+      }
+      return out;
+    }
+    function formatNum(val) {
+      if (val === null || val === undefined) return '';
+      if (typeof val === 'number') return Number.isInteger(val) ? String(val) : val.toFixed(2);
+      let s = String(val).trim();
+      if (s === '') return '';
+      let f = Number(s);
+      return !isNaN(f) ? (Number.isInteger(f) ? String(Math.trunc(f)) : f.toFixed(2)) : s;
+    }
+    function parseSheetToTables(sheet) {
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      const panels = [], feederRows = [];
+      let currentPanel = null, inFeeder = false;
+      for (const rawRow of rows) {
+        const row = rawRow.map(c => (c === null || c === undefined) ? '' : String(c));
+        if (!row.some(c => c.trim() !== '')) continue;
+        const firstCol = (row[0] || '').trim();
+        if (firstCol === 'PANELBOARD LOAD SCHEDULE') {
+          inFeeder = false;
+          if (currentPanel) panels.push(currentPanel);
+          currentPanel = { header_info: [], circuits: [], summary: [] };
+          continue;
+        }
+        if (firstCol === 'FEEDER SCHEDULE') {
+          inFeeder = true;
+          if (currentPanel) { panels.push(currentPanel); currentPanel = null; }
+          feederRows.push(row.slice(0, 13));
+          continue;
+        }
+        if (inFeeder) feederRows.push(row.slice(0, 13));
+        else if (currentPanel !== null) {
+          if (currentPanel.header_info.length < 3 && firstCol === '') currentPanel.header_info.push(row.slice(0, 31));
+          else if (/^\d+$/.test(firstCol)) currentPanel.circuits.push(row.slice(0, 31).map(formatNum));
+          else if (['CONNECTED LOAD (VA)', '(kVA)', ''].includes(firstCol)) {
+            const joined = row.join('');
+            if (['CONNECTED LOAD', 'TOTAL', 'MAIN BREAKER', 'ใช้สายขนาด', 'ท่อ', 'หากระแสโหลด'].some(k => joined.includes(k))) {
+              currentPanel.summary.push(row.slice(0, 31).map(formatNum));
+            }
+          }
+        }
+      }
+      if (currentPanel) panels.push(currentPanel);
+      return { panels, feederRows };
+    }
+    function buildAutoLisp(sheetName) {
+      const sheet = workbook.Sheets[sheetName];
+      const { panels, feederRows } = parseSheetToTables(sheet);
+      const lines = [
+        ';; Auto-generated Load Schedule & Feeder Schedule from Sheet: ' + sheetName,
+        '(vl-load-com)',
+        '(defun create-acad-table (pt rows cols row_h col_w data_list merge_list col_widths / doc space tbl r c val m)',
+        '  (setq doc (vla-get-ActiveDocument (vlax-get-acad-object)))',
+        '  (setq space (if (= (getvar \'CVPORT) 1) (vla-get-PaperSpace doc) (vla-get-ModelSpace doc)))',
+        '  (setq tbl (vla-AddTable space (vlax-3d-point pt) rows cols row_h col_w))',
+        '  (vla-put-RegenerateTableSuppressed tbl :vlax-true)',
+        '  (if (vlax-method-applicable-p tbl \'UnmergeCells) (vl-catch-all-apply \'vla-UnmergeCells (list tbl 0 0 0 (1- cols))))',
+        '  (setq r 0)',
+        '  (foreach row_data data_list (setq c 0) (foreach cell_val row_data (if (< c cols) (progn (vla-SetText tbl r c (if (/= cell_val "") (strcat "{\\\\fTH Sarabun New|b0|i0|c222|p34;" cell_val "}") "")) (vla-SetCellTextHeight tbl r c (* row_h 0.42)) (vla-SetCellAlignment tbl r c 5))) (setq c (1+ c))) (setq r (1+ r)))',
+        '  (if col_widths (progn (setq c 0) (foreach w_mult col_widths (if (< c cols) (vla-SetColumnWidth tbl c (* row_h w_mult))) (setq c (1+ c)))))',
+        '  (foreach m merge_list (vl-catch-all-apply \'vla-MergeCells (list tbl (nth 0 m) (nth 1 m) (nth 2 m) (nth 3 m))))',
+        '  (vla-put-RegenerateTableSuppressed tbl :vlax-false) tbl)',
+        '(defun c:LOADSCHEDULE (/ pt row_h col_w panel_widths)',
+        '  (setq pt (getpoint "\\nClick insertion point for Panelboard Load Schedules: "))',
+        '  (if pt (progn (setq row_h (getreal "\\nEnter row height <8.0>: ")) (if (not row_h) (setq row_h 8.0)) (setq col_w (* row_h 3.0))',
+        '    (setq panel_widths \'(2.2 7.5 2.4 2.4 2.4 2.4 2.0 2.0 2.0 2.0 3.0 2.6 2.2 2.2 2.5 2.5 2.5 2.2 2.2 2.6 3.0 2.0 2.0 2.0 2.0 2.4 2.4 2.4 2.4 7.5 2.2))'
+      ];
+      panels.forEach((p, idx) => {
+        const tableData = [['PANELBOARD LOAD SCHEDULE'].concat(Array(30).fill(''))];
+        const infoCount = p.header_info.length;
+        p.header_info.forEach(hRow => {
+          const rc = hRow.concat(Array(Math.max(0, 31 - hRow.length)).fill(''));
+          if ((rc[29] || '').trim() && !(rc[25] || '').trim()) { rc[25] = rc[29]; rc[29] = ''; }
+          tableData.push(rc);
+        });
+        const rHdr1 = 1 + infoCount, rHdr2 = rHdr1 + 1;
+        tableData.push(['CKT\\PNo.','DESCRIPTION','CONNECTED LOAD (VA)','','','ICB','CIRCUIT BREAKER','','','','สายไฟ','','ท่อ','','DIAGRAM','','','ท่อ','','สายไฟ','','CIRCUIT BREAKER','','','','ICB','CONNECTED LOAD (VA)','','','DESCRIPTION','CKT\\PNo.']);
+        tableData.push(['','','fA','fB','fC','(A)','AT','AF','Ic\\P(kA)','POLE','ขนาด\\P(mm.2)','ชนิด','ขนาด\\P(mm.)','ชนิด','','','','ชนิด','ขนาด\\P(mm.)','ชนิด','ขนาด\\P(mm.2)','POLE','Ic\\P(kA)','AF','AT','(A)','fA','fB','fC','','']);
+        const rCktStart = rHdr2 + 1;
+        p.circuits.forEach(cRow => tableData.push(cRow.concat(Array(Math.max(0, 31 - cRow.length)).fill(''))));
+        const rCktEnd = rCktStart + p.circuits.length - 1, rSumStart = rCktEnd + 1;
+        p.summary.forEach(sRow => tableData.push(sRow.concat(Array(Math.max(0, 31 - sRow.length)).fill(''))));
+        const numRows = tableData.length, merges = [[0, 0, 0, 30]];
+        for (let rI = 1; rI < 1 + infoCount; rI++) { merges.push([rI, rI, 1, 13], [rI, rI, 25, 30]); }
+        merges.push([rHdr1,rHdr2,0,0],[rHdr1,rHdr2,1,1],[rHdr1,rHdr1,2,4],[rHdr1,rHdr1,6,9],[rHdr1,rHdr1,10,11],[rHdr1,rHdr1,12,13],[rHdr1,rHdr2,14,16],[rHdr1,rHdr1,17,18],[rHdr1,rHdr1,19,20],[rHdr1,rHdr1,21,24],[rHdr1,rHdr1,26,28],[rHdr1,rHdr2,29,29],[rHdr1,rHdr2,30,30]);
+        if (rCktEnd >= rCktStart) merges.push([rCktStart, rCktEnd, 14, 16]);
+        p.summary.forEach((sRow, sOff) => {
+          const rS = rSumStart + sOff, rt = sRow.join('');
+          if (rt.includes('CONNECTED LOAD (VA)') && rt.includes('TOTAL')) merges.push([rS,rS,0,1],[rS,rS,5,13],[rS,rS,29,30]);
+          else if (rt.includes('MAIN BREAKER')) merges.push([rS,rS,0,1],[rS,rS,5,13],[rS,rS,17,25]);
+          else if (rt.includes('TOTAL LOAD 3 PHASE') || rt.includes('ใช้สายขนาด')) merges.push([rS,rS,0,1],[rS,rS,2,4],[rS,rS,5,13],[rS,rS,14,16],[rS,rS,17,25],[rS,rS,26,28]);
+          else if (rt.includes('(kVA)') || rt.includes('ท่อ')) merges.push([rS,rS,0,1],[rS,rS,2,4],[rS,rS,5,13],[rS,rS,14,16],[rS,rS,17,25],[rS,rS,26,28],[rS,rS,29,30]);
+          else if (rt.includes('หากระแสโหลด')) merges.push([rS,rS,5,13],[rS,rS,14,16]);
+        });
+        lines.push('    (setq data_p \'(');
+        tableData.forEach(r => lines.push('      (' + r.map(c => '"' + escapeLispStr(c) + '"').join(' ') + ')'));
+        lines.push('    ))', '    (setq merges_p \'(');
+        merges.forEach(m => lines.push('      (' + m.join(' ') + ')'));
+        lines.push('    ))', '    (create-acad-table pt ' + numRows + ' 31 row_h col_w data_p merges_p panel_widths)', '    (setq pt (list (car pt) (- (cadr pt) (* row_h ' + (numRows + 5) + ')) 0.0))');
+      });
+      lines.push('    (princ "\\nSuccess! Panelboard Load Schedules created."))) (princ))');
+      lines.push('(defun c:FEEDERSCHEDULE (/ pt row_h col_w data_f merges_f feeder_widths)', '  (setq pt (getpoint "\\nClick insertion point for Feeder Schedule: "))', '  (if pt (progn (setq row_h (getreal "\\nEnter row height <8.0>: ")) (if (not row_h) (setq row_h 8.0)) (setq col_w (* row_h 3.5))', '    (setq feeder_widths \'(2.5 2.5 2.5 2.4 2.4 2.4 2.6 4.2 3.8 2.8 3.6 2.5 5.5))', '    (setq data_f \'(');
+      const fMerges = [];
+      feederRows.forEach((fRow, rIdx) => {
+        const fmt = fRow.map(formatNum);
+        while (fmt.length < 13) fmt.push('');
+        lines.push('      (' + fmt.map(c => '"' + escapeLispStr(c) + '"').join(' ') + ')');
+        const c0 = (fmt[0] || '').trim();
+        if (c0 === 'FEEDER SCHEDULE' || c0.startsWith('FOR ')) fMerges.push([rIdx, rIdx, 0, 12]);
+        else if (c0 === 'FEEDER') fMerges.push([rIdx,rIdx+1,0,0],[rIdx,rIdx+1,1,1],[rIdx,rIdx+1,2,2],[rIdx,rIdx,3,6],[rIdx,rIdx,8,9],[rIdx,rIdx,10,11],[rIdx,rIdx+1,12,12]);
+        else if (c0.startsWith('TOTAL CONNECTED')) fMerges.push([rIdx, rIdx, 0, 2]);
+        else if (c0 === 'DEMAND FACTOR') fMerges.push([rIdx, rIdx, 0, 5]);
+        else if (fmt.join('').includes('หากระแสโหลด')) fMerges.push([rIdx, rIdx, 3, 5]);
+      });
+      lines.push('    ))', '    (setq merges_f \'(');
+      fMerges.forEach(m => lines.push('      (' + m.join(' ') + ')'));
+      lines.push('    ))');
+      if (feederRows.length > 0) lines.push('    (create-acad-table pt ' + feederRows.length + ' 13 row_h col_w data_f merges_f feeder_widths)');
+      lines.push('    (princ "\\nSuccess! Feeder Schedule created."))) (princ))', '(princ "\\nLoaded LoadSchedule.lsp!") (princ)');
+      return { text: lines.join('\n'), panelCount: panels.length, feederCount: feederRows.length };
+    }
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          workbook = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+          const sel = document.getElementById('sheetSelect');
+          sel.innerHTML = '';
+          workbook.SheetNames.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name; opt.textContent = name;
+            sel.appendChild(opt);
+          });
+          document.getElementById('sheetBox').style.display = 'block';
+          document.getElementById('statusBox').style.display = 'none';
+        } catch (err) { showStatus('เกิดข้อผิดพลาด: ' + err.message, false); }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+    document.getElementById('genBtn').addEventListener('click', function() {
+      if (!workbook) return;
+      const sheetName = document.getElementById('sheetSelect').value;
+      try {
+        const res = buildAutoLisp(sheetName);
+        const blob = new Blob([res.text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'LoadSchedule.lsp';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showStatus('✅ สร้างไฟล์ LoadSchedule.lsp สำเร็จ! (Panelboard: ' + res.panelCount + ' ตู้, Feeder: ' + res.feederCount + ' แถว)', true);
+      } catch (err) { showStatus('❌ เกิดข้อผิดพลาด: ' + err.message, false); }
+    });
+    function showStatus(msg, ok) {
+      const box = document.getElementById('statusBox');
+      box.textContent = msg;
+      box.className = 'status ' + (ok ? 'ok' : 'err');
+      box.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
+

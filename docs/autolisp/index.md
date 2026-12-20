@@ -19,3 +19,9 @@
 
 * **[คำสั่งที่ 2: สร้าง Wipeout บังเส้นพื้นหลังให้กับวัตถุ Block (BLOCKWIPEOUT)](lisp2.md)**
 * **[คำสั่งที่ 3: สร้างตารางโหลด Panelboard Load Schedule อัตโนมัติ (LOADSCHEDULE)](lisp3.md)**
+
+---
+
+## 🌐 เครื่องมือออนไลน์: แปลงตารางโหลด Excel เป็นไฟล์ AutoLISP (.lsp)
+
+* **[เปิดใช้งานเว็บแอปแปลง Excel ตารางโหลด เป็น LoadSchedule.lsp (ไม่ต้องติดตั้งโปรแกรม)](../apps/utilities/excel_to_autolisp.html)**
