@@ -18,3 +18,4 @@
 * **[คำสั่งที่ 1: วาง Block โคมไฟลงในห้องอัตโนมัติ (PLACELAMPS)](lisp1.md)**
 
 * **[คำสั่งที่ 2: สร้าง Wipeout บังเส้นพื้นหลังให้กับวัตถุ Block (BLOCKWIPEOUT)](lisp2.md)**
+* **[คำสั่งที่ 3: สร้างตารางโหลด Panelboard Load Schedule อัตโนมัติ (LOADSCHEDULE)](lisp3.md)**

@@ -868,3 +868,4 @@ nav:
       - หน้าหลักและวิธีใช้งาน (APPLOAD): autolisp/index.md
       - 1. วาง Block โคมไฟลงในห้องอัตโนมัติ (PLACELAMPS): autolisp/lisp1.md
       - 2. สร้าง Wipeout ให้กับวัตถุ Block (BLOCKWIPEOUT): autolisp/lisp2.md
+      - 3. สร้างตารางโหลด Panelboard Load Schedule (LOADSCHEDULE): autolisp/lisp3.md
