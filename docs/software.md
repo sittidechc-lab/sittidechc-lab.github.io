@@ -186,6 +186,6 @@
 
     เลือกไฟล์ตารางโหลด `.xlsx` และแปลงเป็นไฟล์ `.lsp` สำหรับสร้างตาราง Panelboard และ Feeder Schedule ใน AutoCAD อัตโนมัติ
 
-    [➔ เปิดใช้งานโปรแกรมบนเว็บ](apps/utilities/excel_to_autolisp.html)
+    [🚀 เปิดใช้งานออนไลน์](../apps/utilities/excel_to_autolisp.html){ .md-button .md-button--primary target="_blank" } [📥 ดาวน์โหลด (.html)](../apps/utilities/excel_to_autolisp.html){ .md-button download="excel_to_autolisp.html" }
 
 </div>
