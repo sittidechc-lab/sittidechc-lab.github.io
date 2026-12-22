@@ -19,6 +19,7 @@
 
 * **[คำสั่งที่ 2: สร้าง Wipeout บังเส้นพื้นหลังให้กับวัตถุ Block (BLOCKWIPEOUT)](lisp2.md)**
 * **[คำสั่งที่ 3: สร้างตารางโหลด Panelboard Load Schedule อัตโนมัติ (LOADSCHEDULE)](lisp3.md)**
+* **[คำสั่งที่ 4: วางเต้ารับอัตโนมัติ หมุนขาเข้าผนัง และลากเส้น Home Run (PLACEREC)](lisp4.md)**
 
 ---
 
