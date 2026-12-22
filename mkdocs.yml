@@ -138,6 +138,8 @@ nav:
           - บทที่ 16 ควบคุม LED 3 ดวง (ไฟสัญญาณ Pilot Lamp):
               - เนื้อหาทฤษฎี บทที่ 16: programming/ch16.md
               - ใบงานที่ 16: programming/ws16.md
+              - ใบงานที่ 16.2: programming/ws16_2.md
+              - ใบงานที่ 16.3: programming/ws16_3.md
           - บทที่ 17 อ่านค่าสวิตช์ภายนอกแสดงผลบน GUI:
               - เนื้อหาทฤษฎี บทที่ 17: programming/ch17.md
               - ใบงานที่ 17: programming/ws17.md
