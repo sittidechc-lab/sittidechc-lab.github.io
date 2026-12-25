@@ -194,8 +194,7 @@
     // บทที่ 25 ระบบควบคุมและมอนิเตอร์ตู้ไฟฟ้าผ่านอินเทอร์เน็ต (IoT)
     { unit: "บทที่ 25 ระบบควบคุมและมอนิเตอร์ตู้ไฟฟ้าผ่านอินเทอร์เน็ต (IoT)", q: "49. โปรโตคอลการสื่อสารน้ำหนักเบาแบบ Publish / Subscribe ที่นิยมใช้รับ-ส่งข้อมูลระหว่างอุปกรณ์ IoT และแดชบอร์ดควบคุมคือข้อใด?", opts: ["FTP", "MQTT", "SMTP", "HDMI"], ans: 1 },
     { q: "50. ข้อใดคือประโยชน์สำคัญของการนำระบบ IoT มาประยุกต์ใช้มอนิเตอร์ตู้ควบคุมไฟฟ้าในสถานประกอบการ?", opts: ["ทำให้ไม่ต้องใช้เซอร์กิตเบรกเกอร์ป้องกันวงจร", "สามารถตรวจสอบสถานะการทำงาน ค่าทางไฟฟ้า และรับแจ้งเตือนเหตุขัดข้องแบบเรียลไทม์ผ่านอินเทอร์เน็ตได้ทุกที่", "ทำให้สายไฟรับกระแสได้เพิ่มขึ้น 2 เท่า", "ลดแรงดันไฟฟ้าในระบบจำหน่าย"], ans: 1 }
-
-];
+  ];
 
   const container = document.getElementById("quizContainer");
   questions.forEach((item, idx) => {
@@ -239,4 +238,23 @@
       resBox.className = "result-box pass";
       resBox.innerHTML = `<h2>🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์</h2><p>ได้คะแนน <strong>${score} / ${questions.length}</strong> คะแนน (${percent}%) — ระบบได้ออกเกียรติบัตรให้คุณด้านล่างนี้แล้ว</p>`;
       const now = new Date();
-      const thMonths = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"
+      const thMonths = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      const dateStr = `${now.getDate()} ${thMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543}`;
+      const certId = "CERT-2008-" + Math.abs(name.split("").reduce((a,b)=>((a<<5)-a)+b.charCodeAt(0),0)).toString(16).toUpperCase().slice(0,6);
+
+      document.getElementById("cName").textContent = name;
+      document.getElementById("cInfo").textContent = info || "ผู้เรียนหลักสูตรออนไลน์ แผนกวิชาช่างไฟฟ้ากำลัง";
+      document.getElementById("cScoreDate").textContent = `ด้วยคะแนนร้อยละ ${percent} (${score}/${questions.length} คะแนน) ให้ไว้ ณ วันที่ ${dateStr}`;
+      document.getElementById("cCode").textContent = certId;
+      document.getElementById("certWrapper").style.display = "block";
+      document.getElementById("certWrapper").scrollIntoView({ behavior: "smooth" });
+    } else {
+      resBox.className = "result-box fail";
+      resBox.innerHTML = `<h2>⚠️ ยังไม่ผ่านเกณฑ์ (เกณฑ์ผ่าน 70% หรือ 35 ข้อ)</h2><p>คุณได้คะแนน <strong>${score} / ${questions.length}</strong> คะแนน (${percent}%) กรุณาทบทวนบทเรียนแล้วลองทำแบบทดสอบใหม่อีกครั้ง</p>`;
+      document.getElementById("certWrapper").style.display = "none";
+      resBox.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+</script>
+</body>
+</html>
