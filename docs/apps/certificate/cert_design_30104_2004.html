@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>สอบวัดผลและรับเกียรติบัตร (50 ข้อ) - การออกแบบระบบไฟฟ้า (30104-2004)</title>
   <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="https://jsdelivr.net">
   <style>
     * { box-sizing: border-box; }
     body { font-family: 'Prompt', sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 20px; }
@@ -32,14 +33,14 @@
       width: 100%; aspect-ratio: 297 / 210; background: #fff;
       border: 12px double #0f766e; outline: 4px solid #d97706; outline-offset: -18px;
       padding: 26px 50px; text-align: center; position: relative;
-      font-family: 'Sarabun', sans-serif; display: flex; flex-direction: column; justify-content: space-between;
+      font-family: 'TH Sarabun New', 'TH SarabunPSK', 'Sarabun', sans-serif; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .cert-org { font-size: 1.25rem; font-weight: 700; color: #0f766e; }
-    .cert-head { font-size: 2.3rem; font-weight: 700; color: #b45309; margin: 6px 0; letter-spacing: 1px; }
-    .cert-body { font-size: 1.15rem; line-height: 1.8; color: #1e293b; }
-    .cert-name { font-size: 1.85rem; font-weight: 700; color: #0f172a; border-bottom: 2px dotted #94a3b8; display: inline-block; padding: 0 30px; margin: 4px 0; }
-    .cert-course { font-size: 1.35rem; font-weight: 700; color: #0f766e; }
-    .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; font-size: 1rem; }
+    .cert-org { font-size: 1.65rem; font-weight: 700; color: #0f766e; }
+    .cert-head { font-size: 2.9rem; font-weight: 700; color: #b45309; margin: 6px 0; letter-spacing: 1px; }
+    .cert-body { font-size: 1.55rem; line-height: 1.65; color: #1e293b; }
+    .cert-name { font-size: 2.35rem; font-weight: 700; color: #0f172a; border-bottom: 2px dotted #94a3b8; display: inline-block; padding: 0 30px; margin: 4px 0; }
+    .cert-course { font-size: 1.75rem; font-weight: 700; color: #0f766e; }
+    .cert-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; font-size: 1.35rem; }
     .cert-id { text-align: left; font-size: 0.85rem; color: #64748b; }
     .cert-sign { text-align: center; min-width: 240px; }
 
@@ -82,7 +83,7 @@
     </div>
     <div class="cert-body">
       <div class="cert-name" id="cName">ชื่อ-นามสกุล</div>
-      <div id="cInfo" style="font-size:1rem; color:#475569;">ข้อมูลผู้เรียน</div>
+      <div id="cInfo" style="font-size:1.35rem; color:#475569;">ข้อมูลผู้เรียน</div>
       <div>ได้ผ่านการทดสอบวัดผลสัมฤทธิ์ทางการเรียนออนไลน์ (ครบทั้ง 10 หน่วยการเรียนรู้) รายวิชา</div>
       <div class="cert-course">การออกแบบระบบไฟฟ้า (รหัสวิชา 30104-2004)</div>
       <div id="cScoreDate">ด้วยคะแนนร้อยละ 80 เมื่อวันที่ ...</div>
