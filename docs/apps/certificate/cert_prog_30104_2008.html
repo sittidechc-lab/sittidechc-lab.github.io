@@ -56,6 +56,41 @@
 </head>
 <body>
 
+<style>
+  #examTimerBox {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: #1e3a8a;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid #93c5fd;
+  }
+  #examTimerBox.warning {
+    background: #dc2626;
+    border-color: #fecaca;
+    animation: pulseTimer 1s infinite;
+  }
+  @keyframes pulseTimer {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @media print {
+    #examTimerBox { display: none !important; }
+  }
+</style>
+<div id="examTimerBox">⏱️ เวลาสอบคงเหลือ: <span id="timerDisplay">60:00</span> นาที</div>
+
+
 <div id="verifyBanner" class="container" style="display:none;border:3px solid #16a34a;background:#f0fdf4;text-align:center;margin-bottom:24px;"><div style="font-size:3rem;">✅</div><h2 style="color:#15803d;margin:8px 0;">ยืนยันความถูกต้องของเกียรติบัตรดิจิทัล</h2><p style="color:#166534;">ออกโดยระบบวัดผลออนไลน์ แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร</p><div id="verifyDetails" style="background:#fff;border:1px solid #bbf7d0;border-radius:12px;padding:18px;text-align:left;line-height:1.9;"></div><a href="https://sittidechc-lab.github.io/" class="btn" style="display:inline-block;text-decoration:none;margin-top:16px;width:auto;padding:10px 24px;">กลับสู่หน้าหลัก</a></div>
 <div class="container no-print" id="mainContainer">
   <h1>🎓 แบบทดสอบวัดผลและขอรับเกียรติบัตรออนไลน์ (50 ข้อ)</h1>
@@ -361,6 +396,7 @@
   });
 
   function submitQuiz() {
+    examFinished = true;
     const name = document.getElementById("studentName").value.trim();
     const info = document.getElementById("studentInfo").value.trim();
     if (!name) {
@@ -445,6 +481,38 @@
       } catch (e) { console.error("Verify error", e); }
     }
   })();
+
+
+  // ระบบจับเวลาสอบ 60 นาที (3,600 วินาที)
+  let timeRemaining = 60 * 60;
+  let examFinished = false;
+
+  const timerInterval = setInterval(() => {
+    if (examFinished) {
+      clearInterval(timerInterval);
+      return;
+    }
+    timeRemaining--;
+    const mins = Math.floor(timeRemaining / 60);
+    const secs = timeRemaining % 60;
+    const display = document.getElementById("timerDisplay");
+    const box = document.getElementById("examTimerBox");
+
+    if (display) {
+      display.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+    if (timeRemaining <= 300 && box) {
+      box.classList.add("warning");
+    }
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      examFinished = true;
+      alert("⏰ หมดเวลาในการทำข้อสอบ (60 นาที) ระบบจะทำการส่งคำตอบอัตโนมัติครับ");
+      if (typeof submitQuiz === "function") {
+        submitQuiz();
+      }
+    }
+  }, 1000);
 
 </script>
 </body>
