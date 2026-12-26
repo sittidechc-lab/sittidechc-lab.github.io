@@ -894,6 +894,7 @@ nav:
               - บทที่ 15 วงจรนับเข้าจังหวะ (Synchronous Counter): basic_digital/ch15.md
           - ข้อสอบ เฉลย และกระดาษคำตอบ: basic_digital/exams.md
           - สอบวัดผลออนไลน์และรับเกียรติบัตร (50 ข้อ): apps/certificate/cert_dig_20104_2020.html
+          - สอบกลางภาคออนไลน์ บทที่ 1-8 (50 ข้อ): apps/certificate/cert_midterm_dig_20104_2020.html
   - ผลงานโปรแกรมที่พัฒนา: software.md
   - คำสั่ง AutoLISP (AutoCAD):
       - หน้าหลักและวิธีใช้งาน (APPLOAD): autolisp/index.md
