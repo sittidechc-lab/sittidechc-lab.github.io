@@ -91,6 +91,7 @@ nav:
           - แบบทดสอบและกระดาษคำตอบ:
               - ข้อสอบกลางภาคและปลายภาคพร้อมเฉลย: programming/exam_all.md
               - สอบวัดผลออนไลน์และรับเกียรติบัตร (50 ข้อ): apps/certificate/cert_prog_30104_2008.html
+              - สอบกลางภาคออนไลน์ บทที่ 1-13 (50 ข้อ): apps/certificate/cert_midterm_prog_30104_2008.html
           - บทที่ 1 คำสั่งแสดงผล print():
               - เนื้อหาทฤษฎี บทที่ 1: programming/ch1.md
               - ใบงานที่ 1: programming/ws1.md
