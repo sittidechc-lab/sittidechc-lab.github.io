@@ -91,7 +91,7 @@
     </div>
     <div class="cert-footer">
       <div class="cert-id">
-        <img id="cQr" src="" alt="QR Code" style="width: 72px; height: 72px; margin-bottom: 4px; display: block; border: 1px solid #cbd5e1; padding: 2px; background: #fff;">
+        <canvas id="cQr" width="76" height="76" style="margin-bottom: 4px; display: block; border: 1px solid #cbd5e1; padding: 2px; background: #fff;"></canvas>
         รหัสตรวจสอบ: <strong id="cCode">CERT-30104-0000</strong><br>
         คลังสื่อการสอนออนไลน์: kru-sittidej.github.io
       </div>
@@ -395,8 +395,7 @@
       document.getElementById("cInfo").textContent = info || "ผู้เรียนหลักสูตรออนไลน์ แผนกวิชาช่างไฟฟ้ากำลัง";
       document.getElementById("cScoreDate").textContent = `ด้วยคะแนนร้อยละ ${percent} (${score}/${questions.length} คะแนน) ให้ไว้ ณ วันที่ ${dateStr}`;
       document.getElementById("cCode").textContent = certId;
-      const qrData = encodeURIComponent(`https://github.io | ${certId} | ${name}`);
-      document.getElementById("cQr").src = `https://qrserver.com{qrData}`;
+      if (window.QRious) { new QRious({ element: document.getElementById("cQr"), size: 76, value: `https://github.io | ${certId} | ${name}` }); }
       document.getElementById("certWrapper").style.display = "block";
       document.getElementById("certWrapper").scrollIntoView({ behavior: "smooth" });
     } else {
