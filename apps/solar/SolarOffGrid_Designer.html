@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Off-Grid & LiFePO4 Battery Designer (มาตรฐาน วสท.)</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Tahoma', 'Sarabun', sans-serif; }
+  body { margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; display: flex; flex-direction: column; min-height: 100vh; }
+  .header { background-color: #064e3b; color: #ffffff; text-align: center; padding: 14px 12px; font-size: 1.05rem; font-weight: bold; }
+  .container { max-width: 1340px; width: 100%; margin: 12px auto; padding: 0 12px; flex: 1; }
+  .card { background: #ffffff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 12px; border: 1px solid #cbd5e1; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; align-items: end; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 0.82rem; font-weight: bold; margin-bottom: 4px; color: #1e293b; }
+  input, select { padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 0.9rem; font-weight: bold; background: #f8fafc; width: 100%; }
+  .btn-calc { background-color: #059669; color: white; border: none; border-radius: 6px; padding: 10px 16px; font-size: 0.92rem; font-weight: bold; cursor: pointer; min-height: 42px; }
+  .btn-calc:hover { background-color: #047857; }
+  .preset-bar { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn-preset { background-color: #dcfce7; color: #065f46; border: 1px solid #86efac; border-radius: 5px; padding: 6px 10px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+  .visual-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 960px) { .visual-grid { grid-template-columns: 1fr; } }
+  .svg-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px; overflow-x: auto; display: flex; justify-content: center; }
+  svg { width: 100%; height: auto; max-height: 360px; }
+  .output-box { background-color: #0f172a; color: #f8fafc; border-radius: 8px; padding: 16px; font-size: 0.9rem; line-height: 1.65; }
+  .output-box h3 { color: #34d399; margin: 0 0 6px 0; font-size: 1rem; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+  .output-box h3.sec2 { color: #fbbf24; margin-top: 14px; }
+  .output-box ul { margin: 4px 0 0 0; padding-left: 20px; }
+  .highlight { color: #6ee7b7; font-weight: bold; }
+  .warn { color: #fcd34d; font-weight: bold; }
+  .footer { background-color: #064e3b; color: #ecfdf5; text-align: center; padding: 10px 12px; font-size: 0.85rem; font-weight: bold; margin-top: auto; }
+</style>
+</head>
+<body>
+<div class="header">ออกแบบระบบโซลาร์เซลล์ Off-Grid 100% + แบตเตอรี่ LiFePO4 (มาตรฐาน วสท.) : จัดสตริง • วันสำรองไฟ • แผนภาพ SLD</div>
+<div class="container">
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group" style="grid-column: span 2;">
+        <label>1. ลักษณะงาน Off-Grid:</label>
+        <select id="sysType">
+          <option value="1">1. บ้านสวน / กระท่อม / รีสอร์ตขนาดเล็ก (1 เฟส 230V)</option>
+          <option value="2" selected>2. บ้านพักอาศัยเต็มรูปแบบ (1 เฟส 230V - ใช้แอร์/เครื่องใช้ไฟฟ้า)</option>
+          <option value="3">3. ฟาร์มเกษตร / โรงเรือน / แคมป์งาน (1 เฟส 230V โหลดหนัก)</option>
+          <option value="4">4. อาคาร / โรงงาน / รีสอร์ตขนาดใหญ่ (3 เฟส 400V)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>2. ใช้ไฟรวม/วัน (kWh):</label><input type="number" id="dailyKwh" value="18" step="0.5"></div>
+      <div class="form-group"><label>3. โหลดสูงสุดพร้อมกัน (kW):</label><input type="number" id="peakKw" value="3.5" step="0.1"></div>
+      <div class="form-group"><label>4. สำรองไฟวันไร้แดด (วัน):</label><input type="number" id="autonomyDays" value="1.5" step="0.5"></div>
+      <div class="form-group"><label>สัดส่วนใช้ไฟกลางวัน (%):</label><input type="number" id="dayPct" value="40" step="5"></div>
+      <div class="form-group"><label>ชั่วโมงแดดจัด PSH (ชม.):</label><input type="number" id="psh" value="4.5" step="0.1"></div>
+      <div class="form-group">
+        <label>ขนาดแผงโซลาร์เซลล์:</label>
+        <select id="panelSpec">
+          <option value="585" selected>585 W (Voc=51.4V, Isc=14.45A)</option>
+          <option value="620">620 W (Voc=52.8V, Isc=14.90A)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Off-Grid Inverter:</label>
+        <select id="invChoice">
+          <option value="Auto" selected>Auto (เลือกให้เหมาะสมอัตโนมัติ)</option>
+          <option value="3">3 kW Off-Grid (1 เฟส 230V | Bat 24V)</option>
+          <option value="5">5 kW Off-Grid (1 เฟส 230V | Bat 48V)</option>
+          <option value="8">8 kW Off-Grid (1 เฟส 230V | Bat 48V)</option>
+          <option value="10">10 kW Off-Grid (1 เฟส 230V | Bat 48V)</option>
+          <option value="15">15 kW Off-Grid (3 เฟส 400V | Bat 48V)</option>
+          <option value="20">20 kW Off-Grid (3 เฟส 400V | Bat HV)</option>
+          <option value="30">30 kW Off-Grid (3 เฟส 400V | Bat HV)</option>
+        </select>
+      </div>
+      <div class="form-group"><button class="btn-calc" onclick="calculate()">คำนวณระบบ Off-Grid<br>& วาดวงจร SLD</button></div>
+    </div>
+    <div class="preset-bar">
+      <span style="font-size:0.82rem;font-weight:bold;color:#475569;">ตัวอย่างโครงการ Off-Grid:</span>
+      <button class="btn-preset" onclick="applyPreset('1', 6, 1.8, 1.5, 35)">1. บ้านสวน/กระท่อม (6 kWh/วัน | โหลด 1.8 kW)</button>
+      <button class="btn-preset" onclick="applyPreset('2', 18, 3.5, 1.5, 40)">2. บ้านพักอาศัย + แอร์ 1 ตัว (18 kWh/วัน | โหลด 3.5 kW)</button>
+      <button class="btn-preset" onclick="applyPreset('4', 55, 12.0, 2.0, 55)">3. ฟาร์ม/รีสอร์ต 3 เฟส (55 kWh/วัน | โหลด 12 kW)</button>
+    </div>
+  </div>
+  <div class="visual-grid">
+    <div class="svg-box"><svg id="sldSvg" viewBox="0 0 810 350"></svg></div>
+    <div class="svg-box"><svg id="energySvg" viewBox="0 0 355 350"></svg></div>
+  </div>
+  <div class="output-box" id="outputBox"></div>
+</div>
+<div class="footer">พัฒนาโปรแกรม โดย สิทธิเดช ไชยทองพันธ์ &nbsp;|&nbsp; โทร. 081-525-9091 &nbsp;|&nbsp; แผนกวิชาไฟฟ้า วิทยาลัยเทคนิคสกลนคร</div>
+
+<script>
+const PANEL_DATA = { "585": { w: 585, voc: 51.4 }, "620": { w: 620, voc: 52.8 } };
+
+function applyPreset(sysVal, daily, peak, autoDays, dayP) {
+  document.getElementById("sysType").value = sysVal;
+  document.getElementById("dailyKwh").value = daily;
+  document.getElementById("peakKw").value = peak;
+  document.getElementById("autonomyDays").value = autoDays;
+  document.getElementById("dayPct").value = dayP;
+  document.getElementById("invChoice").value = "Auto";
+  calculate();
+}
+
+function parseInverter(choice, targetKwp, peakKw, is3Phase) {
+  if (choice === "Auto") {
+    const reqKw = Math.max(targetKwp * 0.80, peakKw * 1.25);
+    if (is3Phase || reqKw > 10.0) {
+      if (reqKw <= 15.0) return { kw: 15, phase: 3, maxVdc: 800, batSys: "48V LV" };
+      if (reqKw <= 20.0) return { kw: 20, phase: 3, maxVdc: 1000, batSys: "HV (200-700V)" };
+      return { kw: 30, phase: 3, maxVdc: 1000, batSys: "HV (200-700V)" };
+    } else {
+      if (reqKw <= 3.0) return { kw: 3, phase: 1, maxVdc: 450, batSys: "24V LV" };
+      if (reqKw <= 5.0) return { kw: 5, phase: 1, maxVdc: 500, batSys: "48V LV" };
+      if (reqKw <= 8.0) return { kw: 8, phase: 1, maxVdc: 500, batSys: "48V LV" };
+      return { kw: 10, phase: 1, maxVdc: 500, batSys: "48V LV" };
+    }
+  }
+  const kw = parseInt(choice);
+  const phase = kw >= 15 ? 3 : 1;
+  let batSys = "48V LV", maxVdc = 500;
+  if (kw === 3) { batSys = "24V LV"; maxVdc = 450; }
+  else if (kw === 15) { batSys = "48V LV"; maxVdc = 800; }
+  else if (kw >= 20) { batSys = "HV (200-700V)"; maxVdc = 1000; }
+  return { kw, phase, maxVdc, batSys };
+}
+
+function calculate() {
+  const dailyKwh = parseFloat(document.getElementById("dailyKwh").value);
+  const peakKw = parseFloat(document.getElementById("peakKw").value);
+  const autonomyDays = parseFloat(document.getElementById("autonomyDays").value);
+  const dayPct = parseFloat(document.getElementById("dayPct").value);
+  const psh = parseFloat(document.getElementById("psh").value);
+  const is3Phase = document.getElementById("sysType").value === "4";
+
+  if (isNaN(dailyKwh) || dailyKwh <= 0 || isNaN(peakKw) || peakKw <= 0 || isNaN(autonomyDays) || autonomyDays < 0.5 || isNaN(dayPct) || dayPct < 0 || dayPct > 100 || isNaN(psh) || psh <= 0) {
+    alert("กรุณากรอกค่าตัวเลขให้ถูกต้อง (หน่วยไฟ > 0, โหลดสูงสุด > 0, วันสำรอง >= 0.5)");
+    return;
+  }
+
+  const panel = PANEL_DATA[document.getElementById("panelSpec").value];
+  const dayKwh = dailyKwh * (dayPct / 100.0);
+  const nightKwh = dailyKwh - dayKwh;
+  const reqSolarKwhDay = dayKwh + (nightKwh / 0.90);
+  const idealKwp = reqSolarKwhDay / (psh * 0.78);
+
+  const inv = parseInverter(document.getElementById("invChoice").value, idealKwp, peakKw, is3Phase);
+  let numPanels = Math.min(Math.max(2, Math.ceil((idealKwp * 1000.0) / panel.w)), Math.floor((inv.kw * 1500.0) / panel.w));
+
+  const maxSeries = Math.max(1, Math.floor((inv.maxVdc * 0.95) / (panel.voc * 1.045)));
+  const numStrings = Math.max(1, Math.ceil(numPanels / maxSeries));
+  const panelsPerString = Math.ceil(numPanels / numStrings);
+  numPanels = numStrings * panelsPerString;
+  const actualKwp = (numPanels * panel.w) / 1000.0;
+  const actualGenKwhDay = actualKwp * psh * 0.78;
+
+  const energyToStore = nightKwh + Math.max(0.0, autonomyDays - 0.5) * dailyKwh;
+  const rawBatKwh = energyToStore / (0.85 * 0.94);
+
+  let batVNom, modUnit, batModules, installedBatKwh, batCb, batCable;
+  if (inv.batSys.includes("24V")) {
+    batVNom = 25.6; modUnit = 2.5; batModules = Math.max(1, Math.ceil(rawBatKwh / modUnit));
+    installedBatKwh = batModules * 2.56; batCb = 150; batCable = "2×1C-35 mm² (แดง/ดำ)";
+  } else if (inv.batSys.includes("48V")) {
+    batVNom = 51.2; modUnit = 5.0; batModules = Math.max(1, Math.ceil(rawBatKwh / modUnit));
+    installedBatKwh = batModules * 5.0;
+    batCb = inv.kw <= 5 ? 125 : (inv.kw <= 8 ? 200 : (inv.kw <= 10 ? 250 : 350));
+    batCable = inv.kw <= 5 ? "2×1C-35 mm² (แดง/ดำ)" : (inv.kw <= 10 ? "2×1C-50 mm² (แดง/ดำ)" : "2×1C-70 mm² (แดง/ดำ)");
+  } else {
+    batVNom = 307.2; modUnit = 5.0; batModules = Math.max(3, Math.ceil(rawBatKwh / modUnit));
+    installedBatKwh = batModules * 5.0; batCb = inv.kw <= 20 ? 50 : 63;
+    batCable = inv.kw <= 20 ? "2×1C-10 mm² (HV DC)" : "2×1C-16 mm² (HV DC)";
+  }
+
+  const batAh = (installedBatKwh * 1000.0) / batVNom;
+  const usableBatKwh = installedBatKwh * 0.85 * 0.94;
+  const bkAvg = usableBatKwh / (dailyKwh / 24.0);
+  const bkPeak = usableBatKwh / peakKw;
+  const dcWires = numStrings * 2;
+
+  let acL1, acL2, acCb;
+  if (inv.phase === 1) {
+    acL1 = inv.kw <= 5 ? "IEC01 3×6mm²" : "IEC01 3×10mm²"; acL2 = "(L,N,G)";
+    acCb = inv.kw <= 3 ? 25 : (inv.kw <= 5 ? 32 : (inv.kw <= 8 ? 40 : 50));
+  } else {
+    acL1 = inv.kw <= 20 ? "IEC01 5×10mm²" : "IEC01 5×16mm²"; acL2 = "(3L,N,G)";
+    acCb = inv.kw <= 15 ? 25 : (inv.kw <= 20 ? 32 : 50);
+  }
+  const estCost = (actualKwp * 26000) + (installedBatKwh * 11000) + 15000;
+
+  // วาดกราฟสมดุลพลังงาน
+  const baseY = 228, maxH = 145, scale = maxH / Math.max(dailyKwh, actualGenKwhDay, 1.0);
+  const hLoad = Math.max(dailyKwh * scale, 10), hGen = Math.max(actualGenKwhDay * scale, 10);
+  const ok = actualGenKwhDay >= reqSolarKwhDay;
+  document.getElementById("energySvg").innerHTML = `
+    <text x="177" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">สมดุลพลังงาน Off-Grid รายวัน (kWh/วัน)</text>
+    <line x1="25" y1="${baseY}" x2="330" y2="${baseY}" stroke="#64748b" stroke-width="2"/>
+    <rect x="55" y="${baseY - hLoad}" width="80" height="${hLoad}" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+    <text x="95" y="${baseY - hLoad - 10}" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">${dailyKwh.toFixed(1)} kWh</text>
+    <text x="95" y="${baseY + 15}" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">โหลดใช้งาน/วัน</text>
+    <text x="95" y="${baseY + 29}" text-anchor="middle" font-size="9" font-weight="bold" fill="#475569">(รวมสูญเสีย ${reqSolarKwhDay.toFixed(1)})</text>
+    <rect x="205" y="${baseY - hGen}" width="80" height="${hGen}" fill="${ok ? '#10b981' : '#ef4444'}" stroke="${ok ? '#047857' : '#b91c1c'}" stroke-width="2"/>
+    <text x="245" y="${baseY - hGen - 10}" text-anchor="middle" font-size="11" font-weight="bold" fill="${ok ? '#047857' : '#b91c1c'}">${actualGenKwhDay.toFixed(1)} kWh</text>
+    <text x="245" y="${baseY + 15}" text-anchor="middle" font-size="10" font-weight="bold" fill="${ok ? '#047857' : '#b91c1c'}">โซลาร์ผลิตได้/วัน</text>
+    <text x="245" y="${baseY + 29}" text-anchor="middle" font-size="9" font-weight="bold" fill="${ok ? '#047857' : '#b91c1c'}">(${ok ? 'เพียงพอ 100%' : 'แผงไม่พอ!'})</text>
+    <rect x="20" y="275" width="315" height="60" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="177" y="297" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46">แบตสำรองใช้งานได้: ${usableBatKwh.toFixed(1)} kWh (${autonomyDays} วันไร้แดด)</text>
+    <text x="177" y="319" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#047857">งบประมาณติดตั้งโดยประมาณ: ${estCost.toLocaleString('th-TH', {maximumFractionDigits:0})} บาท</text>`;
+
+  // วาดแผนภาพ SLD
+  document.getElementById("sldSvg").innerHTML = `
+    <text x="405" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a">แผนภาพเส้นเดี่ยวระบบ Off-Grid Solar ${actualKwp.toFixed(2)} kWp + แบตเตอรี่ LiFePO4 ${installedBatKwh.toFixed(1)} kWh (อิสระ 100%)</text>
+    <rect x="20" y="62" width="98" height="86" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <line x1="20" y1="90" x2="118" y2="90" stroke="#93c5fd"/><line x1="20" y1="120" x2="118" y2="120" stroke="#93c5fd"/>
+    <line x1="53" y1="62" x2="53" y2="148" stroke="#93c5fd"/><line x1="86" y1="62" x2="86" y2="148" stroke="#93c5fd"/>
+    <text x="69" y="100" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e3a8a">PV ARRAY</text>
+    <text x="69" y="116" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e3a8a">${actualKwp.toFixed(2)} kWp</text>
+    <text x="69" y="166" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">${numPanels}×${panel.w}W (${numStrings}×${panelsPerString})</text>
+    <line x1="118" y1="105" x2="200" y2="105" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="159" y="83" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">PV1-F ${dcWires}×4mm²</text>
+    <text x="159" y="96" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">(+G 6mm²)</text>
+    <rect x="200" y="78" width="68" height="54" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="234" y="101" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#991b1b">DC Box</text>
+    <text x="234" y="115" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#991b1b">Fuse+SPD</text>
+    <line x1="268" y1="105" x2="330" y2="105" stroke="#dc2626" stroke-width="2.5"/>
+    <rect x="330" y="65" width="135" height="120" fill="#dcfce7" stroke="#059669" stroke-width="3"/>
+    <line x1="330" y1="185" x2="465" y2="65" stroke="#a7f3d0" stroke-width="2"/>
+    <text x="358" y="88" text-anchor="middle" font-size="10" font-weight="bold" fill="#dc2626">DC =</text>
+    <text x="436" y="166" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">AC ~</text>
+    <text x="397" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">OFF-GRID</text>
+    <text x="397" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">INVERTER</text>
+    <text x="397" y="144" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">${inv.kw} kW (${inv.phase === 3 ? '3Ø' : '1Ø'})</text>
+    <line x1="397" y1="185" x2="397" y2="215" stroke="#059669" stroke-width="3"/>
+    <rect x="365" y="215" width="65" height="30" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="397" y="234" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b45309">DC CB ${batCb}A</text>
+    <line x1="397" y1="245" x2="397" y2="268" stroke="#059669" stroke-width="3"/>
+    <rect x="290" y="268" width="215" height="67" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+    <text x="397" y="294" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46">แบตเตอรี่ LiFePO4 : ${installedBatKwh.toFixed(1)} kWh (${inv.batSys})</text>
+    <text x="397" y="316" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#047857">ความจุ ${batAh.toFixed(0)} Ah | สาย ${batCable}</text>
+    <line x1="465" y1="110" x2="575" y2="110" stroke="#059669" stroke-width="2.5"/>
+    <text x="520" y="88" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#047857">${acL1}</text>
+    <text x="520" y="101" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#047857">${acL2}</text>
+    <rect x="575" y="90" width="57" height="40" fill="#dcfce7" stroke="#059669" stroke-width="1.8"/>
+    <text x="603" y="107" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#065f46">Main CB</text>
+    <text x="603" y="121" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#065f46">${acCb}A</text>
+    <line x1="632" y1="110" x2="695" y2="110" stroke="#059669" stroke-width="2.5"/>
+    <rect x="695" y="65" width="97" height="90" fill="#f0fdf4" stroke="#15803d" stroke-width="2.2"/>
+    <text x="743" y="88" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14532d">ตู้โหลด Off-Grid</text>
+    <text x="743" y="110" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">โหลดสูงสุด ${peakKw} kW</text>
+    <text x="743" y="132" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b45309">สำรองได้ ${bkAvg.toFixed(1)} ชม.</text>
+    <line x1="465" y1="165" x2="575" y2="165" stroke="#64748b" stroke-width="2" stroke-dasharray="4,2"/>
+    <text x="520" y="152" text-anchor="middle" font-size="9" font-weight="bold" fill="#475569">AC Gen In (สำรอง)</text>
+    <rect x="575" y="148" width="120" height="36" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="635" y="170" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">เครื่องปั่นไฟ (Optional)</text>`;
+
+  // สรุปรายการคำนวณ
+  document.getElementById("outputBox").innerHTML = `
+    <h3>1. สรุปการออกแบบระบบโซลาร์เซลล์ Off-Grid 100% + แบตเตอรี่ LiFePO4 (มาตรฐาน วสท.)</h3>
+    <ul>
+      <li><span class="highlight">แผงโซลาร์เซลล์ = ${actualKwp.toFixed(2)} kWp</span> (${numPanels} แผง × ${panel.w}W : จัด ${numStrings} สตริง × ${panelsPerString} แผง) | <span class="highlight">Off-Grid Inverter = ${inv.kw} kW</span> (${inv.phase === 3 ? '3Ø 400V' : '1Ø 230V'})</li>
+      <li><span class="highlight">แบตเตอรี่ LiFePO4 = ${installedBatKwh.toFixed(1)} kWh</span> (${batModules} โมดูล | ระบบ ${inv.batSys} / ${batAh.toFixed(0)} Ah | พลังงานใช้ได้จริง ${usableBatKwh.toFixed(1)} kWh)</li>
+      <li><span class="warn">ระยะเวลาสำรองไฟเมื่อไร้แดด : เฉลี่ย ${bkAvg.toFixed(1)} ชั่วโมง</span> (ที่โหลดเฉลี่ย ${(dailyKwh/24).toFixed(2)} kW) หรือ <span class="warn">${bkPeak.toFixed(1)} ชั่วโมง</span> (ที่โหลดสูงสุด ${peakKw} kW) | งบประมาณราว <span class="highlight">${estCost.toLocaleString('th-TH', {maximumFractionDigits: 0})} บาท</span></li>
+    </ul>
+    <h3 class="sec2">2. รายการชนิดสายไฟ จำนวนเส้น และอุปกรณ์ป้องกันในแต่ละช่วง (มาตรฐาน วสท. 2565 & BESS)</h3>
+    <ul>
+      <li><b>[1] แผงโซลาร์ ➔ Off-Grid Inverter (PV Input) :</b> สาย PV1-F (1500VDC) จำนวน ${dcWires} เส้น ขนาด 1C-4 mm² + สายดิน 1C-6 mm² (ผ่าน DC Fuse 15A + DC SPD)</li>
+      <li><b>[2] แบตเตอรี่ LiFePO4 ➔ Off-Grid Inverter (Bat) :</b> สายแบตเตอรี่ทองแดงฝอยละเอียด ${batCable} ผ่าน DC MCCB ${batCb}A (Non-Polarized)</li>
+      <li><b>[3] ช่อง AC Output ➔ ตู้โหลดหลัก Off-Grid :</b> ${acL1} ${acL2} ผ่าน Main Breaker ${acCb}A + AC SPD + แท่งกราวด์ (ต่อ N-G Bond ที่ตู้เมน)</li>
+      <li><b>[4] ช่อง AC Input (สำรอง) ➔ เครื่องปั่นไฟ/Generator :</b> รองรับการต่อเครื่องปั่นไฟสำรองผ่าน ATS / Manual Transfer Switch เมื่อฝนตกต่อเนื่องหลายวัน</li>
+    </ul>`;
+}
+window.onload = calculate;
+</script>
+</body>
+</html>
+

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วิเคราะห์โครงข่ายบันได 3 ขั้น (3-Stage Ladder Network - ตัวต้านทาน 6 ตัว)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; font-family: 'Sarabun', Tahoma, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; }
+  .header {
+    background: #0f172a; color: #ffffff; padding: 14px 20px; text-align: center;
+    font-size: 1.15rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .container { max-width: 1050px; margin: 16px auto; padding: 0 12px; }
+  .card {
+    background: #ffffff; padding: 16px; border: 1px solid #cbd5e1;
+    border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .form-panel {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+    gap: 12px; align-items: stretch; justify-content: space-between;
+  }
+  .vs-group {
+    display: flex; flex-direction: column; gap: 6px; justify-content: center;
+    padding-right: 12px; border-right: 1px solid #cbd5e1; min-width: 145px;
+  }
+  .vs-row { display: flex; align-items: center; gap: 6px; }
+  .r-grid {
+    display: grid; grid-template-columns: repeat(3, auto 78px);
+    gap: 8px 10px; align-items: center; flex: 1;
+  }
+  @media (max-width: 850px) {
+    .r-grid { grid-template-columns: repeat(2, auto 80px); }
+    .vs-group { border-right: none; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; width: 100%; }
+  }
+  label { font-weight: 700; font-size: 0.9rem; color: #1e293b; white-space: nowrap; }
+  input[type="number"] {
+    padding: 5px 8px; border: 1px solid #94a3b8; border-radius: 4px;
+    font-weight: 700; font-size: 0.95rem; width: 100%;
+  }
+  .btn-toggle {
+    background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+    padding: 5px 8px; font-size: 0.85rem; border-radius: 4px; font-weight: 700; cursor: pointer;
+  }
+  .btn-toggle:hover { background: #fecaca; }
+  .btn-calc {
+    background: #0284c7; color: #ffffff; border: none; border-radius: 6px;
+    padding: 10px 18px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    transition: 0.15s; line-height: 1.4;
+  }
+  .btn-calc:hover { background: #0369a1; }
+  .canvas-wrap {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    overflow-x: auto; text-align: center;
+  }
+  canvas { display: block; margin: 0 auto; }
+  .output-box {
+    background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 6px;
+    font-size: 0.95rem; line-height: 1.65; white-space: pre-wrap; margin-top: 12px;
+    font-family: 'Sarabun', monospace;
+  }
+  .footer-credit {
+    text-align: center; margin-top: 16px; padding-top: 10px; color: #475569;
+    font-size: 0.9rem; font-weight: 600; border-top: 1px solid #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  โครงข่ายบันได (Ladder Network 3 ขั้น • 6 ตัวต้านทาน) : ยุบวงจรจากขวาไปซ้าย + แสดงกระแสทุกสาขา
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="form-panel">
+      <div class="vs-group">
+        <div class="vs-row">
+          <label for="ent_vs">Vs (V):</label>
+          <input type="number" id="ent_vs" value="36" step="any">
+        </div>
+        <button class="btn-toggle" id="pol_btn" onclick="togglePol()">ขั้ว Vs: +บน / -ล่าง</button>
+      </div>
+
+      <div class="r-grid">
+        <label for="r1">R1 (ขั้น1 บน, Ω):</label><input type="number" id="r1" value="10" step="any">
+        <label for="r3">R3 (ขั้น2 บน, Ω):</label><input type="number" id="r3" value="15" step="any">
+        <label for="r5">R5 (ขั้น3 บน, Ω):</label><input type="number" id="r5" value="25" step="any">
+
+        <label for="r2">R2 (ขั้น1 ลง, Ω):</label><input type="number" id="r2" value="20" step="any">
+        <label for="r4">R4 (ขั้น2 ลง, Ω):</label><input type="number" id="r4" value="30" step="any">
+        <label for="r6">R6 (ปลายขวา, Ω):</label><input type="number" id="r6" value="25" step="any">
+      </div>
+
+      <button class="btn-calc" onclick="calculate()">ยุบวงจรบันได<br>และคำนวณกระแส</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="ladderCanvas" width="990" height="255"></canvas>
+    </div>
+
+    <div class="output-box" id="out_text"></div>
+
+    <div class="footer-credit">
+      พัฒนาโดย : ครูสิทธิเดช ไชยทองพันธ์ • แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร
+    </div>
+  </div>
+</div>
+
+<script>
+let vs_pol = 1;
+
+function togglePol() {
+  vs_pol = -vs_pol;
+  document.getElementById('pol_btn').textContent = vs_pol === 1 ? "ขั้ว Vs: +บน / -ล่าง" : "ขั้ว Vs: -บน / +ล่าง";
+  calculate();
+}
+
+function fmtCurr(amps) {
+  if (Math.abs(amps) < 0.1 && amps !== 0) {
+    return (amps * 1000).toFixed(1) + "mA";
+  }
+  return amps.toFixed(3) + "A";
+}
+
+function fmtNum(n) {
+  return Number.isInteger(n) ? n.toString() : parseFloat(n.toFixed(4)).toString();
+}
+
+function drawLine(ctx, x1, y1, x2, y2, color="#334155", width=2) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color="#059669", width=2.5) {
+  drawLine(ctx, x1, y1, x2, y2, color, width);
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const headlen = 8;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawText(ctx, txt, x, y, color="#1e293b", size=12, align="center") {
+  ctx.font = `bold ${size}px Sarabun, Tahoma, sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(txt, x, y);
+}
+
+function drawResH(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb") {
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 2;
+  ctx.fillRect(cx - 26, cy - 10, 52, 20);
+  ctx.strokeRect(cx - 26, cy - 10, 52, 20);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 12);
+  if (valTxt) {
+    drawText(ctx, valTxt, cx, cy - 18, border, 11);
+  }
+}
+
+function drawResV(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb") {
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 2;
+  ctx.fillRect(cx - 10, cy - 25, 20, 50);
+  ctx.strokeRect(cx - 10, cy - 25, 20, 50);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 12);
+  if (valTxt) {
+    drawText(ctx, valTxt, cx - 32, cy, border, 11);
+  }
+}
+
+function drawArrowH(ctx, cx, cy, iTxt, direction="right") {
+  if (direction === "right") {
+    drawArrow(ctx, cx - 22, cy, cx + 22, cy, "#059669", 2.5);
+  } else {
+    drawArrow(ctx, cx + 22, cy, cx - 22, cy, "#059669", 2.5);
+  }
+  drawText(ctx, iTxt, cx, cy + 13, "#047857", 11);
+}
+
+function drawArrowV(ctx, cx, cy, iTxt, direction="down") {
+  const ax = cx + 18;
+  if (direction === "down") {
+    drawArrow(ctx, ax, cy - 20, ax, cy + 20, "#059669", 2.5);
+  } else {
+    drawArrow(ctx, ax, cy + 20, ax, cy - 20, "#059669", 2.5);
+  }
+  drawText(ctx, iTxt, ax + 36, cy, "#047857", 11);
+}
+
+function drawDCSource(ctx, cx, cy, name, valTxt="", polarity=1) {
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(cx - 15, cy - 15, 30, 30);
+  if (polarity === 1) {
+    drawLine(ctx, cx - 14, cy - 7, cx + 14, cy - 7, "#dc2626", 3);
+    drawLine(ctx, cx - 8, cy + 7, cx + 8, cy + 7, "#1e293b", 3);
+    drawText(ctx, "+", cx - 20, cy - 11, "#dc2626", 13);
+    drawText(ctx, "-", cx - 20, cy + 11, "#1e293b", 13);
+  } else {
+    drawLine(ctx, cx - 8, cy - 7, cx + 8, cy - 7, "#1e293b", 3);
+    drawLine(ctx, cx - 14, cy + 7, cx + 14, cy + 7, "#dc2626", 3);
+    drawText(ctx, "-", cx - 20, cy - 11, "#1e293b", 13);
+    drawText(ctx, "+", cx - 20, cy + 11, "#dc2626", 13);
+  }
+  drawText(ctx, name, cx - 40, cy - 8, "#dc2626", 12);
+  drawText(ctx, valTxt, cx - 40, cy + 8, "#dc2626", 12);
+}
+
+function calculate() {
+  const vs = parseFloat(document.getElementById('ent_vs').value);
+  const r1 = parseFloat(document.getElementById('r1').value);
+  const r2 = parseFloat(document.getElementById('r2').value);
+  const r3 = parseFloat(document.getElementById('r3').value);
+  const r4 = parseFloat(document.getElementById('r4').value);
+  const r5 = parseFloat(document.getElementById('r5').value);
+  const r6 = parseFloat(document.getElementById('r6').value);
+
+  if ([vs, r1, r2, r3, r4, r5, r6].some(x => isNaN(x) || x <= 0)) {
+    alert("กรุณากรอกค่าตัวต้านทานและแรงดันที่มากกว่า 0");
+    return;
+  }
+
+  const v_in = vs_pol * vs;
+
+  // 1. Backward Reduction
+  const r_step1 = r5 + r6;
+  const r_step2 = (r4 * r_step1) / (r4 + r_step1);
+  const r_step3 = r3 + r_step2;
+  const r_step4 = (r2 * r_step3) / (r2 + r_step3);
+  const rt = r1 + r_step4;
+
+  // 2. Forward Propagation
+  const i1 = v_in / rt;
+  const va = v_in - (i1 * r1);
+  const i2 = va / r2;
+  const i3 = i1 - i2;
+  const vb = va - (i3 * r3);
+  const i4 = vb / r4;
+  const i5 = i3 - i4;
+  const i6 = i5;
+
+  // Canvas Rendering
+  const canvas = document.getElementById('ladderCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Main Rails and Rungs
+  drawLine(ctx, 95, 52, 840, 52, "#334155", 2);
+  drawLine(ctx, 95, 200, 840, 200, "#334155", 2);
+  drawLine(ctx, 95, 52, 95, 200, "#334155", 2);
+  drawLine(ctx, 340, 52, 340, 200, "#334155", 2);
+  drawLine(ctx, 590, 52, 590, 200, "#334155", 2);
+  drawLine(ctx, 840, 52, 840, 200, "#334155", 2);
+
+  // Source
+  drawDCSource(ctx, 95, 126, "Vs", `${fmtNum(vs)}V`, vs_pol);
+
+  // Node A & Node B
+  ctx.fillStyle = "#dc2626";
+  ctx.beginPath(); ctx.arc(340, 52, 4, 0, Math.PI * 2); ctx.fill();
+  drawText(ctx, `Node A (${va.toFixed(2)}V)`, 340, 28, "#dc2626", 12);
+
+  ctx.beginPath(); ctx.arc(590, 52, 4, 0, Math.PI * 2); ctx.fill();
+  drawText(ctx, `Node B (${vb.toFixed(2)}V)`, 590, 28, "#dc2626", 12);
+
+  // Stage 1: R1 & R2
+  drawResH(ctx, 215, 52, "R1", `${fmtNum(r1)}Ω`);
+  drawArrowH(ctx, 215, 75, `I1=${fmtCurr(Math.abs(i1))}`, i1 >= 0 ? "right" : "left");
+
+  drawResV(ctx, 340, 126, "R2", `${fmtNum(r2)}Ω`);
+  drawArrowV(ctx, 340, 126, `I2=${fmtCurr(Math.abs(i2))}`, i2 >= 0 ? "down" : "up");
+
+  // Stage 2: R3 & R4
+  drawResH(ctx, 465, 52, "R3", `${fmtNum(r3)}Ω`);
+  drawArrowH(ctx, 465, 75, `I3=${fmtCurr(Math.abs(i3))}`, i3 >= 0 ? "right" : "left");
+
+  drawResV(ctx, 590, 126, "R4", `${fmtNum(r4)}Ω`);
+  drawArrowV(ctx, 590, 126, `I4=${fmtCurr(Math.abs(i4))}`, i4 >= 0 ? "down" : "up");
+
+  // Stage 3: R5 & R6
+  drawResH(ctx, 715, 52, "R5", `${fmtNum(r5)}Ω`);
+  drawArrowH(ctx, 715, 75, `I5=${fmtCurr(Math.abs(i5))}`, i5 >= 0 ? "right" : "left");
+
+  drawResV(ctx, 840, 126, "R6", `${fmtNum(r6)}Ω`, "#fef08a", "#d97706");
+  drawArrowV(ctx, 840, 126, `I6=${fmtCurr(Math.abs(i6))}`, i6 >= 0 ? "down" : "up");
+
+  // Summary Text
+  drawText(
+    ctx,
+    `ยุบวงจรบันไดทั้งหมดได้ความต้านทานรวม Rt = ${rt.toFixed(3)} Ω | กระแสรวมจากแหล่งจ่าย It = ${i1.toFixed(4)} A`,
+    495, 232, "#2563eb", 13
+  );
+
+  // Detailed Output
+  let out = "=== ส่วนที่ 1: ขั้นตอนการยุบโครงข่ายบันไดจากขวาไปซ้าย (Backward Reduction) ===\n";
+  out += `  ขั้นที่ 1 (ปลายขวาสุด R5 อนุกรม R6)   : Ra = ${fmtNum(r5)} + ${fmtNum(r6)} = ${r_step1.toFixed(3)} Ω\n`;
+  out += `  ขั้นที่ 2 (นำ R4 ขนานกับ Ra)         : Rb = (${fmtNum(r4)} × ${r_step1.toFixed(3)}) / (${fmtNum(r4)} + ${r_step1.toFixed(3)}) = ${r_step2.toFixed(3)} Ω\n`;
+  out += `  ขั้นที่ 3 (นำ R3 อนุกรมกับ Rb)        : Rc = ${fmtNum(r3)} + ${r_step2.toFixed(3)} = ${r_step3.toFixed(3)} Ω\n`;
+  out += `  ขั้นที่ 4 (นำ R2 ขนานกับ Rc)         : Rd = (${fmtNum(r2)} × ${r_step3.toFixed(3)}) / (${fmtNum(r2)} + ${r_step3.toFixed(3)}) = ${r_step4.toFixed(3)} Ω\n`;
+  out += `  ขั้นที่ 5 (รวม R1 อนุกรมกับ Rd)       : ความต้านทานรวม Rt = ${fmtNum(r1)} + ${r_step4.toFixed(3)} = ${rt.toFixed(3)} Ω\n\n`;
+
+  out += "=== ส่วนที่ 2: กระแสไฟฟ้าและแรงดันตกคร่อมในตัวต้านทานทั้ง 6 ตัว ===\n";
+  out += `  ► R1 (${fmtNum(r1)} Ω) : กระแส I1 = ${i1.toFixed(4)} A | แรงดันตกคร่อม V_R1 = ${(i1 * r1).toFixed(3)} V\n`;
+  out += `  ► R2 (${fmtNum(r2)} Ω) : กระแส I2 = ${i2.toFixed(4)} A | แรงดันตกคร่อม V_R2 (Node A) = ${va.toFixed(3)} V\n`;
+  out += `  ► R3 (${fmtNum(r3)} Ω) : กระแส I3 = ${i3.toFixed(4)} A | แรงดันตกคร่อม V_R3 = ${(i3 * r3).toFixed(3)} V\n`;
+  out += `  ► R4 (${fmtNum(r4)} Ω) : กระแส I4 = ${i4.toFixed(4)} A | แรงดันตกคร่อม V_R4 (Node B) = ${vb.toFixed(3)} V\n`;
+  out += `  ► R5 (${fmtNum(r5)} Ω) : กระแส I5 = ${i5.toFixed(4)} A | แรงดันตกคร่อม V_R5 = ${(i5 * r5).toFixed(3)} V\n`;
+  out += `  ► R6 (${fmtNum(r6)} Ω) : กระแส I6 = ${i6.toFixed(4)} A | แรงดันตกคร่อม V_R6 = ${(i6 * r6).toFixed(3)} V\n`;
+
+  document.getElementById('out_text').textContent = out;
+}
+
+window.onload = calculate;
+</script>
+
+</body>
+</html>
