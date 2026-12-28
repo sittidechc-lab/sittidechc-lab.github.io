@@ -1,3 +1,9 @@
-# หน่วยที่ 5: กฎหมายแรงงาน (20001-1004)
+<h1>หน่วยที่ 5: การใช้แรงงานหญิงและแรงงานเด็ก</h1>
 
-*อยู่ระหว่างอัปโหลดเอกสารใบความรู้ PDF...*
+<p><strong>รายวิชา:</strong> กฎหมายแรงงาน (20001-1004) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
+
+<p><a href="https://drive.google.com/uc?export=download&id=1d_q44lgLMbrJYgYECj1PHehm-holTCX9" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบความรู้ที่ 5 (PDF)</a></p>
+
+<hr>
+
+<iframe src="https://drive.google.com/file/d/1d_q44lgLMbrJYgYECj1PHehm-holTCX9/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
