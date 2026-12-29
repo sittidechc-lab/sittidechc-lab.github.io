@@ -939,14 +939,6 @@ nav:
           - 📖 สื่อเสริมทบทวน (หนังสือการ์ตูน แกะสูตรคิดค่า OT): labour_law/comic_ot.md
           - 🎓 สอบวัดผลปลายภาคและรับเกียรติบัตร (60 ข้อ): apps/certificate/cert_final_labour_20001_1004.html
 
-  - ผลงานโปรแกรมที่พัฒนา: software.md
-  - คำสั่ง AutoLISP (AutoCAD):
-      - หน้าหลักและวิธีใช้งาน (APPLOAD): autolisp/index.md
-      - 1. วาง Block โคมไฟลงในห้องอัตโนมัติ (PLACELAMPS): autolisp/lisp1.md
-      - 2. สร้าง Wipeout ให้กับวัตถุ Block (BLOCKWIPEOUT): autolisp/lisp2.md
-      - 3. สร้างตารางโหลด Panelboard Load Schedule (LOADSCHEDULE): autolisp/lisp3.md
-      - 4. วางเต้ารับอัตโนมัติพร้อมเส้น Home Run (PLACEREC): autolisp/lisp4.md
-
   - การใช้เทคโนโลยีดิจิทัลเพื่ออาชีพ (20001-1005):
       - คำอธิบายรายวิชาและจุดประสงค์: digital_career/index.md
       - เอกสารผู้สอนและแผนการสอน:
@@ -995,3 +987,11 @@ nav:
       - หน่วยที่ 14 การบูรณาการเครื่องมือดิจิทัลเพื่องานอาชีพ:
           - ใบความรู้ หน่วยที่ 14: digital_career/ch14.md
           - วิดีโอประกอบการเรียนรู้ หน่วยที่ 14: digital_career/v14.md
+  - ผลงานโปรแกรมที่พัฒนา: software.md
+  - คำสั่ง AutoLISP (AutoCAD):
+      - หน้าหลักและวิธีใช้งาน (APPLOAD): autolisp/index.md
+      - 1. วาง Block โคมไฟลงในห้องอัตโนมัติ (PLACELAMPS): autolisp/lisp1.md
+      - 2. สร้าง Wipeout ให้กับวัตถุ Block (BLOCKWIPEOUT): autolisp/lisp2.md
+      - 3. สร้างตารางโหลด Panelboard Load Schedule (LOADSCHEDULE): autolisp/lisp3.md
+      - 4. วางเต้ารับอัตโนมัติพร้อมเส้น Home Run (PLACEREC): autolisp/lisp4.md
+
