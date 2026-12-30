@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2009 คณิตศาสตร์ไฟฟ้า</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2009 คณิตศาสตร์ไฟฟ้า (2-2-3) ระดับ ปวส. | บทที่ 12 : สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "1. สูตรคำนวณค่าตัวประกอบการหน่วง (α) ของวงจร RLC อนุกรม และวงจร RLC ขนาน คือข้อใดตามลำดับ", "opts": ["α = R / (2L) และ α = 1 / (2RC)", "α = 1 / (2RC) และ α = R / (2L)", "α = 2L / R และ α = 2RC", "α = R · L และ α = R · C"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "2. ความถี่ธรรมชาติ (ω0) ของวงจร RLC ทั้งแบบอนุกรมและแบบขนาน คำนวณได้จากสูตรใด", "opts": ["ω0 = 1 / √(LC)", "ω0 = √(LC)", "ω0 = 1 / (LC)", "ω0 = R / (2L)"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "3. เงื่อนไขเปรียบเทียบระหว่างค่าตัวประกอบการหน่วง (α) กับความถี่ธรรมชาติ (ω0) ข้อใดจำแนกรูปแบบการหน่วงทั้ง 3 กรณีได้ถูกต้อง", "opts": ["α > ω0 หน่วงเกิน | α = ω0 หน่วงวิกฤต | α < ω0 หน่วงต่ำ", "α < ω0 หน่วงเกิน | α = ω0 หน่วงวิกฤต | α > ω0 หน่วงต่ำ", "α = ω0 หน่วงเกิน | α > ω0 หน่วงวิกฤต | α < ω0 หน่วงต่ำ", "α > ω0 หน่วงต่ำ | α = ω0 หน่วงเกิน | α < ω0 หน่วงวิกฤต"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "4. จากใบงานที่ 12 ตอนที่ 1 วงจร RLC อนุกรมมี L = 0.25 H และ C = 100 µF ความถี่ธรรมชาติ (ω0) ของวงจรนี้มีค่าเท่ากับกี่เรเดียนต่อวินาที (rad/s)", "opts": ["200 rad/s", "100 rad/s", "400 rad/s", "50 rad/s"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "5. จากวงจร RLC อนุกรมในข้อที่ผ่านมา (L = 0.25 H, C = 100 µF, ω0 = 200 rad/s) หากใช้ความต้านทาน R = 150 Ω จะได้ค่าตัวประกอบการหน่วง α เท่าใด และเป็นการหน่วงแบบใด", "opts": ["α = 300 Np/s เป็นกรณีหน่วงเกิน (Overdamped)", "α = 200 Np/s เป็นกรณีหน่วงวิกฤต (Critically Damped)", "α = 120 Np/s เป็นกรณีหน่วงต่ำ (Underdamped)", "α = 150 Np/s เป็นกรณีหน่วงต่ำ (Underdamped)"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "6. จากวงจร RLC อนุกรม (L = 0.25 H, C = 100 µF) หากเปลี่ยนความต้านทานเป็น R = 100 Ω และ R = 60 Ω จะได้รูปแบบการหน่วงตรงกับข้อใดตามลำดับ", "opts": ["หน่วงวิกฤต (α = 200) และ หน่วงต่ำ (α = 120)", "หน่วงเกิน (α = 300) และ หน่วงวิกฤต (α = 200)", "หน่วงต่ำ (α = 120) และ หน่วงวิกฤต (α = 200)", "หน่วงวิกฤตทั้งสองกรณี"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "7. รูปแบบสมการผลตอบสนองธรรมชาติ xn(t) ของกรณี \"หน่วงวิกฤต (Critically Damped)\" ที่มีรากจริงซ้ำกัน (s1 = s2 = -α) คือสมการใด", "opts": ["xn(t) = (A1 + A2·t)e^(-αt)", "xn(t) = A1·e^(s1·t) + A2·e^(s2·t)", "xn(t) = e^(-αt)[B1 cos(ωd·t) + B2 sin(ωd·t)]", "xn(t) = A1 + A2·e^(-αt)"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "8. จากใบงานที่ 12 ข้อ 2.1 (กรณีหน่วงเกิน) สมการเชิงอนุพันธ์ d²i/dt² + 7(di/dt) + 10i = 0 มีรากของสมการคุณลักษณะ s1 และ s2 ตรงกับข้อใด", "opts": ["s1 = -2 และ s2 = -5", "s1 = +2 และ s2 = +5", "s1 = -7 และ s2 = -10", "s1 = -1 และ s2 = -10"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "9. จากใบงานที่ 12 ข้อ 2.1 สมการ d²i/dt² + 7(di/dt) + 10i = 0 เมื่อกำหนดเงื่อนไขเริ่มต้น i(0) = 0 A และ di(0)/dt = 15 A/s สมการคำตอบกระแสไฟฟ้าชั่วขณะ i(t) คือข้อใด", "opts": ["i(t) = 5(e^(-2t) - e^(-5t)) A", "i(t) = 15(e^(-2t) - e^(-5t)) A", "i(t) = 3(e^(-2t) + e^(-5t)) A", "i(t) = 5(e^(-5t) - e^(-2t)) A"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "10. จากใบงานที่ 12 ข้อ 2.2 (กรณีหน่วงวิกฤต) สมการเชิงอนุพันธ์ d²v/dt² + 8(dv/dt) + 16v = 0 มีรากของสมการคุณลักษณะตรงกับข้อใด", "opts": ["s1 = s2 = -4 (รากจริงซ้ำกัน)", "s1 = -2, s2 = -8", "s1 = s2 = +4", "s1,2 = -4 ± j4"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "11. จากใบงานที่ 12 ข้อ 2.2 สมการ d²v/dt² + 8(dv/dt) + 16v = 0 เมื่อกำหนดเงื่อนไขเริ่มต้น v(0) = 6 V และ dv(0)/dt = -14 V/s สมการคำตอบแรงดันไฟฟ้าชั่วขณะ v(t) คือข้อใด", "opts": ["v(t) = (6 + 10t)e^(-4t) V", "v(t) = (6 - 14t)e^(-4t) V", "v(t) = (6 + 24t)e^(-4t) V", "v(t) = 6e^(-4t) + 10e^(-8t) V"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "12. ในวงจร RLC อนุกรม หากค่าความต้านทาน R มีค่าลดลงจนเป็นศูนย์ (R = 0 Ω) ตัวประกอบการหน่วง α จะมีค่าเท่าใด และรูปคลื่นสัญญาณจะเกิดลักษณะอย่างไร", "opts": ["α = 0 และสัญญาณจะแกว่งกวัดคงที่ตลอดไปโดยไม่สลายตัว (Undamped Oscillation)", "α = ∞ และสัญญาณจะหยุดนิ่งเป็นศูนย์ทันที", "α = ω0 และสัญญาณจะเข้าสู่สภาวะคงตัวเร็วที่สุด", "α = 1 และสัญญาณจะเพิ่มขึ้นเป็นอนันต์"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "13. เหตุใดการแก้สมการเชิงอนุพันธ์อันดับที่สองจึงจำเป็นต้องทราบเงื่อนไขเริ่มต้น 2 ค่า คือ x(0⁺) และ dx(0⁺)/dt เสมอ", "opts": ["เพราะสมการผลตอบสนองอันดับที่สองมีค่าคงที่อิสระ 2 ตัว (เช่น A1 และ A2) จึงต้องใช้ 2 สมการในการแก้หาค่า", "เพราะวงจรมีแหล่งจ่ายไฟฟ้ากระแสตรง 2 ตัวเสมอ", "เพราะค่าความต้านทานและความเหนี่ยวนำมีค่าเท่ากัน", "เพื่อใช้คำนวณความถี่ไฟฟ้าบ้าน 50 Hz"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "14. ในกรณีหน่วงต่ำ (Underdamped : α < ω0) ความถี่แกว่งกวัดหน่วง (ωd) คำนวณได้จากสูตรใด", "opts": ["ωd = √(ω0² - α²)", "ωd = √(α² - ω0²)", "ωd = ω0 - α", "ωd = ω0 + α"], "ans": 0}, {"unit": "บทที่ 12 สมการเชิงอนุพันธ์อันดับที่สองในวงจร RLC", "q": "15. จากตัวอย่างที่ 12.1 วงจร RLC อนุกรมปราศจากแหล่งจ่ายมี R = 10 Ω, L = 1 H และ C = 1/16 F เมื่อกำหนด i(0) = 0 A และ di(0)/dt = 12 A/s สมการกระแสไฟฟ้าคำตอบ i(t) คือข้อใด", "opts": ["i(t) = 2(e^(-2t) - e^(-8t)) A", "i(t) = 12(e^(-2t) - e^(-8t)) A", "i(t) = 2(e^(-5t) - e^(-4t)) A", "i(t) = (2 + 12t)e^(-5t) A"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
