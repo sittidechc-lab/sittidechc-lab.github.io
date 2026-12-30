@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-0005 เครื่องทำความเย็นและปรับอากาศ</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-0005 เครื่องทำความเย็นและปรับอากาศ (2-2-3) ระดับ ปวส. | บทที่ 7 : งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "1. การเชื่อมประสานแข็ง (Brazing) แตกต่างจากการบัดกรีอ่อน (Soldering) อย่างไรตามเกณฑ์อุณหภูมิหลอมละลายของลวดเชื่อม และกลไกใดที่ทำให้ลวดเชื่อมไหลซึมเข้ารอบรอยต่อได้เต็ม 360 องศา", "opts": ["Brazing ใช้ลวดเชื่อมจุดหลอมเหลวสูงกว่า 450°C และอาศัยแรงดึงดูดระหว่างผิว (Capillary Action)", "Brazing ใช้ลวดเชื่อมจุดหลอมเหลวต่ำกว่า 100°C และอาศัยแรงโน้มถ่วงของโลก", "Brazing ทำให้ชิ้นงานท่อทองแดงหลอมละลายรวมเป็นเนื้อเดียวกันกับลวดเชื่อม", "Soldering ใช้ลวดเชื่อมจุดหลอมเหลวสูงกว่า 450°C และทนแรงดันได้สูงกว่า Brazing"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "2. ข้อต่อเกลียวของสายยางและเรกูเลเตอร์สำหรับ \"ก๊าซเชื้อเพลิง (อะเซทิลีน / LPG)\" มีลักษณะอย่างไร และห้ามปรับตั้งแรงดันก๊าซอะเซทิลีนเกินกี่ psig", "opts": ["เป็นเกลียวซ้าย มีรอยบากที่ตัวนัต สายยางสีแดง และห้ามปรับแรงดันเกิน 15 psig (ปกติ 3–5 psig)", "เป็นเกลียวขวา สายยางสีเขียว และห้ามปรับแรงดันเกิน 50 psig", "เป็นข้อต่อสวมเร็วไม่มีเกลียว สายยางสีน้ำเงิน และห้ามปรับแรงดันเกิน 100 psig", "เป็นเกลียวซ้าย สายยางสีเหลือง และห้ามปรับแรงดันเกิน 5 psig"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "3. อุปกรณ์ใดในชุดเชื่อมแก๊สที่ทำหน้าที่ป้องกันเปลวไฟวิ่งย้อนกลับเข้าไปในสายยางและถังบรรจุแก๊ส และควรใช้อุปกรณ์ใดจุดประกายไฟที่หัวเชื่อมอย่างปลอดภัย", "opts": ["Flashback Arrestor และ ที่จุดไฟแบบหินเหล็กไฟ (Spark Lighter)", "Pressure Regulator และ ไฟแช็กพลาสติกบรรจุแก๊ส", "Flowmeter และ ไม้ขีดไฟก้านสั้น", "Welding Tip และ กระดาษหนังสือพิมพ์จุดไฟ"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "4. เปลวไฟเชื่อมแก๊สชนิดใดที่เหมาะสมและใช้เป็นมาตรฐานหลักในการเชื่อมประสานท่อทองแดงงานทำความเย็น และเหตุใดจึงห้ามใช้เปลวออกซิไดซิง (Oxidizing Flame) โดยเด็ดขาด", "opts": ["ใช้เปลวกลาง (Neutral Flame) / ห้ามใช้เปลวออกซิไดซิงเพราะออกซิเจนส่วนเกินทำให้ทองแดงเกิดออกไซด์เปราะแตกและเป็นรูพรุน", "ใช้เปลวออกซิไดซิง / ห้ามใช้เปลวกลางเพราะให้ความร้อนต่ำเกินไป", "ใช้เปลวคาร์บูไรซิง / ห้ามใช้เปลวกลางเพราะทำให้เกิดเขม่าควันดำจัด", "ใช้เปลวไฟจากก๊าซอะเซทิลีนล้วน / ห้ามใช้เปลวกลางเพราะก๊าซหมดเร็ว"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "5. จากใบงานที่ 7 การเชื่อมประสาน \"ท่อทองแดง กับ ท่อทองแดง\" ควรเลือกใช้ลวดเชื่อมชนิดใดและต้องใช้ฟลักซ์ (Flux) หรือไม่ เพราะเหตุใด", "opts": ["ใช้ลวดเชื่อมฟอสฟอรัส-ทองแดง (BCuP) และไม่ต้องใช้ฟลักซ์ เพราะธาตุฟอสฟอรัสช่วยไล่ออกไซด์ได้ด้วยตัวเอง (Self-Fluxing)", "ใช้ลวดเชื่อมฟอสฟอรัส-ทองแดง และต้องทาฟลักซ์ทั้งด้านในและด้านนอกท่อ", "ใช้ลวดเชื่อมเงิน (BAg) และต้องทาฟลักซ์เข้าไปด้านในรูท่อให้ทั่ว", "ใช้ลวดตะกั่วบัดกรีร่วมกับน้ำกรดประสาน"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "6. เมื่อต้องการเชื่อมประสาน \"ท่อทองแดง เข้ากับ ท่อเหล็กกล้าของคอมเพรสเซอร์หรือฟิลเตอร์ดรายเออร์\" ต้องเลือกใช้ลวดเชื่อมและฟลักซ์อย่างไร", "opts": ["ใช้ลวดเชื่อมเงิน (BAg เช่น 35%–45% Ag) ร่วมกับฟลักซ์ทาบางๆ เฉพาะผิวด้านนอกท่อตัวผู้", "ใช้ลวดฟอสฟอรัส 0% โดยไม่ใช้ฟลักซ์", "ใช้ลวดเชื่อมเงินและทาฟลักซ์เข้าไปด้านในรูท่อให้ทั่ว", "ใช้ลวดทองเหลืองโดยไม่ต้องทำความสะอาดผิวโลหะ"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "7. เหตุใดจึงห้ามทาฟลักซ์ (Flux) เข้าไปด้านในท่อทองแดงโดยเด็ดขาด", "opts": ["เพราะสารเคมีในฟลักซ์จะปนเปื้อนเข้าวงจรสารทำความเย็น กัดกร่อนฉนวนขดลวดคอมเพรสเซอร์ และอุดตันระบบ", "เพราะฟลักซ์จะทำให้ลวดเชื่อมไม่ยอมหลอมละลาย", "เพราะฟลักซ์จะระเบิดทันทีเมื่อสัมผัสกับก๊าซไนโตรเจน", "เพราะฟลักซ์จะทำให้ท่อทองแดงเปลี่ยนเป็นสีเงิน"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "8. จากใบงานที่ 7 ข้อ 6.2 หากขณะเชื่อมประสานไม่ได้ปล่อยก๊าซไนโตรเจนแห้ง (Dry Nitrogen) ไหลผ่านภายในท่อ จะเกิดผลเสียต่อระบบปรับอากาศอย่างไร", "opts": ["เกิดเขม่าออกไซด์สีดำ (Copper Oxide Scale) ภายในท่อ ซึ่งจะถูกชะล้างไปอุดตันแคปิลลารีทิวบ์ EEV/TXV และทำลายคอมเพรสเซอร์", "ท่อทองแดงจะเกิดน้ำแข็งเกาะทันทีขณะกำลังให้ความร้อน", "เปลวไฟเชื่อมแก๊สจะดับลงเองโดยอัตโนมัติ", "ลวดเชื่อมประสานจะละลายเร็วกว่าปกติ 3 เท่า"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "9. อัตราการไหลของก๊าซไนโตรเจนที่เหมาะสมในขณะเชื่อมประสานท่อทองแดง (Nitrogen Purging) ควรปรับตั้งไว้ที่เท่าใด", "opts": ["ประมาณ 2 – 3 ลิตร/นาที (หรือแรงดันต่ำ 1 – 2 psig)", "ประมาณ 50 – 60 ลิตร/นาที", "อัดแรงดันค้างไว้ที่ 150 psig โดยปิดปลายท่ออีกด้านให้สนิท", "อัดแรงดัน 500 psig ตลอดเวลาที่เชื่อม"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "10. หากขณะเชื่อมประสาน ช่างปิดปลายท่ออีกด้านสนิทโดยไม่เปิดทางระบายให้ก๊าซไนโตรเจนไหลออก จะเกิดผลเสียอย่างไร", "opts": ["แรงดันสะสมภายในท่อจะดันลวดเชื่อมที่หลอมเหลวพุ่งกระเด็นออกและเกิดรูรั่ว (Pinholes) ตามแนวเชื่อม", "ก๊าซไนโตรเจนจะกลายเป็นน้ำแข็งอุดตันท่อ", "เปลวไฟหัวเชื่อมจะดับลงทันที", "ท่อทองแดงจะขยายตัวพองออกเป็นลูกโป่ง"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "11. เหตุใดจึงห้ามใช้ \"กระดาษทรายกากเพชร (Emery Cloth)\" ขัดทำความสะอาดผิวท่อทองแดงก่อนเชื่อมประสาน", "opts": ["เพราะเม็ดทรายกากเพชรอาจฝังในเนื้อทองแดงอ่อน ขวางการไหลซึมของลวดเชื่อมและเกิดรอยรั่ว", "เพราะกระดาษทรายกากเพชรติดไฟได้ง่ายเมื่อวางใกล้โต๊ะเชื่อม", "เพราะทำให้ท่อทองแดงมีความเงามากเกินไป", "เพราะทำให้เส้นผ่านศูนย์กลางท่อใหญ่ขึ้นจนสวมไม่เข้า"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "12. ในขั้นตอนการให้ความร้อนเพื่อเชื่อมประสาน ควรให้ความร้อนและเติมลวดเชื่อมอย่างไรจึงจะถูกต้อง", "opts": ["อุ่นปลอกท่อตัวเมียและท่อตัวผู้ให้ร้อนแดงเสมอกัน แล้วแตะลวดเชื่อมให้ความร้อนจากชิ้นงานหลอมลวดซึมเข้ารอยต่อ", "จี้เปลวไฟใส่แท่งลวดเชื่อมโดยตรงให้หยดลงบนท่อ", "เผาเฉพาะปลายท่อตัวผู้ด้านเดียวจนหลอมละลาย", "อุ่นท่อให้พออุ่นมือแล้วใช้ค้อนตอกลวดเชื่อมเข้าไป"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "13. เมื่อเชื่อมประสานเสร็จสิ้น ขั้นตอนการปิดวาล์วที่ด้ามหัวเชื่อมแก๊สที่ถูกต้องและปลอดภัยคือข้อใด", "opts": ["ปิดวาล์วแก๊สเชื้อเพลิงก่อน แล้วจึงปิดวาล์วออกซิเจน", "ปิดวาล์วออกซิเจนก่อน แล้วจึงปิดวาล์วแก๊สเชื้อเพลิง", "ปิดวาล์วที่หัวถังแก๊สทั้งสองถังพร้อมกันโดยไม่ต้องปิดที่ด้ามหัวเชื่อม", "จุ่มหัวเชื่อมลงในถังน้ำเพื่อดับเปลวไฟ"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "14. หลังจากเชื่อมประสานรอยต่อท่อทองแดงเสร็จแล้ว ควรตรวจสอบความสมบูรณ์ของแนวเชื่อมรอบด้านหลังท่อที่ติดผนังด้วยเครื่องมือใด และทดสอบรอยรั่วด้วยก๊าซชนิดใด", "opts": ["ใช้กระจกส่องตรวจงานเชื่อม (Inspection Mirror) และอัดก๊าซไนโตรเจนแห้ง (เช่น 150 psig) ร่วมกับน้ำสบู่", "ใช้มือเปล่าลูบรอบรอยเชื่อมทันทีหลังดับไฟ และอัดก๊าซออกซิเจน 300 psig", "ราดน้ำเย็นจัดลงบนรอยเชื่อมที่กำลังร้อนแดง และอัดอากาศอัด", "ใช้ไฟแช็กแก๊สลนรอบแนวเชื่อมเพื่อทดสอบการรั่วซึม"], "ans": 0}, {"unit": "บทที่ 7 งานเชื่อมประสานท่อทองแดงและโลหะต่างชนิดด้วยแก๊ส (Brazing)", "q": "15. การปฏิบัติงานเชื่อมประสานใกล้กับวาล์วบริการ (Service Valve) หรือตัวคอมเพรสเซอร์ ต้องป้องกันความเสียหายจากความร้อนอย่างไร", "opts": ["ถอดไส้ศร (Schrader Core) ออกก่อน และใช้ผ้าชุบน้ำหมาดๆ หรือเจลกันความร้อนพันหุ้มตัววาล์วไว้ขณะเชื่อม", "ทาน้ำมันหล่อลื่นหนาๆ รอบตัววาล์วบริการ", "เปิดสารทำความเย็นให้ไหลผ่านวาล์วขณะเชื่อม", "ใช้เปลวไฟขนาดใหญ่ที่สุดเพื่อให้เชื่อมเสร็จภายใน 2 วินาที"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
