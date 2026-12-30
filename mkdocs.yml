@@ -126,6 +126,7 @@ nav:
           - บทที่ 8 การทำซ้ำและคำสั่งควบคุมลูป:
               - เนื้อหาทฤษฎี บทที่ 8: programming/ch8.md
               - ใบงานที่ 8: programming/ws8.md
+              - แบบทดสอบประจำบทที่ 8 (15 ข้อ): apps/certificate/cert_u8_prog_30104_2008.html
           - บทที่ 9 การสร้างฟังก์ชัน (def และ return):
               - เนื้อหาทฤษฎี บทที่ 9: programming/ch9.md
               - ใบงานที่ 9: programming/ws9.md
