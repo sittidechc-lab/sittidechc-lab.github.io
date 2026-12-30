@@ -2,7 +2,7 @@
 
 <p><strong>รายวิชา:</strong> การใช้เทคโนโลยีดิจิทัลเพื่ออาชีพ (20001-1005) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
 
-<p><a href="https://drive.google.com/uc?export=download&id=1GVPJoQK0LGGsvP-3D1luc6Ic_HkC0_ZG" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 1 (PDF)</a></p>
+<p><a href="https://drive.google.com/uc?export=download&id=1hhPgqB-ByqoaCfl5EZVr1VTxI-hZJenR" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 1 (PDF)</a></p>
 
 <hr>
 
