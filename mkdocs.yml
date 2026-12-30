@@ -142,6 +142,7 @@ nav:
           - บทที่ 12 การสร้างหน้าต่างกราฟิก (GUI):
               - เนื้อหาทฤษฎี บทที่ 12: programming/ch12.md
               - ใบงานที่ 12: programming/ws12.md
+              - แบบทดสอบประจำบทที่ 12 (15 ข้อ): apps/certificate/cert_u12_prog_30104_2008.html
           - บทที่ 13 การดึงข้อมูลด้วยคำสั่ง .get() ใน GUI:
               - เนื้อหาทฤษฎี บทที่ 13: programming/ch13.md
               - ใบงานที่ 13: programming/ws13.md
