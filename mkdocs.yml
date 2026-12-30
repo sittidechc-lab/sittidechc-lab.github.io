@@ -146,6 +146,7 @@ nav:
           - บทที่ 13 การดึงข้อมูลด้วยคำสั่ง .get() ใน GUI:
               - เนื้อหาทฤษฎี บทที่ 13: programming/ch13.md
               - ใบงานที่ 13: programming/ws13.md
+              - แบบทดสอบประจำบทที่ 13 (15 ข้อ): apps/certificate/cert_u13_prog_30104_2008.html
           - บทที่ 14 การตกแต่งและควบคุม Widget (Label, Button และ .config()):
               - เนื้อหาทฤษฎี บทที่ 14: programming/ch14.md
               - ใบงานที่ 14: programming/ws14.md
