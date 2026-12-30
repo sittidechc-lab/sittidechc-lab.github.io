@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-0005 เครื่องทำความเย็นและปรับอากาศ</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-0005 เครื่องทำความเย็นและปรับอากาศ (2-2-3) ระดับ ปวส. | บทที่ 4 : ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "1. ระบบทำความเย็นแบบอัดไอ (Vapor Compression System) ประกอบด้วยอุปกรณ์หลักกี่ชนิด และเรียงลำดับการไหลเวียนที่ถูกต้องตามข้อใด", "opts": ["4 ชนิด คือ คอมเพรสเซอร์ → คอนเดนเซอร์ → อุปกรณ์ลดความดัน → อีวาพอเรเตอร์", "3 ชนิด คือ คอมเพรสเซอร์ → คอนเดนเซอร์ → อีวาพอเรเตอร์", "4 ชนิด คือ คอมเพรสเซอร์ → อีวาพอเรเตอร์ → คอนเดนเซอร์ → อุปกรณ์ลดความดัน", "5 ชนิด คือ คอมเพรสเซอร์ → รีซีฟเวอร์ → คอนเดนเซอร์ → อีวาพอเรเตอร์ → พัดลม"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "2. อุปกรณ์ใดเปรียบเสมือน \"หัวใจ\" ของระบบทำความเย็นแบบอัดไอ ทำหน้าที่ดูดไอความดันต่ำและอัดให้เป็นไอความดันสูงเพื่อสร้างความแตกต่างของความดัน", "opts": ["คอมเพรสเซอร์ (Compressor)", "คอนเดนเซอร์ (Condenser)", "อีวาพอเรเตอร์ (Evaporator)", "แคปิลลารีทิวบ์ (Capillary Tube)"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "3. อุปกรณ์คู่ใดทำหน้าที่แบ่งเขต \"ด้านความดันสูง (High Side)\" และ \"ด้านความดันต่ำ (Low Side)\" ในวงจรสารทำความเย็นแบบอัดไอ", "opts": ["คอมเพรสเซอร์ และ อุปกรณ์ลดความดัน", "คอนเดนเซอร์ และ อีวาพอเรเตอร์", "คอมเพรสเซอร์ และ คอนเดนเซอร์", "อีวาพอเรเตอร์ และ อุปกรณ์ลดความดัน"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "4. สารทำความเย็นที่ไหลอยู่ใน \"ท่ออัด (Discharge Line)\" ทางออกของคอมเพรสเซอร์ และ \"ท่อส่งของเหลว (Liquid Line)\" ทางออกของคอนเดนเซอร์ ควรมีสถานะใดตามลำดับ", "opts": ["ไอร้อนยิ่งยวด (Superheated Vapor) และ ของเหลวเย็นยิ่งยวด (Subcooled Liquid)", "ของเหลวเย็นยิ่งยวด และ ไอร้อนยิ่งยวด", "ของเหลวผสมไอความดันต่ำ และ ไออิ่มตัวความดันต่ำ", "ไออิ่มตัวความดันสูง และ ของเหลวผสมไอความดันสูง"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "5. การเกิด \"Flash Gas\" เล็กน้อยทันทีที่สารทำความเย็นเหลวไหลผ่านอุปกรณ์ลดความดัน (Expansion Valve / Cap Tube) เกิดจากสาเหตุใด", "opts": ["ความดันลดลงอย่างฉับพลันทำให้อุณหภูมิจุดเดือดลดต่ำกว่าอุณหภูมิของสารทำความเย็นเหลว", "มีอากาศรั่วซึมเข้าทางท่อดูดของคอมเพรสเซอร์", "คอมเพรสเซอร์อัดน้ำมันหล่อลื่นปนออกมามากเกินไป", "พัดลมคอยล์เย็นไม่หมุนระบายความเย็น"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "6. เหตุใดสารทำความเย็นที่ไหลเข้าสู่ \"ท่อดูด (Suction Line)\" ของคอมเพรสเซอร์ต้องมีสถานะเป็นไอ 100% (Superheated Vapor)", "opts": ["เพื่อป้องกันไม่ให้ของเหลวเข้าสู่กระบอกสูบคอมเพรสเซอร์ซึ่งจะทำให้ลิ้นและลูกสูบเสียหาย (Liquid Slug)", "เพื่อช่วยลดอุณหภูมิห้องปรับอากาศให้เย็นเร็วขึ้น", "เพื่อให้คอมเพรสเซอร์กินกระแสไฟฟ้าสูงขึ้น", "เพื่อให้เกิดน้ำแข็งเกาะขาวที่ท่อดูด"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "7. ขณะเครื่องปรับอากาศทำงานปกติ หากตรวจสอบอุณหภูมิท่อทั้ง 3 เส้นด้วยความระมัดระวัง จะพบลักษณะทางกายภาพตรงกับข้อใด", "opts": ["ท่ออัดร้อนจัด (65–90°C), ท่อส่งของเหลวอุ่นเล็กน้อย (38–43°C), ท่อดูดเย็นฉ่ำมีหยดน้ำเกาะ (10–15°C)", "ท่ออัดเย็นจัด, ท่อส่งของเหลวร้อนจัด, ท่อดูดอุ่นเล็กน้อย", "ท่อทั้ง 3 เส้นมีอุณหภูมิเท่ากับอุณหภูมิห้องทั้งหมด", "ท่อดูดร้อนจัดและมีน้ำแข็งเกาะขาวตลอดความยาวท่อ"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "8. ระบบทำความเย็นแบบดูดซึม (Absorption System) ใช้พลังงานรูปแบบใดเป็นพลังงานหลักในการขับเคลื่อนวัฏจักร", "opts": ["พลังงานความร้อน (เช่น ไอน้ำร้อน น้ำร้อน แก๊ส LPG หรือความร้อนเหลือทิ้ง)", "พลังงานกลจากมอเตอร์ไฟฟ้าขนาดใหญ่", "พลังงานลมและพลังงานน้ำ", "พลังงานแม่เหล็กไฟฟ้าความถี่สูง"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "9. ในระบบทำความเย็นแบบดูดซึม (Absorption System) ชุดอุปกรณ์ใดทำหน้าที่สร้างความดันสูงแทนคอมเพรสเซอร์ของระบบอัดไอ", "opts": ["เครื่องดูดซึม (Absorber) + ปั๊มสารละลาย (Solution Pump) + เครื่องกำเนิดไอ (Generator)", "คอนเดนเซอร์ (Condenser) + อีวาพอเรเตอร์ (Evaporator) + แคปิลลารีทิวบ์", "ฟิลเตอร์ดรายเออร์ (Filter Drier) + ไซท์กลาส + โซลินอยด์วาล์ว", "พัดลมคอยล์เย็น + พัดลมคอยล์ร้อน + เทอร์โมสตัท"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "10. อุปกรณ์ใดในระบบทำความเย็นแบบดูดซึมทำหน้าที่ให้ความร้อนแก่สารละลายเพื่อแยกไอสารทำความเย็นความดันสูงส่งไปยังคอนเดนเซอร์", "opts": ["เครื่องกำเนิดไอ (Generator)", "เครื่องดูดซึม (Absorber)", "อีวาพอเรเตอร์ (Evaporator)", "ปั๊มสารละลาย (Solution Pump)"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "11. สารคู่ทำงาน (Working Pair) คู่ใดที่นิยมใช้ในระบบทำความเย็นแบบดูดซึมสำหรับงานห้องเย็นอุณหภูมิต่ำกว่า 0°C (ต่ำถึง -30°C)", "opts": ["แอมโมเนีย (NH3) เป็นสารทำความเย็น + น้ำ (H2O) เป็นสารดูดซึม", "น้ำ (H2O) เป็นสารทำความเย็น + ลิเธียมโบรไมด์ (LiBr) เป็นสารดูดซึม", "สาร R-22 + น้ำมันแร่", "สาร R-410A + น้ำมันสังเคราะห์ POE"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "12. เหตุใดระบบทำความเย็นแบบดูดซึมที่ใช้คู่สาร \"น้ำ - ลิเธียมโบรไมด์ (H2O - LiBr)\" จึงใช้ได้เฉพาะงานปรับอากาศ (Chiller) ที่อุณหภูมิสูงกว่า 0°C เท่านั้น", "opts": ["เพราะใช้น้ำบริสุทธิ์เป็นสารทำความเย็น หากอุณหภูมิต่ำกว่า 0°C น้ำจะแข็งตัวอุดตันท่อ", "เพราะลิเธียมโบรไมด์จะติดไฟลุกไหม้เมื่ออุณหภูมิต่ำกว่า 0°C", "เพราะระบบนี้ไม่มีคอนเดนเซอร์ระบายความร้อน", "เพราะน้ำไม่สามารถระเหยภายใต้สภาวะสุญญากาศได้"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "13. ข้อใดคือจุดเด่นสำคัญของระบบทำความเย็นแบบดูดซึมเมื่อเปรียบเทียบกับระบบทำความเย็นแบบอัดไอ", "opts": ["ทำงานเงียบมาก แทบไม่มีการสั่นสะเทือน และสามารถนำความร้อนเหลือทิ้งมาใช้ประโยชน์ได้", "มีขนาดเล็กกะทัดรัด น้ำหนักเบา และราคาถูกกว่าระบบอัดไอมาก", "มีค่าสัมประสิทธิ์สมรรถนะ (COP) สูงกว่าระบบอัดไอ 3 เท่า", "ซ่อมบำรุงรักษาง่ายกว่าตู้เย็นทั่วไปและไม่ต้องควบคุมสุญญากาศ"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "14. ค่าสัมประสิทธิ์สมรรถนะ (COP) ของระบบทำความเย็นแบบอัดไอทั่วไป และระบบทำความเย็นแบบดูดซึม มีค่าอยู่ในช่วงใดตามลำดับ", "opts": ["ระบบอัดไอประมาณ 3.0 – 5.5 และระบบดูดซึมประมาณ 0.6 – 1.2", "ระบบอัดไอประมาณ 0.6 – 1.2 และระบบดูดซึมประมาณ 3.0 – 5.5", "ทั้งสองระบบมีค่า COP เท่ากันที่ประมาณ 10.0 – 15.0", "ระบบอัดไอประมาณ 0.1 – 0.5 และระบบดูดซึมประมาณ 1.5 – 2.0"], "ans": 0}, {"unit": "บทที่ 4 ระบบทำความเย็นแบบอัดไอและระบบทำความเย็นแบบดูดซึม", "q": "15. ในรถบ้าน (Camper Van) หรือพื้นที่ห่างไกลที่ไม่มีไฟฟ้าใช้ นิยมใช้ตู้เย็นระบบใด", "opts": ["ระบบดูดซึมที่ใช้พลังงานความร้อนจากแก๊สหุงต้ม (LPG)", "ระบบอัดไอแบบสโครลคอมเพรสเซอร์", "ระบบอัดไอ 3 เฟส", "ระบบน้ำแข็งแห้งผสมเกลือ"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
