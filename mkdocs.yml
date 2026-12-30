@@ -138,6 +138,7 @@ nav:
           - บทที่ 11 การวาดภาพกราฟิกด้วยโมดูลเต่า (Python Turtle):
               - เนื้อหาทฤษฎี บทที่ 11: programming/ch11.md
               - ใบงานที่ 11: programming/ws11.md
+              - แบบทดสอบประจำบทที่ 11 (15 ข้อ): apps/certificate/cert_u11_prog_30104_2008.html
           - บทที่ 12 การสร้างหน้าต่างกราฟิก (GUI):
               - เนื้อหาทฤษฎี บทที่ 12: programming/ch12.md
               - ใบงานที่ 12: programming/ws12.md
