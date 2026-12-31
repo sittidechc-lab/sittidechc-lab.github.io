@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2004 การออกแบบระบบไฟฟ้า</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2004 การออกแบบระบบไฟฟ้า (2-2-3) ระดับ ปวส. | บทที่ 5 : บริภัณฑ์ไฟฟ้า (Electrical Equipment)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 60 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">60:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "1. บริภัณฑ์ไฟฟ้าแรงดันปานกลาง (MV) มีพิกัดแรงดันอยู่ในช่วงใด", "opts": ["1 kV ถึง 36 kV", "น้อยกว่า 1 kV", "36 kV ถึง 115 kV", "สูงกว่า 115 kV"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "2. กับดักฟ้าผ่า (LA) ชนิดใดที่นิยมใช้มากที่สุดในปัจจุบัน", "opts": ["Arrester Without Spark Gap (ZnO)", "Spark Gap Arrester (SiC)", "Horn Gap Arrester", "Oil Immersed Arrester"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "3. บริภัณฑ์ใดใช้ตัด-ต่อวงจรแรงดันสูงได้เฉพาะ \"ขณะไม่มีโหลด\"", "opts": ["Disconnecting Switch (DS)", "Switch Disconnector (SD)", "Vacuum Circuit Breaker", "SF6 Circuit Breaker"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "4. กลไก Striker Pin บนฟิวส์แรงดันสูง (HV HRC Fuse) มีหน้าที่อะไร", "opts": ["ดีดตัวไปสั่งให้ Switch Disconnector เปิดวงจรครบ 3 เฟส", "ระบายความร้อนออกจากกระบอกฟิวส์", "แสดงค่ากระแสลัดวงจรสูงสุด", "ล็อกฟิวส์ไม่ให้หลุดออกจากฐาน"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "5. ข้อใดคือพิกัดกระแสด้านทุติยภูมิมาตรฐานของหม้อแปลงกระแส (CT)", "opts": ["1 A หรือ 5 A", "10 A หรือ 15 A", "100 V หรือ 110 V", "220 V หรือ 380 V"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "6. รหัสมาตรฐาน ANSI Device No. 87 หมายถึงรีเลย์ป้องกันชนิดใด", "opts": ["Differential Relay", "Overcurrent Relay", "Undervoltage Relay", "Distance Relay"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "7. การใช้งาน Vacuum CB ผู้ผลิตมักแนะนำให้ติดตั้งอุปกรณ์ใดเสริมเพื่อลด Switching Overvoltage", "opts": ["Surge Absorber (วงจร R-C)", "Buchholz Relay", "Silica Gel Breather", "Cover Mounted Fan"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "8. สวิตช์เกียร์แรงดันปานกลางตามมาตรฐาน IEC 60298 แบบใดที่กำหนดให้แผ่นกั้นทุกช่องต้องเป็นโลหะต่อลงดินและมี Insulated Bushing", "opts": ["Metal-Clad Switchgear", "Cubicle Switchgear", "Compartmented Switchgear", "Open Frame Switchgear"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "9. หม้อแปลงแห้ง Cast Resin จะสั่ง \"ตัดวงจร (Trip)\" เมื่อเซนเซอร์ PTC ตรวจจับอุณหภูมิถึงระดับใด", "opts": ["150 °C", "90 °C", "110 °C", "135 °C"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "10. การติดตั้งพัดลมระบายความร้อน (AF) ให้หม้อแปลง Cast Resin ช่วยเพิ่มพิกัดการจ่ายโหลดได้เท่าใด", "opts": ["30 – 40 %", "5 – 10 %", "15 – 20 %", "50 – 60 %"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "11. รหัสมาตรฐาน ANSI No. 50/51 และ ANSI No. 50N/51N หมายถึงรีเลย์ป้องกันชนิดใดตามลำดับ", "opts": ["Overcurrent Relay (กระแสเกิน) และ Ground Fault Relay (กระแสผิดพร่องลงดิน)", "Undervoltage Relay (แรงดันต่ำ) และ Differential Relay (ผลต่างกระแส)", "Directional Overcurrent Relay และ Distance Relay", "Thermal Overload Relay และ Phase Sequence Relay"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "12. ริงเมนยูนิต (Ring Main Unit : RMU) และสวิตช์ต่อลงดิน (Earthing Switch : ES) มีลักษณะสำคัญอย่างไร", "opts": ["RMU เป็นตู้สวิตช์เกียร์ MV บรรจุก๊าซ SF6 แบบปิดผนึกตลอดอายุการใช้งาน ส่วน ES ใช้ต่อส่วนโลหะที่ปลดไฟแล้วลงดินโดยมี Interlock กับ DS", "RMU ใช้สำหรับระบบแรงดันต่ำ 400 V ส่วน ES ใช้สำหรับตัดกระแสโหลดขณะใช้งานปกติ", "RMU เป็นหม้อแปลงแห้งติดตั้งภายในอาคาร ส่วน ES เป็นกับดักฟ้าผ่าชนิดซิงก์ออกไซด์", "RMU ต้องเติมน้ำมันฉนวนทุกปี ส่วน ES ใช้แทนฟิวส์แรงดันสูง"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "13. ระดับการป้องกันของตู้ห่อหุ้มหม้อแปลงแห้ง Cast Resin สำหรับการติดตั้ง \"ภายในอาคาร\" และ \"ภายนอกอาคาร\" ต้องใช้มาตรฐานใดตามลำดับ", "opts": ["IP 21 (ภายในอาคาร) และ IP 33 (ภายนอกอาคาร)", "IP 00 (ภายในอาคาร) และ IP 20 (ภายนอกอาคาร)", "IP 44 (ภายในอาคาร) และ IP 68 (ภายนอกอาคาร)", "IP 54 (ภายในอาคาร) และ IP 65 (ภายนอกอาคาร)"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "14. เหตุใดอาคารสูง โรงพยาบาล หรือห้างสรรพสินค้า จึงนิยมเลือกติดตั้ง \"หม้อแปลงแห้ง Cast Resin\" ภายในอาคารมากกว่าหม้อแปลงน้ำมัน", "opts": ["ใช้ฉนวนแข็งเรซินที่มีจุดติดไฟสูงถึง 350 °C ไม่ติดไฟง่ายและไม่มีน้ำมันรั่วไหลจึงปลอดภัยสูง", "มีราคาถูกกว่าหม้อแปลงน้ำมันและไม่จำเป็นต้องมีระบบป้องกันความร้อน", "สามารถแช่ในน้ำได้โดยตรงและมีขนาดเล็กกว่าหม้อแปลงน้ำมันครึ่งหนึ่ง", "ไม่ต้องใช้พัดลมระบายความร้อนและจ่ายโหลดเกินพิกัดได้ตลอดเวลา"], "ans": 0}, {"unit": "บทที่ 5 บริภัณฑ์ไฟฟ้า (Electrical Equipment)", "q": "15. แกนหม้อแปลงกระแส (CT) ชนิด Measuring Core แตกต่างจาก Protection Core ในเรื่องค่า Saturation Factor (n) และชั้นความแม่นยำ (Class) อย่างไร", "opts": ["Measuring Core มีค่า n ต่ำ (n < 5 หรือ n < 10) เพื่อให้อิ่มตัวเร็วป้องกันมิเตอร์เสียหาย (Class 0.1–3) ส่วน Protection Core มีค่า n สูง (Class 5P, 10P) เพื่อส่งกระแสลัดวงจรสูงให้รีเลย์ทำงานแม่นยำ", "Measuring Core มีค่า n สูง (Class 5P, 10P) ส่วน Protection Core มีค่า n ต่ำ (Class 0.2, 0.5)", "ทั้งสองแกนมีค่า Saturation Factor เท่ากันแต่ต่างกันที่ขนาดกระแสทุติยภูมิ 1 A กับ 5 A", "Measuring Core ใช้กับระบบแรงดันสูงเท่านั้น ส่วน Protection Core ใช้กับระบบแรงดันต่ำเท่านั้น"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 60 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 60 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
