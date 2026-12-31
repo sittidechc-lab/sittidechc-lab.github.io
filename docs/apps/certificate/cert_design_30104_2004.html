@@ -196,14 +196,14 @@
       const now = new Date();
       const thMonths = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
       const dateStr = `${now.getDate()} ${thMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543}`;
-      const certId = "CERT-0005-" + Math.abs(name.split("").reduce((a,b)=>((a<<5)-a)+b.charCodeAt(0),0)).toString(16).toUpperCase().slice(0,6);
+      const certId = "CERT-2004-" + Math.abs(name.split("").reduce((a,b)=>((a<<5)-a)+b.charCodeAt(0),0)).toString(16).toUpperCase().slice(0,6);
 
       document.getElementById("cName").textContent = name;
       document.getElementById("cInfo").textContent = info || "ผู้เรียนหลักสูตรออนไลน์ แผนกวิชาช่างไฟฟ้ากำลัง";
       document.getElementById("cScoreDate").textContent = `ด้วยคะแนนร้อยละ ${percent} (${score}/${questions.length} คะแนน) ให้ไว้ ณ วันที่ ${dateStr}`;
       document.getElementById("cCode").textContent = certId;
       const shortDate = now.getDate() + "/" + (now.getMonth() + 1) + "/" + (now.getFullYear() + 543);
-      const shortStr = [certId, name.slice(0, 30), percent + "% (" + score + "/50)", shortDate].join("|");
+      const shortStr = [certId, name.slice(0, 30), percent + "% (" + score + "/60)", shortDate].join("|");
       const utf8Bytes = new TextEncoder().encode(shortStr);
       let binStr = "";
       utf8Bytes.forEach(b => binStr += String.fromCharCode(b));
