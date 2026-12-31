@@ -1,3 +1,11 @@
+<div style="background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d); border-radius: 16px; padding: 20px; margin-bottom: 24px; text-align: center; color: #ffffff; box-shadow: 0 8px 24px rgba(0,0,0,0.18);">
+  <h2 style="margin: 0 0 8px 0; color: #ffd700; font-size: 1.6rem;">🎉 สวัสดีปีใหม่ พ.ศ. 2570 (Happy New Year 2027) 🎊</h2>
+  <p style="margin: 0 0 16px 0; font-size: 1rem;">แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร ขออำนวยพรให้คณะครูและนักศึกษาทุกท่านมีความสุข สุขภาพแข็งแรง และประสบความสำเร็จตลอดปี 2570</p>
+  <video autoplay muted loop playsinline controls poster="assets/newyear2027/card_2027.jpg" style="width: 100%; max-width: 720px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+    <source src="assets/newyear2027/clip_2027.mp4" type="video/mp4">
+  </video>
+</div>
+
 ---
 hide:
   - navigation
