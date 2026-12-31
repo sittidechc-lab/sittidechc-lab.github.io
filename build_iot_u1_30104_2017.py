@@ -26,7 +26,7 @@ all_questions = q_part1 + q_part2
 
 base_dir = r"C:\Users\Acer\Documents\GitHub\kru-sittidej.github.io"
 cert_dir = os.path.join(base_dir, "docs", "apps", "certificate")
-tpl_file = os.path.join(cert_dir, "cert_u14_digital_20001_1005.html")
+tpl_file = os.path.join(cert_dir, "cert_u10_design_30104_2004.html")
 out_file = os.path.join(cert_dir, "cert_u1_iot_30104_2017.html")
 mkdocs_file = os.path.join(base_dir, "mkdocs.yml")
 
@@ -35,16 +35,26 @@ with open(tpl_file, "r", encoding="utf-8") as f:
 
 q_json = json.dumps(all_questions, ensure_ascii=False)
 
-new_html = tpl_txt.replace("20001-1005 การใช้เทคโนโลยีดิจิทัลเพื่ออาชีพ", "30104-2017 อินเทอร์เน็ตของสรรพสิ่ง")
-new_html = new_html.replace("แบบทดสอบประจำหน่วย", "แบบทดสอบประจำบท")
-new_html = new_html.replace("แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)", "แบบทดสอบออนไลน์ประจำบท (15 ข้อ)")
-new_html = re.sub(r"หน่วยที่ 14[^<\"']*", "บทที่ 1 : ความรู้เบื้องต้นเกี่ยวกับเทคโนโลยีอินเทอร์เน็ตของสรรพสิ่ง (IoT)", new_html)
+new_html = re.sub(
+    r"30104-2004 การออกแบบระบบไฟฟ้า(?:\s*\([^)]*\))?",
+    "30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2)",
+    tpl_txt,
+)
+new_html = new_html.replace(
+    "บทที่ 10 : การออกแบบวงจรประธาน (Service Circuit Design)",
+    "บทที่ 1 : ความรู้เบื้องต้นเกี่ยวกับเทคโนโลยีอินเทอร์เน็ตของสรรพสิ่ง (IoT)",
+)
+new_html = (
+    new_html.replace("60:00", "20:00")
+    .replace("60 * 60", "20 * 60")
+    .replace("เวลาทำข้อสอบ 60 นาที", "เวลาทำข้อสอบ 20 นาที")
+)
 new_html = re.sub(r"const questions = \[.*?\];", lambda m: f"const questions = {q_json};", new_html, count=1, flags=re.DOTALL)
 
 with open(out_file, "w", encoding="utf-8") as f:
     f.write(new_html)
 
-print(f"✅ สร้างไฟล์ข้อสอบบทที่ 1 วิชา 30104-2017 (โหลดไวไม่มีใบประกาศ / 20 นาที) เรียบร้อย: {out_file} ({os.path.getsize(out_file)} bytes)")
+print(f"✅ สร้างไฟล์ข้อสอบบทที่ 1 วิชา 30104-2017 (1-3-2) สมบูรณ์ 100%: {out_file} ({os.path.getsize(out_file)} bytes)")
 
 # อัปเดตเมนูใน mkdocs.yml ต่อท้าย '- วิดีโอประกอบการเรียนรู้ บทที่ 1: iot/v1.md' (ตรวจจับย่อหน้าอัตโนมัติ)
 with open(mkdocs_file, "r", encoding="utf-8") as f:
