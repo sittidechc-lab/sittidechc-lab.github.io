@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2004 การออกแบบระบบไฟฟ้า</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2004 การออกแบบระบบไฟฟ้า (2-2-3) ระดับ ปวส. | บทที่ 8 : วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 60 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">60:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "1. มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย (วสท. 2564) กำหนดเรื่องมอเตอร์และวงจรมอเตอร์ไว้ในบทใด", "opts": ["บทที่ 6", "บทที่ 3", "บทที่ 4", "บทที่ 5"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "2. ค่ากระแสที่พิมพ์ระบุอยู่บนแผ่นป้ายชื่อของมอเตอร์ (Nameplate) เรียกว่าค่าใด และใช้คำนวณอุปกรณ์ใด", "opts": ["FLA ใช้ตั้งค่า Overload Relay", "FLC ใช้เลือกขนาดสายไฟ", "FLC ใช้ตั้งค่า Overload Relay", "FLA ใช้เลือกขนาดเซอร์กิตเบรกเกอร์"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "3. สายไฟฟ้าสำหรับวงจรย่อยมอเตอร์ทั่วไป 1 ตัว ต้องมีพิกัดกระแสไม่น้อยกว่ากี่เท่าของพิกัดกระแสมอเตอร์ (FLC)", "opts": ["1.25 เท่า", "1.00 เท่า", "1.15 เท่า", "2.50 เท่า"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "4. ขนาดสายไฟฟ้าเล็กที่สุดที่อนุญาตให้ใช้ในวงจรย่อยมอเตอร์ตามมาตรฐาน วสท. 2564 ข้อ 6.3.5.2 คือขนาดใด", "opts": ["1.5 ตร.มม.", "1.0 ตร.มม.", "2.5 ตร.มม.", "4.0 ตร.มม."], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "5. ฟิวส์ชนิดใดที่ออกแบบมาสำหรับป้องกันการลัดวงจรในวงจรมอเตอร์โดยเฉพาะ (ทนกระแสเริ่มเดินเครื่องได้)", "opts": ["ฟิวส์ชนิด aM", "ฟิวส์ชนิด gG", "ฟิวส์ชนิด gL", "ฟิวส์เส้นลวดตะกั่ว"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "6. พิกัดปรับตั้งสูงสุดของเซอร์กิตเบรกเกอร์แบบเวลาผกผัน (Inverse Time CB) สำหรับมอเตอร์กรงกระรอก 3 เฟส ไม่มีรหัสอักษร คือข้อใด", "opts": ["250% ของ FLC", "150% ของ FLC", "175% ของ FLC", "700% ของ FLC"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "7. การปรับตั้งค่ากระแสของรีเลย์โหลดเกิน (Overload Relay) ตามมาตรฐาน วสท. 2564 กำหนดไว้ที่กี่เปอร์เซ็นต์ของ FLA", "opts": ["100% ของ FLA", "115% ของ FLA", "125% ของ FLA", "150% ของ FLA"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "8. การเริ่มเดินเครื่องแบบต่อตรง (DOL) มอเตอร์จะมีกระแสเริ่มเดินสูงประมาณกี่เท่าของกระแสพิกัด", "opts": ["6 เท่า", "1.5 เท่า", "2.5 เท่า", "10 เท่า"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "9. ในชุดสตาร์ทแบบ Star-Delta คอนแทกเตอร์ตัวหลัก (Main) และตัวเดลต้า (Delta) ต้องรับกระแสอย่างน้อยกี่เท่าของ FLC", "opts": ["0.58 × FLC", "0.33 × FLC", "0.72 × FLC", "1.25 × FLC"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "10. การหาขนาดสายดินของบริภัณฑ์ไฟฟ้า (EGC) ในวงจรย่อยมอเตอร์ ให้เลือกตามพิกัดของอุปกรณ์ใด", "opts": ["พิกัด Overload Relay (1.0 – 1.15 In)", "พิกัดเบรกเกอร์วงจรย่อย", "ขนาดสายเฟส", "พิกัดฟิวส์แรงสูง"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "11. มอเตอร์เหนี่ยวนำ 3 เฟส แบบกรงกระรอก ขนาด 15 kW 400 V 50 Hz (FLC = 28 A, FLA = 26.5 A) เดินสาย 60227 IEC 01 ในท่อโลหะในอากาศ (กลุ่ม 2) ข้อใดระบุขนาดอุปกรณ์ป้องกันและสายไฟได้ถูกต้องตามมาตรฐาน วสท.", "opts": ["สายวงจรย่อย 3×10 ตร.มม. (≥35 A), CB 63 AT หรือ 70 AT (≤70 A), Overload 26.5 A และสายดิน G-4 ตร.มม.", "สายวงจรย่อย 3×6 ตร.มม., CB 40 AT, Overload 28.0 A และสายดิน G-2.5 ตร.มม.", "สายวงจรย่อย 3×16 ตร.มม., CB 100 AT, Overload 35.0 A และสายดิน G-6 ตร.มม.", "สายวงจรย่อย 3×4 ตร.มม., CB 32 AT, Overload 26.5 A และสายดิน G-2.5 ตร.มม."], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "12. สายป้อนชุดหนึ่งจ่ายไฟให้มอเตอร์เหนี่ยวนำ 3 เฟส 400 V จำนวน 3 ตัว ได้แก่ ขนาด 37 kW (69 A), 15 kW (28 A) และ 7.5 kW (15 A) เดินสาย IEC 01 ในท่อโลหะในอากาศ (กลุ่ม 2) ต้องเลือกใช้สายป้อนขนาดเท่าใด", "opts": ["สาย IEC 01 ขนาด 3×70 ตร.มม. (กระแสสายป้อน = 129.25 A เลือกสายรับกระแสได้ 149 A)", "สาย IEC 01 ขนาด 3×50 ตร.มม. (รับกระแสได้ 117 A)", "สาย IEC 01 ขนาด 3×35 ตร.มม. (รับกระแสได้ 97 A)", "สาย IEC 01 ขนาด 3×25 ตร.มม. (รับกระแสได้ 77 A)"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "13. มอเตอร์เหนี่ยวนำ 3 เฟส ขนาด 22 kW 400 V (FLC = 42 A, FLA = 40 A) สตาร์ทแบบ Star-Delta พิกัดกระแสขั้นต่ำของ (1) Main Contactor, (2) Delta Contactor และ (3) Star Contactor มีค่าเท่าใดตามลำดับ", "opts": ["Main 24.36 A, Delta 24.36 A และ Star 13.86 A", "Main 42.00 A, Delta 42.00 A และ Star 24.36 A", "Main 13.86 A, Delta 13.86 A และ Star 24.36 A", "Main 30.24 A, Delta 30.24 A และ Star 13.86 A"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "14. จากโจทย์มอเตอร์ 22 kW สตาร์ทแบบ Star-Delta (FLC = 42 A, FLA = 40 A) หากติดตั้ง Overload Relay ในวงจร Delta และเดินสายไฟเข้าขั้วมอเตอร์ 6 เส้น ต้องคำนวณพิกัดกระแสขั้นต่ำเท่าใดตามลำดับ", "opts": ["Overload Relay = 23.2 A (0.58×40) และสายเข้าขั้วมอเตอร์ 6 เส้น = 30.24 A (0.72×42)", "Overload Relay = 40.0 A และสายเข้าขั้วมอเตอร์ 6 เส้น = 42.00 A", "Overload Relay = 24.36 A และสายเข้าขั้วมอเตอร์ 6 เส้น = 24.36 A", "Overload Relay = 13.86 A และสายเข้าขั้วมอเตอร์ 6 เส้น = 52.50 A"], "ans": 0}, {"unit": "บทที่ 8 วงจรย่อยและสายป้อนมอเตอร์ (Motor Branch Circuits & Feeders)", "q": "15. เหตุใดการป้องกันการลัดวงจรของมอเตอร์จึงนิยมใช้ฟิวส์ชนิด aM หรือเซอร์กิตเบรกเกอร์ที่มีพิกัดปรับตั้งสูงถึง 250%–700% และอุปกรณ์เหล่านี้สามารถป้องกันมอเตอร์ไหม้จากการใช้งานเกินกำลังได้หรือไม่", "opts": ["เพื่อทนกระแสเริ่มเดินเครื่องที่สูงถึง 6 เท่าได้โดยไม่ตัดวงจร และไม่สามารถป้องกันโอเวอร์โหลดได้จึงต้องติดตั้ง Overload Relay อนุกรมเสมอ", "เพื่อลดแรงดันไฟฟ้าขณะสตาร์ทมอเตอร์ และสามารถป้องกันมอเตอร์ไหม้จากโอเวอร์โหลดได้ในตัวโดยไม่ต้องใช้ Overload Relay", "เพื่อป้องกันแรงดันตกในสายป้อน และใช้ตัดวงจรแทนสวิตช์หลักเมื่อต้องการซ่อมบำรุง", "เพื่อลดค่าตัวประกอบกำลังของมอเตอร์ และตัดวงจรทันทีที่กระแสเกิน 100% ของ FLA"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 60 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 60 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
