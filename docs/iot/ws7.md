@@ -2,8 +2,8 @@
 
 <p><strong>รายวิชา:</strong> อินเทอร์เน็ตของสรรพสิ่ง (30104-2017) | <strong>ผู้สอน:</strong> ครูสิทธิเดช ไชยทองพันธ์</p>
 
-<p><a href="https://drive.google.com/uc?export=download&id=1uP1vgCliBWPR_CmIogS8zYVOw50v77aG" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 7 (PDF)</a></p>
+<p><a href="https://drive.google.com/uc?export=download&id=1dfoyzdWL7pFbUjai2U8yFsaR7lMWE8IV" target="_blank">📥 คลิกเพื่อดาวน์โหลดไฟล์ใบงานที่ 7 (PDF)</a></p>
 
 <hr>
 
-<iframe src="https://drive.google.com/file/d/1uP1vgCliBWPR_CmIogS8zYVOw50v77aG/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+<iframe src="https://drive.google.com/file/d/1dfoyzdWL7pFbUjai2U8yFsaR7lMWE8IV/preview" width="100%" height="700px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
