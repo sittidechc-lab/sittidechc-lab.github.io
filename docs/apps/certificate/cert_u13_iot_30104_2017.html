@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2)</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2) ระดับ ปวส. | บทที่ 13 : การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "1. เหตุผลสำคัญที่ทำให้เซนเซอร์วัดความชื้นในดินแบบ Capacitive Soil Moisture Sensor v1.2 ได้รับความนิยมมากกว่าแบบ Resistive ในงานเกษตรอัจฉริยะคือข้อใด", "opts": ["แผ่นเซนเซอร์เคลือบฉนวนป้องกันความชื้น ไม่เกิดการกัดกร่อนเป็นสนิมจากปฏิกิริยาอิเล็กโทรลิซิส", "มีราคาถูกที่สุดและไม่ต้องใช้แหล่งจ่ายไฟเลี้ยงจากบอร์ดไมโครคอนโทรลเลอร์", "สามารถส่งข้อมูลผ่าน Wi-Fi ไปยังคลาวด์ได้โดยตรงโดยไม่ต้องต่อเข้ากับบอร์ด ESP32", "วัดค่าอุณหภูมิและความชื้นสัมพัทธ์ในอากาศได้พร้อมกันในตัวเดียว"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "2. เซนเซอร์แบบ Capacitive Soil Moisture Sensor v1.2 มีลักษณะความสัมพันธ์ระหว่างความชื้นในดินกับค่าสัญญาณดิบที่อ่านได้จากขา ADC อย่างไร", "opts": ["แปรผกผัน เมื่อดินแห้งสนิทจะได้ค่าดิบสูง และเมื่อดินเปียกชุ่มจะได้ค่าดิบต่ำ", "แปรผันตรง เมื่อดินเปียกมากขึ้นจะได้ค่าดิบสูงขึ้น", "คงที่ตลอดเวลาไม่ว่าดินจะแห้งหรือเปียก", "ให้ค่าเป็นสัญญาณดิจิทัล 0 กับ 1 เท่านั้น"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "3. หากต้องการต่อขา AOUT ของเซนเซอร์วัดความชื้นในดินแบบแอนะล็อกเข้ากับบอร์ด ESP32 ที่มีการเชื่อมต่อ Wi-Fi ควรเลือกใช้ขา GPIO ใดจึงจะทำงานได้เสถียรที่สุด", "opts": ["GPIO 34 (กลุ่มขา ADC1)", "GPIO 2 (กลุ่มขา ADC2)", "GPIO 4 (กลุ่มขา ADC2)", "GPIO 15 (กลุ่มขา ADC2)"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "4. จากการสอบเทียบเซนเซอร์วัดความชื้นในดิน พบว่าค่าดิบเมื่อดินแห้งสนิท (DRY_VAL) เท่ากับ 3,200 และเมื่อจุ่มน้ำ (WET_VAL) เท่ากับ 1,200 หากอ่านค่าดิบจริงในแปลงปลูกได้ 2,200 จะคิดเป็นความชื้นในดินกี่เปอร์เซ็นต์", "opts": ["50%", "25%", "65%", "75%"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "5. คำสั่ง constrain(moisture, 0, 100); ในภาษา C/C++ มีวัตถุประสงค์หลักในการใช้งานอย่างไร", "opts": ["ป้องกันค่าที่คำนวณจากฟังก์ชัน map() เกิน 100% หรือติดลบ (< 0%) ให้อยู่ในช่วง 0–100 เสมอ", "หน่วงเวลาการอ่านค่าเซนเซอร์ทุกๆ 100 มิลลิวินาที", "แปลงสัญญาณดิจิทัลให้เป็นสัญญาณความกว้างพัลส์ PWM", "รีเซ็ตค่าที่สอบเทียบไว้กลับเป็นค่าเริ่มต้นจากโรงงาน"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "6. ระบบป้องกันปั๊มน้ำเดินตัวเปล่า (Dry-Run Protection) ในโรงเรือนเกษตรอัจฉริยะทำงานอย่างไร", "opts": ["ใช้สวิตช์ลูกลอย (Float Switch) ตรวจสอบระดับน้ำในถังพัก หากน้ำหมดถังจะตัดวงจรห้ามปั๊มทำงานทันที", "เปิดปั๊มน้ำทิ้งไว้ตลอด 24 ชั่วโมงเพื่อไล่อากาศออกจากท่อ", "ลดแรงดันไฟเลี้ยงปั๊มน้ำลงเหลือ 3.3V เมื่อความชื้นในดินสูงเกิน 80%", "สั่งเปิดพัดลมระบายอากาศพร้อมกับปั๊มน้ำทุกครั้ง"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "7. หากต่อสวิตช์ลูกลอยเข้าที่ขา GPIO 14 ของบอร์ด ESP32 โดยตั้งค่า pinMode(14, INPUT_PULLUP); และอีกขั้วต่อลง GND เมื่อระดับน้ำปกติลูกลอยลอยขึ้นจนหน้าสัมผัสปิดวงจร ฟังก์ชัน digitalRead(14) จะอ่านค่าได้เป็นลอจิกใด", "opts": ["LOW (0)", "HIGH (1)", "4095", "NaN"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "8. การกำหนดเงื่อนไขควบคุมการให้น้ำแบบช่วงต่าง (Hysteresis) ให้เปิดปั๊มน้ำเมื่อความชื้นในดิน < 40% และหยุดปั๊มเมื่อความชื้น > 70% มีข้อดีอย่างไร", "opts": ["ป้องกันปั๊มน้ำและหน้าสัมผัสรีเลย์ตัด-ต่อสลับไปมาถี่เกินไปเมื่อความชื้นแกว่งอยู่บริเวณขอบเกณฑ์", "ทำให้ปั๊มน้ำทำงานตลอดเวลาโดยไม่หยุดพัก", "ลดการใช้หน่วยความจำ Flash ของบอร์ด ESP32", "ทำให้ไม่ต้องสอบเทียบเซนเซอร์วัดความชื้นในดิน"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "9. การต่อไดโอด 1N4007 (Flyback / Freewheeling Diode) คร่อมขั้วมอเตอร์ปั๊มน้ำ DC 12V มีหน้าที่สำคัญอย่างไร", "opts": ["ระบายแรงดันไฟฟ้าเหนี่ยวนำย้อนกลับ (Back-EMF) ขณะตัดวงจร ป้องกันหน้าสัมผัสรีเลย์อาร์คและบอร์ดค้าง", "เพิ่มความเร็วรอบของมอเตอร์ปั๊มน้ำให้แรงขึ้น", "แปลงไฟฟ้ากระแสสลับ 220V เป็นไฟฟ้ากระแสตรง 12V", "วัดอัตราการไหลของน้ำในท่อส่งน้ำ"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "10. วิธีการต่อขั้วไดโอด 1N4007 คร่อมขั้วมอเตอร์ปั๊มน้ำ DC 12V ที่ถูกต้องคือข้อใด", "opts": ["ต่อด้านที่มีแถบสีขาว (Cathode) เข้ากับขั้วบวก (+) ของปั๊มน้ำ และด้านไม่มีแถบ (Anode) เข้ากับขั้วลบ (-)", "ต่อด้านที่มีแถบสีขาว (Cathode) เข้ากับขั้วลบ (-) ของปั๊มน้ำ และด้านไม่มีแถบ (Anode) เข้ากับขั้วบวก (+)", "ต่ออนุกรมกับสายสัญญาณขา IN1 ของโมดูลรีเลย์", "ต่อสลับขั้วอย่างไรก็ได้เพราะไดโอดนำไฟฟ้าได้ทั้งสองทิศทาง"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "11. เหตุใดในการออกแบบระบบเกษตรอัจฉริยะจึงต้องแยกแหล่งจ่ายไฟเลี้ยง DC 12V สำหรับปั๊มน้ำและพัดลมออกจากแหล่งจ่ายไฟของบอร์ด ESP32", "opts": ["เพื่อป้องกันกระแสกระชากขณะมอเตอร์เริ่มหมุน (Inrush Current) ทำให้แรงดันไฟเลี้ยงบอร์ด ESP32 ตกจนบอร์ดรีเซ็ต", "เพราะบอร์ด ESP32 ไม่รองรับการเชื่อมต่ออินเทอร์เน็ตหากใช้ไฟร่วมกัน", "เพื่อลดความสว่างของหน้าจอโทรศัพท์มือถือ", "เพราะปั๊มน้ำ DC 12V ใช้ไฟฟ้ากระแสสลับ 50 Hz"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "12. ในระบบโรงเรือนอัจฉริยะ หากต้องการตรวจวัดความเข้มแสงเพื่อควบคุมการเปิด-ปิดหลอดไฟเสริมการเจริญเติบโตของพืช (Grow Light) อย่างแม่นยำเป็นหน่วย Lux ควรเลือกใช้เซนเซอร์รุ่นใด", "opts": ["เซนเซอร์วัดความเข้มแสงดิจิทัล BH1750 (สื่อสารผ่านบัส I2C)", "เซนเซอร์ตรวจจับการเคลื่อนไหว PIR HC-SR501", "เซนเซอร์อัลตราโซนิกวัดระยะทาง HC-SR04", "สวิตช์แม่เหล็กประตู-หน้าต่าง Magnetic Reed Switch"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "13. ข้อควรระวังในการติดตั้งเซนเซอร์ Capacitive Soil Moisture Sensor v1.2 ลงในกระถางหรือแปลงปลูกคือข้อใด", "opts": ["ปักแผ่นเซนเซอร์ลงในดินลึกไม่เกินเส้นขีดสีขาว (ห้ามให้ส่วนวงจรอิเล็กทรอนิกส์ด้านบนเปียกน้ำ)", "ต้องจุ่มตัวเซนเซอร์ให้จมน้ำมิดทั้งแผงวงจรและขั้วต่อสายไฟ", "ต้องพันเทปพันสายไฟทับบริเวณปลายแผ่นเซนเซอร์ทั้งหมด", "ต้องติดตั้งห่างจากรากพืชอย่างน้อย 5 เมตร"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "14. ในซอร์สโค้ดระบบโรงเรือนเกษตรอัจฉริยะ บทที่ 13 การใช้ BlynkTimer เรียกฟังก์ชัน readAndControlFarm() ทุกๆ 2,000 มิลลิวินาที แทนการใช้คำสั่ง delay(2000) ในฟังก์ชัน loop() มีประโยชน์อย่างไร", "opts": ["ทำให้ฟังก์ชัน Blynk.run() ทำงานต่อเนื่องไม่สะดุด สามารถกดสั่งงานผ่านแอปพลิเคชันได้ทันทีโดยไม่หน่วง", "ทำให้เซนเซอร์ DHT22 อ่านค่าได้เร็วขึ้น 100 เท่า", "ช่วยประหยัดน้ำในถังพักได้มากกว่าเดิม", "ทำให้ไม่ต้องต่อตัวต้านทาน Pull-up 10kΩ"], "ans": 0}, {"unit": "บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm)", "q": "15. หากนักศึกษาทดสอบระบบโรงเรือนอัจฉริยะแล้วพบว่าความชื้นในดินอ่านค่าได้ 25% (ต่ำกว่าเกณฑ์ 40%) และถังพักน้ำมีน้ำอยู่เต็มถัง แต่ปั๊มน้ำยังไม่ทำงาน สาเหตุที่เป็นไปได้มากที่สุดคือข้อใด", "opts": ["ผู้ใช้งานเปิดสวิตช์โหมดควบคุมด้วยมือ (Manual Mode) ค้างไว้และตั้งสถานะปั๊มเป็น OFF", "อุณหภูมิในโรงเรือนต่ำกว่า 30°C", "ความชื้นสัมพัทธ์ในอากาศสูงเกิน 60%", "ยังไม่ได้ติดตั้งหลอดไฟ LED Grow Light"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์ (รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง | บทที่ 13 การประยุกต์ใช้งานระบบเกษตรอัจฉริยะ (IoT for Smart Farm))' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
