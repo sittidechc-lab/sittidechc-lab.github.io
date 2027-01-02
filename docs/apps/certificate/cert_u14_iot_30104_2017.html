@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2)</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2) ระดับ ปวส. | บทที่ 14 : ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "1. การส่งข้อมูลเซนเซอร์ผ่านโปรโตคอล HTTP (พอร์ต 80) หรือ MQTT (พอร์ต 1883) บนเครือข่ายสาธารณะโดยไม่เข้ารหัส มีความเสี่ยงต่อภัยคุกคามรูปแบบใดมากที่สุด?", "opts": ["การดักฟังและแก้ไขข้อมูลระหว่างทาง (Man-in-the-Middle : MITM)", "การเกิดไฟฟ้าลัดวงจรในภาคจ่ายไฟของบอร์ดไมโครคอนโทรลเลอร์", "การเสื่อมสภาพของหน้าสัมผัสโมดูลรีเลย์ก่อนเวลาอันควร", "การเกิดแรงดันไฟฟ้าเหนี่ยวนำย้อนกลับ (Back-EMF) จากขดลวดมอเตอร์"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "2. หากต้องการยกระดับความปลอดภัยในการสื่อสารข้อมูลของโปรโตคอล MQTT ให้มีการเข้ารหัสแบบ TLS/SSL ควรเปลี่ยนไปใช้งานโปรโตคอลและหมายเลขพอร์ตมาตรฐานใด?", "opts": ["MQTTS บนพอร์ต 8883", "HTTP บนพอร์ต 80", "Telnet บนพอร์ต 23", "FTP บนพอร์ต 21"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "3. ข้อใดคือโปรโตคอลที่ปลอดภัยสำหรับใช้เชื่อมต่อและสั่งการระยะไกล (Remote Terminal) เข้าสู่บอร์ด Raspberry Pi แทนการใช้งาน Telnet?", "opts": ["SSH (พอร์ต 22)", "SMTP (พอร์ต 25)", "POP3 (พอร์ต 110)", "NTP (พอร์ต 123)"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "4. การอัปเดตเฟิร์มแวร์ผ่านเครือข่ายไร้สายแบบปลอดภัย (Secure OTA) ป้องกันการแทรกแซงเฟิร์มแวร์ปลอมจากผู้ไม่หวังดีด้วยวิธีการใด?", "opts": ["การตรวจสอบลายเซ็นดิจิทัล (Digital Signature) และค่าแฮช SHA-256", "การลดความเร็วบอดเรต (Baud Rate) ของพอร์ตอนุกรมลงเหลือ 9600 bps", "การปิดใช้งานวงจร Watchdog Timer ก่อนเริ่มอัปโหลดไฟล์ทุกครั้ง", "การเปลี่ยนย่านความถี่ Wi-Fi จาก 2.4 GHz เป็นคลื่นวิทยุ AM"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "5. การเขียนรหัสผ่าน Wi-Fi และรหัสยืนยันตัวตน (Auth Token) ฝังไว้ในไฟล์ซอร์สโค้ดหลักโดยตรง (Hardcoding) ก่อให้เกิดความเสี่ยงด้านใด?", "opts": ["ความลับรั่วไหลสู่สาธารณะทันทีเมื่ออัปโหลดโค้ดขึ้น GitHub หรือแชร์ไฟล์ให้ผู้อื่น", "ทำให้บอร์ด ESP32 กินกระแสไฟฟ้าสูงเกินพิกัดของพอร์ต USB", "ทำให้เซนเซอร์ DHT22 อ่านค่าอุณหภูมิผิดพลาดคลาดเคลื่อนไป 10 องศาเซลเซียส", "ทำให้ไม่สามารถคอมไพล์โปรแกรมผ่านโปรแกรม Arduino IDE ได้"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "6. เมื่อแยกข้อมูลความลับไปเก็บไว้ในไฟล์ secrets.h (สำหรับ ESP32) หรือไฟล์ .env (สำหรับ Python) ต้องกำหนดค่าในไฟล์ใดเพื่อป้องกันไม่ให้ระบบ Git อัปโหลดไฟล์ความลับขึ้นเซิร์ฟเวอร์?", "opts": [".gitignore", "README.md", "requirements.txt", "platformio.ini"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "7. คำสั่งไฟร์วอลล์บนระบบปฏิบัติการ Raspberry Pi OS ข้อใดที่ช่วยปิดกั้นการเชื่อมต่อขาเข้าทั้งหมดเป็นค่าเริ่มต้น และเปิดอนุญาตเฉพาะบริการ SSH (พอร์ต 22)?", "opts": ["sudo ufw default deny incoming && sudo ufw allow 22/tcp", "sudo ufw default allow incoming && sudo ufw deny 22/tcp", "sudo apt remove ufw && sudo reboot", "sudo chmod 777 /etc/ssh/sshd_config"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "8. หลักการจำกัดสิทธิ์น้อยที่สุด (Principle of Least Privilege) ในระบบ MQTT Broker ควรกำหนดสิทธิ์ให้โหนดเซนเซอร์วัดสภาพแวดล้อมในโรงเรือนอย่างไร?", "opts": ["ให้สิทธิ์เฉพาะการส่งข้อมูล (Publish) ไปยัง Topic ของตนเองเท่านั้น ห้ามสั่งงานรีเลย์", "ให้สิทธิ์ควบคุมอุปกรณ์ทั้งหมดในโรงงานและแก้ไขรหัสผ่านผู้ใช้ทุกคนได้", "ปิดการยืนยันตัวตนด้วย Username และ Password เพื่อให้เชื่อมต่อได้รวดเร็ว", "ให้สิทธิ์ดาวน์โหลดซอร์สโค้ดของโหนดอื่นทั้งหมดผ่านระบบเครือข่าย"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "9. อุปกรณ์ป้องกันทางไฟฟ้าชนิดใดทำหน้าที่ตัดวงจรทันทีเมื่อเกิดไฟฟ้ารั่วลงโครงตู้หรือไฟดูดผู้ปฏิบัติงาน โดยต้องมีพิกัดกระแสรั่วไม่เกิน 30 mA?", "opts": ["RCBO (Residual Current Circuit Breaker with Overcurrent Protection)", "MCB (Miniature Circuit Breaker)", "SPD (Surge Protection Device)", "Magnetic Contactor"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "10. ตามมาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย (วสท.) ระบบสายดินของตู้ควบคุมไฟฟ้าและชุดป้องกันเสิร์จ (SPD) ต้องมีค่าความต้านทานดินไม่เกินเท่าใด?", "opts": ["ไม่เกิน 5 โอห์ม (<= 5 Ω)", "ไม่เกิน 50 โอห์ม (<= 50 Ω)", "ไม่เกิน 100 โอห์ม (<= 100 Ω)", "ไม่เกิน 500 โอห์ม (<= 500 Ω)"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "11. หากต้องการติดตั้งตู้ควบคุมระบบ IoT ในโรงเรือนเกษตรหรือพื้นที่กลางแจ้งที่ต้องเผชิญกับฝุ่นละอองและละอองน้ำฉีดรดต้นไม้ ควรเลือกใช้ตู้มาตรฐาน IP Rating ระดับใดเป็นอย่างน้อย?", "opts": ["IP65", "IP20", "IP40", "IP54"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "12. การจัดวางและเดินสายไฟภายในตู้ควบคุม IoT ตามมาตรฐานความปลอดภัยทางไฟฟ้า ข้อใดปฏิบัติได้ถูกต้อง?", "opts": ["เดินสายแรงดันต่ำ (SELV) แยกรางออกจากสายกำลัง AC 220V และเจาะรูร้อยสายเฉพาะด้านล่างตู้", "มัดรวมสายสัญญาณเซนเซอร์ 3.3V เข้ากับสายไฟกำลัง AC 220V ในรางเดียวกันเพื่อประหยัดพื้นที่", "เจาะรูร้อยสายเคเบิลแกลนด์เข้าทางด้านบนฝาตู้เพื่อความสะดวกในการเดินสาย", "ใช้สายไฟ DC เส้นเล็กขนาด 0.2 sq.mm. เดินสายเมนจ่ายไฟ AC 220V เข้าตู้ควบคุม"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "13. วงจรจับเวลาเฝ้าระวังการทำงานของบอร์ดไมโครคอนโทรลเลอร์ (Watchdog Timer : WDT) มีหน้าที่หลักอย่างไร?", "opts": ["สั่งรีสตาร์ตบอร์ดไมโครคอนโทรลเลอร์อัตโนมัติเมื่อโปรแกรมเกิดอาการค้าง (Hang) เกินเวลาที่กำหนด", "ปรับความสว่างของหน้าจอแสดงผล OLED ให้ลดลงอัตโนมัติในเวลากลางคืน", "แปลงแรงดันไฟฟ้ากระแสสลับ 220V AC ให้เป็นแรงดันไฟฟ้ากระแสตรง 5V DC", "เข้ารหัสข้อมูล JSON ให้กลายเป็นรหัสฐานสิบหกก่อนส่งไปยัง MQTT Broker"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "14. ในการเขียนโปรแกรม ESP32 ร่วมกับไลบรารี esp_task_wdt.h คำสั่งใดทำหน้าที่รีเซ็ตตัวนับเวลาของ Watchdog Timer เพื่อแจ้งว่าโปรแกรมยังคงทำงานตามปกติ?", "opts": ["esp_task_wdt_reset();", "esp_task_wdt_init(10, true);", "esp_task_wdt_add(NULL);", "esp_task_wdt_delete(NULL);"], "ans": 0}, {"unit": "บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT", "q": "15. หากนักศึกษาตั้งค่า Watchdog Timer ไว้ที่ 10 วินาที แต่เผลอใส่คำสั่ง delay(15000); ไว้ในฟังก์ชัน void loop() จะเกิดผลลัพธ์ใดขึ้นกับบอร์ด ESP32?", "opts": ["บอร์ด ESP32 จะถูกรีสตาร์ตตัวเองซ้ำๆ ทุก 10 วินาที เนื่องจากโปรแกรมหยุดรอใน delay() เกินเวลา Timeout", "บอร์ด ESP32 จะปิดการทำงานของ Watchdog Timer อัตโนมัติและทำงานต่อไปได้ตามปกติ", "บอร์ด ESP32 จะเพิ่มเวลา Timeout ของ Watchdog Timer เป็น 15 วินาทีให้อัตโนมัติ", "บอร์ด ESP32 จะตัดการเชื่อมต่อ Wi-Fi เพื่อประหยัดพลังงานระหว่างรอคำสั่ง delay()"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์ (รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง | บทที่ 14 ความปลอดภัยทางไซเบอร์และมาตรฐานความปลอดภัยทางไฟฟ้าในระบบ IoT)' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
