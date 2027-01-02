@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โปรแกรมวิเคราะห์วงจรไฟฟ้ากระแสตรง 6 ทฤษฎี (DC Circuit Analyzer 6-in-1)</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Tahoma', 'Sarabun', 'Segoe UI', sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; }
+  .header {
+    background: #0f172a; color: #ffffff; padding: 14px 20px; text-align: center;
+    font-size: 1.15rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .container { max-width: 1040px; margin: 16px auto; padding: 0 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid #cbd5e1; }
+  .tab-btn {
+    padding: 10px 14px; border: 1px solid #cbd5e1; border-bottom: none;
+    background: #e2e8f0; color: #334155; font-weight: 700; font-size: 0.95rem;
+    border-radius: 8px 8px 0 0; cursor: pointer; transition: 0.2s;
+  }
+  .tab-btn:hover { background: #f8fafc; }
+  .tab-btn.active { background: #ffffff; color: #1d4ed8; border-color: #cbd5e1; position: relative; top: 2px; }
+  .tab-content {
+    display: none; background: #ffffff; padding: 16px; border: 1px solid #cbd5e1;
+    border-top: none; border-radius: 0 0 8px 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .tab-content.active { display: block; }
+  .control-bar {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+    align-items: center; gap: 10px;
+  }
+  .split-top { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .form-box {
+    flex: 1; min-width: 310px; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 6px; padding: 12px;
+  }
+  .form-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+  .form-grid-4 { display: grid; grid-template-columns: auto 75px auto 75px; gap: 6px; align-items: center; }
+  label { font-weight: 700; font-size: 0.92rem; color: #1e293b; }
+  input[type="text"], input[type="number"] {
+    padding: 5px 8px; border: 1px solid #94a3b8; border-radius: 4px;
+    font-weight: 700; font-size: 0.95rem; width: 100%;
+  }
+  .btn {
+    padding: 7px 14px; border: none; border-radius: 5px; font-weight: 700;
+    font-size: 0.95rem; color: #fff; cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-blue { background: #2563eb; }
+  .btn-green { background: #059669; }
+  .btn-sky { background: #0284c7; }
+  .btn-purple { background: #7c3aed; }
+  .btn-amber { background: #d97706; }
+  .btn-toggle {
+    background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+    padding: 5px 8px; font-size: 0.85rem; border-radius: 4px; font-weight: 700; cursor: pointer;
+  }
+  .canvas-wrap {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    overflow-x: auto; text-align: center;
+  }
+  canvas { display: block; margin: 0 auto; }
+  .output-box {
+    background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 6px;
+    font-size: 0.96rem; line-height: 1.6; white-space: pre-wrap; margin-top: 10px;
+    font-family: 'Tahoma', monospace;
+  }
+  .footer-credit {
+    text-align: center; margin-top: 18px; padding: 12px; color: #475569;
+    font-size: 0.92rem; font-weight: 700; border-top: 1px solid #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  โปรแกรมวิเคราะห์วงจรไฟฟ้ากระแสตรง 6 ทฤษฎี (DC Circuit Analyzer 6-in-1) : อนุกรม • ขนาน • ผสม • Mesh Loop • Nodal • Thevenin & Norton
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab(0)">1. อนุกรม (Series)</button>
+    <button class="tab-btn" onclick="openTab(1)">2. ขนาน (Parallel)</button>
+    <button class="tab-btn" onclick="openTab(2)">3. วงจรผสม (Combo)</button>
+    <button class="tab-btn" onclick="openTab(3)">4. Mesh Loop (3 ลูป)</button>
+    <button class="tab-btn" onclick="openTab(4)">5. Nodal (2 โหนด)</button>
+    <button class="tab-btn" onclick="openTab(5)">6. Thevenin & Norton</button>
+  </div>
+
+  <!-- TAB 1: SERIES -->
+  <div class="tab-content active" id="tab0">
+    <div class="control-bar">
+      <label>แรงดัน Vs (V):</label>
+      <input type="number" id="t1_v" value="24" style="width:90px;">
+      <label>ค่า R1, R2, R3... (สูงสุด 5 ตัว, คั่นด้วย ,):</label>
+      <input type="text" id="t1_r" value="100, 220, 330, 470" style="width:240px;">
+      <button class="btn btn-blue" onclick="calcTab1()">คำนวณและแสดงกระแส</button>
+    </div>
+    <div class="canvas-wrap"><canvas id="c1" width="970" height="225"></canvas></div>
+    <div class="output-box" id="out1"></div>
+  </div>
+
+  <!-- TAB 2: PARALLEL -->
+  <div class="tab-content" id="tab1">
+    <div class="control-bar">
+      <label>แรงดัน Vs (V):</label>
+      <input type="number" id="t2_v" value="12" style="width:90px;">
+      <label>ค่า R1, R2, R3... (สูงสุด 5 สาขา, คั่นด้วย ,):</label>
+      <input type="text" id="t2_r" value="100, 200, 300" style="width:240px;">
+      <button class="btn btn-green" onclick="calcTab2()">คำนวณและแสดงกระแส</button>
+    </div>
+    <div class="canvas-wrap"><canvas id="c2" width="970" height="225"></canvas></div>
+    <div class="output-box" id="out2"></div>
+  </div>
+
+  <!-- TAB 3: COMBO -->
+  <div class="tab-content" id="tab2">
+    <div class="split-top">
+      <div class="form-box">
+        <div class="form-grid">
+          <label>แหล่งจ่าย Vs (V):</label><input type="number" id="t3_vs" value="30">
+          <label>R1 (อนุกรม, Ω):</label><input type="number" id="t3_r1" value="20">
+          <label>R2 (ขนานซ้าย, Ω):</label><input type="number" id="t3_r2" value="60">
+          <label>R3 (ขนานขวา, Ω):</label><input type="number" id="t3_r3" value="30">
+        </div>
+        <button class="btn btn-sky" style="width:100%; margin-top:10px;" onclick="calcTab3()">ยุบวงจรผสมและแสดงกระแส</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="c3" width="620" height="220"></canvas></div>
+    </div>
+    <div class="output-box" id="out3"></div>
+  </div>
+
+  <!-- TAB 4: MESH LOOP -->
+  <div class="tab-content" id="tab3">
+    <div class="split-top">
+      <div class="form-box">
+        <div class="form-grid-4">
+          <label>V1 (ซ้าย, V):</label><input type="number" id="t4_v1" value="24">
+          <button class="btn-toggle" id="t4_v1_btn" style="grid-column: span 2;" onclick="toggleT4V1()">ขั้ว V1: +บน/-ล่าง</button>
+
+          <label>V2 (ขวา, V):</label><input type="number" id="t4_v2" value="12">
+          <button class="btn-toggle" id="t4_v2_btn" style="grid-column: span 2;" onclick="toggleT4V2()">ขั้ว V2: +บน/-ล่าง</button>
+
+          <label>R1 (ลูป1, Ω):</label><input type="number" id="t4_r1" value="10">
+          <label>R2 (ลูป2, Ω):</label><input type="number" id="t4_r2" value="20">
+          <label>R3 (ลูป3, Ω):</label><input type="number" id="t4_r3" value="30">
+          <label>R4 (แกน1-2, Ω):</label><input type="number" id="t4_r4" value="40">
+          <label>R5 (แกน2-3, Ω):</label><input type="number" id="t4_r5" value="50">
+        </div>
+        <button class="btn btn-purple" style="width:100%; margin-top:10px;" onclick="calcTab4()">แก้สมการเมทริกซ์ 3 ลูป (Matrix Solver)</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="c4" width="510" height="215"></canvas></div>
+    </div>
+    <div class="output-box" id="out4"></div>
+  </div>
+
+  <!-- TAB 5: NODAL -->
+  <div class="tab-content" id="tab4">
+    <div class="split-top">
+      <div class="form-box">
+        <div class="form-grid">
+          <label>I1 (ซ้าย, A):</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="t5_i1" value="2.0" step="0.1" style="width:85px;">
+            <button class="btn-toggle" id="t5_i1_btn" style="flex:1;" onclick="toggleT5I1()">ทิศ I1: ⬆ เข้าโหนด A</button>
+          </div>
+          <label>I2 (ขวา, A):</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="t5_i2" value="1.0" step="0.1" style="width:85px;">
+            <button class="btn-toggle" id="t5_i2_btn" style="flex:1;" onclick="toggleT5I2()">ทิศ I2: ⬆ เข้าโหนด B</button>
+          </div>
+          <label>R1 (โหนด A ลงกราวด์, Ω):</label><input type="number" id="t5_r1" value="10">
+          <label>R2 (เชื่อมโหนด A-B, Ω):</label><input type="number" id="t5_r2" value="20">
+          <label>R3 (โหนด B ลงกราวด์, Ω):</label><input type="number" id="t5_r3" value="40">
+        </div>
+        <button class="btn btn-green" style="width:100%; margin-top:10px;" onclick="calcTab5()">คำนวณแรงดันโหนด VA และ VB</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="c5" width="490" height="215"></canvas></div>
+    </div>
+    <div class="output-box" id="out5"></div>
+  </div>
+
+  <!-- TAB 6: THEVENIN & NORTON -->
+  <div class="tab-content" id="tab5">
+    <div class="split-top">
+      <div class="form-box">
+        <div class="form-grid">
+          <label>แหล่งจ่าย Vs (V):</label><input type="number" id="t6_vs" value="24">
+          <button class="btn-toggle" id="t6_pol_btn" style="grid-column: span 2;" onclick="toggleT6Pol()">ขั้ว Vs: +บน / -ล่าง</button>
+          <label>ตัวต้านทานอนุกรม R1 (Ω):</label><input type="number" id="t6_r1" value="40">
+          <label>ตัวต้านทานขนาน R2 (Ω):</label><input type="number" id="t6_r2" value="60">
+          <label>โหลด RL (Ω):</label><input type="number" id="t6_rl" value="50">
+        </div>
+        <button class="btn btn-amber" style="width:100%; margin-top:10px;" onclick="calcTab6()">แปลงวงจรสมมูล Thevenin & Norton</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="c6" width="560" height="215"></canvas></div>
+    </div>
+    <div class="output-box" id="out6"></div>
+  </div>
+
+  <div class="footer-credit">
+    พัฒนาโดย : ครูสิทธิเดช ไชยทองพันธ์ • แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร
+  </div>
+</div>
+
+<script>
+// State Variables
+let t4_v1_pol = 1, t4_v2_pol = 1;
+let t5_i1_dir = 1, t5_i2_dir = 1;
+let t6_vs_pol = 1;
+
+function openTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
+}
+
+function fmtCurrent(amps) {
+  if (Math.abs(amps) < 0.1 && amps !== 0) return (amps * 1000).toFixed(1) + "mA";
+  return amps.toFixed(3) + "A";
+}
+
+// Canvas Drawing Helpers
+function drawLine(ctx, x1, y1, x2, y2, color="#334155", width=2) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color="#059669", width=2.5) {
+  drawLine(ctx, x1, y1, x2, y2, color, width);
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const headlen = 8;
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fillStyle = color; ctx.fill();
+}
+
+function drawText(ctx, txt, x, y, color="#1e293b", size=12, align="center") {
+  ctx.font = `bold ${size}px Tahoma, sans-serif`;
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.fillText(txt, x, y);
+}
+
+function drawResistorH(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb") {
+  ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 26, cy - 10, 52, 20);
+  ctx.strokeRect(cx - 26, cy - 10, 52, 20);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 12);
+  if (valTxt) drawText(ctx, valTxt, cx, cy - 19, border, 11);
+}
+
+function drawResistorV(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb", side="right") {
+  ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 10, cy - 26, 20, 52);
+  ctx.strokeRect(cx - 10, cy - 26, 20, 52);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 12);
+  if (valTxt) {
+    const dx = side === "right" ? 34 : -34;
+    drawText(ctx, valTxt, cx + dx, cy, border, 11);
+  }
+}
+
+function drawCurrentArrowH(ctx, cx, cy, iTxt, direction="right") {
+  if (direction === "right") drawArrow(ctx, cx - 22, cy, cx + 22, cy, "#059669", 2.5);
+  else drawArrow(ctx, cx + 22, cy, cx - 22, cy, "#059669", 2.5);
+  drawText(ctx, iTxt, cx, cy + 13, "#047857", 11);
+}
+
+function drawCurrentArrowV(ctx, cx, cy, iTxt, side="right", direction="down") {
+  const ax = side === "right" ? cx + 18 : cx - 18;
+  if (direction === "down") drawArrow(ctx, ax, cy - 20, ax, cy + 20, "#059669", 2.5);
+  else drawArrow(ctx, ax, cy + 20, ax, cy - 20, "#059669", 2.5);
+  const tx = side === "right" ? ax + 30 : ax - 30;
+  drawText(ctx, iTxt, tx, cy, "#047857", 11);
+}
+
+function drawDCSource(ctx, cx, cy, name, valTxt="", side="left", polarity=1) {
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(cx - 16, cy - 16, 32, 32);
+  if (polarity === 1) {
+    drawLine(ctx, cx - 14, cy - 7, cx + 14, cy - 7, "#dc2626", 3);
+    drawLine(ctx, cx - 8, cy + 7, cx + 8, cy + 7, "#1e293b", 3);
+    drawText(ctx, "+", cx - 20, cy - 11, "#dc2626", 13);
+    drawText(ctx, "-", cx - 20, cy + 11, "#1e293b", 13);
+  } else {
+    drawLine(ctx, cx - 8, cy - 7, cx + 8, cy - 7, "#1e293b", 3);
+    drawLine(ctx, cx - 14, cy + 7, cx + 14, cy + 7, "#dc2626", 3);
+    drawText(ctx, "-", cx - 20, cy - 11, "#1e293b", 13);
+    drawText(ctx, "+", cx - 20, cy + 11, "#dc2626", 13);
+  }
+  const dx = side === "left" ? -38 : 38;
+  drawText(ctx, name, cx + dx, cy - 8, "#dc2626", 12);
+  drawText(ctx, valTxt, cx + dx, cy + 8, "#dc2626", 12);
+}
+
+function drawCurrentSource(ctx, cx, cy, name, valTxt="", side="left", direction=1) {
+  ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+  ctx.fillStyle = "#fef2f2"; ctx.fill();
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.stroke();
+  if (direction === 1) drawArrow(ctx, cx, cy + 11, cx, cy - 11, "#dc2626", 2.5);
+  else drawArrow(ctx, cx, cy - 11, cx, cy + 11, "#dc2626", 2.5);
+  const dx = side === "left" ? -40 : 40;
+  drawText(ctx, name, cx + dx, cy - 8, "#dc2626", 12);
+  drawText(ctx, valTxt, cx + dx, cy + 8, "#dc2626", 12);
+}
+
+// TAB 1: SERIES
+function calcTab1() {
+  const v = parseFloat(document.getElementById('t1_v').value);
+  const rList = document.getElementById('t1_r').value.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x)).slice(0, 5);
+  if (isNaN(v) || v <= 0 || rList.length === 0 || rList.some(r => r <= 0)) {
+    alert("กรุณากรอกค่าตัวเลขที่มากกว่า 0 และคั่นด้วยเครื่องหมายจุลภาค (,)"); return;
+  }
+  const rt = rList.reduce((a, b) => a + b, 0);
+  const it = v / rt;
+  const iStr = fmtCurrent(it);
+
+  const canvas = document.getElementById('c1');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+  ctx.strokeRect(95, 50, 805, 130);
+  drawDCSource(ctx, 95, 115, "Vs", `${v}V`, "left", 1);
+
+  const n = rList.length;
+  const step = Math.floor(760 / (n + 1));
+  rList.forEach((r, i) => {
+    const idx = i + 1;
+    const cx = 115 + idx * step;
+    drawResistorH(ctx, cx, 50, `R${idx}`, `${r} Ω`);
+    drawCurrentArrowH(ctx, cx, 72, `I${idx}=${iStr}`, "right");
+  });
+
+  drawText(ctx, `กระแสไหลผ่าน R ทุกตัวเท่ากัน (It = ${it.toFixed(4)} A) | ความต้านทานรวม Rt = ${rt} Ω`, 495, 202, "#059669", 13);
+
+  let out = `=== สรุปผลการคำนวณวงจรอนุกรม (${n} ตัวต้านทาน) ===\n`;
+  out += `• ความต้านทานรวม (Rt) = ${rt.toFixed(2)} Ω | กระแสไฟฟ้ารวม (It) = ${it.toFixed(4)} A | กำลังไฟฟ้ารวม (Pt) = ${(v * it).toFixed(2)} W\n\n`;
+  rList.forEach((r, i) => {
+    const vr = it * r, pr = vr * it;
+    out += `  ► ตัวที่ ${i + 1} (R${i + 1} = ${r} Ω) : กระแส I${i + 1} = ${it.toFixed(4)} A | แรงดันตกคร่อม V${i + 1} = ${vr.toFixed(3)} V | กำลังไฟฟ้า P${i + 1} = ${pr.toFixed(3)} W\n`;
+  });
+  document.getElementById('out1').textContent = out;
+}
+
+// TAB 2: PARALLEL
+function calcTab2() {
+  const v = parseFloat(document.getElementById('t2_v').value);
+  const rList = document.getElementById('t2_r').value.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x)).slice(0, 5);
+  if (isNaN(v) || v <= 0 || rList.length === 0 || rList.some(r => r <= 0)) {
+    alert("กรุณากรอกค่าตัวเลขที่มากกว่า 0"); return;
+  }
+  const rt = 1.0 / rList.reduce((acc, r) => acc + (1.0 / r), 0);
+  const it = v / rt;
+
+  const canvas = document.getElementById('c2');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const n = rList.length;
+  const endX = 180 + n * 155;
+  drawLine(ctx, 95, 42, endX, 42, "#dc2626", 2.5);
+  drawLine(ctx, 95, 180, endX, 180, "#2563eb", 2.5);
+  drawLine(ctx, 95, 42, 95, 180, "#334155", 2);
+  drawDCSource(ctx, 95, 111, "Vs", `${v}V`, "left", 1);
+
+  drawArrow(ctx, 115, 28, 175, 28, "#dc2626", 2.5);
+  drawText(ctx, `It=${fmtCurrent(it)}`, 145, 15, "#dc2626", 11);
+
+  rList.forEach((r, i) => {
+    const idx = i + 1;
+    const bx = 120 + idx * 155;
+    const ir = v / r;
+    drawLine(ctx, bx, 42, bx, 180, "#334155", 2);
+    drawResistorV(ctx, bx, 111, `R${idx}`, `${r}Ω`, "#dbeafe", "#2563eb", "left");
+    drawCurrentArrowV(ctx, bx, 111, `I${idx}=${fmtCurrent(ir)}`, "right", "down");
+  });
+
+  drawText(ctx, `แรงดันตกคร่อมเท่ากันทุกสาขา = ${v} V | ความต้านทานรวม Rt = ${rt.toFixed(2)} Ω | กระแสรวม It = ${it.toFixed(4)} A`, 495, 202, "#2563eb", 13);
+
+  let out = `=== สรุปผลการคำนวณวงจรขนาน (${n} สาขา) ===\n`;
+  out += `• ความต้านทานรวม (Rt) = ${rt.toFixed(3)} Ω | กระแสไฟฟ้ารวม (It) = ${it.toFixed(4)} A | กำลังไฟฟ้ารวม (Pt) = ${(v * it).toFixed(2)} W\n\n`;
+  rList.forEach((r, i) => {
+    const ir = v / r, pr = v * ir;
+    out += `  ► สาขาที่ ${i + 1} (R${i + 1} = ${r} Ω) : กระแสไหลผ่าน I${i + 1} = ${ir.toFixed(4)} A | กำลังไฟฟ้า P${i + 1} = ${pr.toFixed(3)} W\n`;
+  });
+  document.getElementById('out2').textContent = out;
+}
+
+// TAB 3: COMBO
+function calcTab3() {
+  const vs = parseFloat(document.getElementById('t3_vs').value);
+  const r1 = parseFloat(document.getElementById('t3_r1').value);
+  const r2 = parseFloat(document.getElementById('t3_r2').value);
+  const r3 = parseFloat(document.getElementById('t3_r3').value);
+  if ([vs, r1, r2, r3].some(x => isNaN(x) || x <= 0)) {
+    alert("กรุณากรอกค่าตัวเลขที่มากกว่า 0"); return;
+  }
+  const rp = (r2 * r3) / (r2 + r3);
+  const rt = r1 + rp;
+  const it = vs / rt;
+  const v1 = it * r1;
+  const vp = it * rp;
+  const i2 = vp / r2;
+  const i3 = vp / r3;
+
+  const canvas = document.getElementById('c3');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+  ctx.strokeRect(75, 45, 180, 135);
+  drawLine(ctx, 255, 45, 375, 45);
+  drawLine(ctx, 255, 180, 375, 180);
+  drawLine(ctx, 375, 45, 375, 180);
+
+  drawDCSource(ctx, 75, 112, "Vs", `${vs}V`, "left", 1);
+  drawResistorH(ctx, 165, 45, "R1", `${r1}Ω`);
+  drawCurrentArrowH(ctx, 165, 68, `I1=${fmtCurrent(it)}`, "right");
+
+  drawResistorV(ctx, 255, 112, "R2", `${r2}Ω`, "#dbeafe", "#2563eb", "left");
+  drawCurrentArrowV(ctx, 255, 112, `I2=${fmtCurrent(i2)}`, "right", "down");
+
+  drawResistorV(ctx, 375, 112, "R3", `${r3}Ω`, "#dbeafe", "#2563eb", "left");
+  drawCurrentArrowV(ctx, 375, 112, `I3=${fmtCurrent(i3)}`, "right", "down");
+
+  drawText(ctx, "ยุบวงจร", 468, 102, "#0284c7", 12);
+  drawText(ctx, "══►", 468, 120, "#0284c7", 13);
+  ctx.strokeStyle = "#334155"; ctx.strokeRect(505, 55, 90, 115);
+  drawResistorV(ctx, 595, 112, "Rt", `${rt.toFixed(1)}Ω`, "#dcfce7", "#059669", "left");
+  drawText(ctx, `It = ${it.toFixed(3)} A`, 550, 192, "#059669", 12);
+
+  let out = "=== ขั้นตอนการยุบวงจรผสม (Series-Parallel Combination) ===\n";
+  out += `ขั้นที่ 1: ยุบชุดขนาน (R2 || R3) -> Rp = (${r2} × ${r3}) / (${r2} + ${r3}) = ${rp.toFixed(3)} Ω\n`;
+  out += `ขั้นที่ 2: รวมอนุกรม (R1 + Rp) -> Rt = ${r1} + ${rp.toFixed(3)} = ${rt.toFixed(3)} Ω\n`;
+  out += `ขั้นที่ 3: กระแสไฟฟ้ารวม (It) = Vs / Rt = ${vs} / ${rt.toFixed(3)} = ${it.toFixed(4)} A\n\n`;
+  out += "=== แรงดันตกคร่อมและกระแสแยกแต่ละตัว ===\n";
+  out += `  • R1 (${r1} Ω) : กระแส I1 = ${it.toFixed(4)} A | แรงดันตกคร่อม V1 = ${v1.toFixed(3)} V\n`;
+  out += `  • R2 (${r2} Ω) : กระแส I2 = ${i2.toFixed(4)} A | แรงดันตกคร่อม V2 = ${vp.toFixed(3)} V\n`;
+  out += `  • R3 (${r3} Ω) : กระแส I3 = ${i3.toFixed(4)} A | แรงดันตกคร่อม V3 = ${vp.toFixed(3)} V\n`;
+  document.getElementById('out3').textContent = out;
+}
+
+// 3x3 Linear Solver (Cramer's Rule)
+function solve3x3(A, B) {
+  const det = (m) =>
+    m[0][0]*(m[1][1]*m[2][2] - m[1][2]*m[2][1]) -
+    m[0][1]*(m[1][0]*m[2][2] - m[1][2]*m[2][0]) +
+    m[0][2]*(m[1][0]*m[2][1] - m[1][1]*m[2][0]);
+  const D = det(A);
+  if (Math.abs(D) < 1e-12) throw new Error("Singular");
+  const replaceCol = (col) => A.map((row, r) => row.map((val, c) => c === col ? B[r] : val));
+  return [det(replaceCol(0)) / D, det(replaceCol(1)) / D, det(replaceCol(2)) / D];
+}
+
+// TAB 4: MESH LOOP
+function toggleT4V1() {
+  t4_v1_pol = -t4_v1_pol;
+  document.getElementById('t4_v1_btn').textContent = t4_v1_pol === 1 ? "ขั้ว V1: +บน/-ล่าง" : "ขั้ว V1: -บน/+ล่าง";
+  calcTab4();
+}
+function toggleT4V2() {
+  t4_v2_pol = -t4_v2_pol;
+  document.getElementById('t4_v2_btn').textContent = t4_v2_pol === 1 ? "ขั้ว V2: +บน/-ล่าง" : "ขั้ว V2: -บน/+ล่าง";
+  calcTab4();
+}
+function calcTab4() {
+  try {
+    const v1 = parseFloat(document.getElementById('t4_v1').value);
+    const v2 = parseFloat(document.getElementById('t4_v2').value);
+    const r1 = parseFloat(document.getElementById('t4_r1').value);
+    const r2 = parseFloat(document.getElementById('t4_r2').value);
+    const r3 = parseFloat(document.getElementById('t4_r3').value);
+    const r4 = parseFloat(document.getElementById('t4_r4').value);
+    const r5 = parseFloat(document.getElementById('t4_r5').value);
+    if ([v1, v2, r1, r2, r3, r4, r5].some(x => isNaN(x))) throw new Error();
+
+    const R_mat = [
+      [r1 + r4, -r4, 0],
+      [-r4, r2 + r4 + r5, -r5],
+      [0, -r5, r3 + r5]
+    ];
+    const V_vec = [t4_v1_pol * v1, 0, -t4_v2_pol * v2];
+    const [i1, i2, i3] = solve3x3(R_mat, V_vec);
+
+    const canvas = document.getElementById('c4');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+    ctx.strokeRect(75, 45, 360, 135);
+    drawLine(ctx, 195, 45, 195, 180);
+    drawLine(ctx, 315, 45, 315, 180);
+
+    drawDCSource(ctx, 75, 112, "V1", `${v1}V`, "left", t4_v1_pol);
+    drawDCSource(ctx, 435, 112, "V2", `${v2}V`, "right", t4_v2_pol);
+    drawResistorH(ctx, 135, 45, "R1", `${r1}Ω`);
+    drawResistorH(ctx, 255, 45, "R2", `${r2}Ω`);
+    drawResistorH(ctx, 375, 45, "R3", `${r3}Ω`);
+    drawResistorV(ctx, 195, 112, "R4", `${r4}Ω`, "#d1fae5", "#059669", "left");
+    drawResistorV(ctx, 315, 112, "R5", `${r5}Ω`, "#d1fae5", "#059669", "right");
+
+    drawText(ctx, "I1 ↻", 135, 152, "#7c3aed", 13);
+    drawText(ctx, "I2 ↻", 255, 152, "#7c3aed", 13);
+    drawText(ctx, "I3 ↻", 375, 152, "#7c3aed", 13);
+
+    let out = "=== สมการเมทริกซ์ Mesh Current Analysis (3×3 Matrix) ===\n";
+    out += `• ลูป 1 : (${r1 + r4})I1 - (${r4})I2 = ${t4_v1_pol * v1}\n`;
+    out += `• ลูป 2 : -(${r4})I1 + (${r2 + r4 + r5})I2 - (${r5})I3 = 0\n`;
+    out += `• ลูป 3 : -(${r5})I2 + (${r3 + r5})I3 = ${-t4_v2_pol * v2}\n\n`;
+    out += "=== ผลลัพธ์กระแสลูปและกระแสสาขา ===\n";
+    out += `  ► กระแสลูป I1 = ${i1.toFixed(4)} A | I2 = ${i2.toFixed(4)} A | I3 = ${i3.toFixed(4)} A\n`;
+    out += `  ► กระแสไหลลงผ่านแกน R4 (I1 - I2) = ${(i1 - i2).toFixed(4)} A\n`;
+    out += `  ► กระแสไหลลงผ่านแกน R5 (I2 - I3) = ${(i2 - i3).toFixed(4)} A\n`;
+    document.getElementById('out4').textContent = out;
+  } catch (e) {
+    alert("ไม่สามารถแก้สมการได้ กรุณาตรวจสอบค่าตัวเลข");
+  }
+}
+
+// TAB 5: NODAL
+function toggleT5I1() {
+  t5_i1_dir = -t5_i1_dir;
+  document.getElementById('t5_i1_btn').textContent = t5_i1_dir === 1 ? "ทิศ I1: ⬆ เข้าโหนด A" : "ทิศ I1: ⬇ ออกโหนด A";
+  calcTab5();
+}
+function toggleT5I2() {
+  t5_i2_dir = -t5_i2_dir;
+  document.getElementById('t5_i2_btn').textContent = t5_i2_dir === 1 ? "ทิศ I2: ⬆ เข้าโหนด B" : "ทิศ I2: ⬇ ออกโหนด B";
+  calcTab5();
+}
+function calcTab5() {
+  try {
+    const i1 = parseFloat(document.getElementById('t5_i1').value);
+    const i2 = parseFloat(document.getElementById('t5_i2').value);
+    const r1 = parseFloat(document.getElementById('t5_r1').value);
+    const r2 = parseFloat(document.getElementById('t5_r2').value);
+    const r3 = parseFloat(document.getElementById('t5_r3').value);
+    if ([i1, i2].some(x => isNaN(x)) || [r1, r2, r3].some(r => isNaN(r) || r <= 0)) throw new Error();
+
+    const g11 = (1 / r1) + (1 / r2);
+    const g12 = -(1 / r2);
+    const g22 = (1 / r2) + (1 / r3);
+    const det = g11 * g22 - g12 * g12;
+    const b1 = t5_i1_dir * i1;
+    const b2 = t5_i2_dir * i2;
+    const va = (b1 * g22 - b2 * g12) / det;
+    const vb = (g11 * b2 - g12 * b1) / det;
+
+    const canvas = document.getElementById('c5');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+    ctx.strokeRect(80, 45, 330, 135);
+    drawLine(ctx, 190, 45, 190, 180);
+    drawLine(ctx, 300, 45, 300, 180);
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.arc(190, 45, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(300, 45, 4.5, 0, Math.PI * 2); ctx.fill();
+    drawText(ctx, `Node A (${va.toFixed(2)}V)`, 190, 24, "#dc2626", 12);
+    drawText(ctx, `Node B (${vb.toFixed(2)}V)`, 300, 24, "#dc2626", 12);
+
+    drawCurrentSource(ctx, 80, 112, "I1", `${i1}A`, "left", t5_i1_dir);
+    drawCurrentSource(ctx, 410, 112, "I2", `${i2}A`, "right", t5_i2_dir);
+    drawResistorV(ctx, 190, 112, "R1", `${r1}Ω`, "#dbeafe", "#2563eb", "left");
+    drawResistorH(ctx, 245, 45, "R2", `${r2}Ω`, "#fef08a", "#d97706");
+    drawResistorV(ctx, 300, 112, "R3", `${r3}Ω`, "#dbeafe", "#2563eb", "right");
+    drawText(ctx, "Reference Ground (0 V)", 245, 196, "#475569", 12);
+
+    let out = "=== ผลการคำนวณ Nodal Analysis (KCL Matrix) ===\n";
+    out += `  ► แรงดันไฟฟ้าที่โหนด A (Va) = ${va.toFixed(4)} V\n`;
+    out += `  ► แรงดันไฟฟ้าที่โหนด B (Vb) = ${vb.toFixed(4)} V\n\n`;
+    out += "=== กระแสไฟฟ้าที่ไหลผ่านตัวต้านทานแต่ละตัว ===\n";
+    out += `  • กระแสผ่าน R1 (Va / R1) = ${(va / r1).toFixed(4)} A\n`;
+    out += `  • กระแสผ่าน R2 ((Va - Vb) / R2) = ${((va - vb) / r2).toFixed(4)} A\n`;
+    out += `  • กระแสผ่าน R3 (Vb / R3) = ${(vb / r3).toFixed(4)} A\n`;
+    document.getElementById('out5').textContent = out;
+  } catch (e) {
+    alert("กรุณากรอกค่าตัวต้านทานที่มากกว่า 0");
+  }
+}
+
+// TAB 6: THEVENIN & NORTON
+function toggleT6Pol() {
+  t6_vs_pol = -t6_vs_pol;
+  document.getElementById('t6_pol_btn').textContent = t6_vs_pol === 1 ? "ขั้ว Vs: +บน / -ล่าง" : "ขั้ว Vs: -บน / +ล่าง";
+  calcTab6();
+}
+function calcTab6() {
+  const vs = parseFloat(document.getElementById('t6_vs').value);
+  const r1 = parseFloat(document.getElementById('t6_r1').value);
+  const r2 = parseFloat(document.getElementById('t6_r2').value);
+  const rl = parseFloat(document.getElementById('t6_rl').value);
+  if ([vs, r1, r2, rl].some(x => isNaN(x) || x <= 0)) {
+    alert("กรุณากรอกค่าตัวเลขที่มากกว่า 0"); return;
+  }
+  const v_th = t6_vs_pol * vs * (r2 / (r1 + r2));
+  const r_th = (r1 * r2) / (r1 + r2);
+  const i_n = v_th / r_th;
+  const i_load = v_th / (r_th + rl);
+  const v_load = i_load * rl;
+
+  const canvas = document.getElementById('c6');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+  ctx.strokeRect(65, 45, 125, 125);
+  drawLine(ctx, 190, 45, 265, 45);
+  drawLine(ctx, 190, 170, 265, 170);
+  drawLine(ctx, 265, 45, 265, 170);
+
+  drawDCSource(ctx, 65, 108, "Vs", `${vs}V`, "left", t6_vs_pol);
+  drawResistorH(ctx, 128, 45, "R1", `${r1}Ω`);
+  drawResistorV(ctx, 190, 108, "R2", `${r2}Ω`, "#dbeafe", "#2563eb", "left");
+  drawResistorV(ctx, 265, 108, "RL", `${rl}Ω`, "#fef08a", "#d97706", "right");
+
+  drawText(ctx, "สมมูล", 335, 98, "#d97706", 12);
+  drawText(ctx, "══►", 335, 116, "#d97706", 13);
+
+  ctx.strokeStyle = "#334155"; ctx.strokeRect(405, 45, 130, 125);
+  drawDCSource(ctx, 405, 108, "Vth", `${Math.abs(v_th).toFixed(1)}V`, "left", t6_vs_pol);
+  drawResistorH(ctx, 470, 45, "Rth", `${r_th.toFixed(1)}Ω`, "#dcfce7", "#059669");
+  drawResistorV(ctx, 535, 108, "RL", `${rl}Ω`, "#fef08a", "#d97706", "right");
+  drawText(ctx, "วงจรสมมูลเทวินิน (Thevenin)", 470, 192, "#059669", 12);
+
+  let out = "=== 1. วงจรสมมูลเทวินิน (Thevenin Equivalent) ===\n";
+  out += `  • แรงดันเทวินิน (Vth) = ${v_th.toFixed(3)} V (ขั้ว A เทียบ B) | ความต้านทานเทวินิน (Rth) = ${r_th.toFixed(3)} Ω\n\n`;
+  out += "=== 2. วงจรสมมูลนอตัน (Norton Equivalent) ===\n";
+  out += `  • กระแสนอตัน (In = Vth / Rth) = ${i_n.toFixed(4)} A | ความต้านทานนอตัน (Rn) = ${r_th.toFixed(3)} Ω\n\n`;
+  out += `=== 3. ผลลัพธ์ที่ขั้วโหลด RL (${rl} Ω) ===\n`;
+  out += `  ► กระแสโหลด (IL) = ${i_load.toFixed(4)} A | แรงดันตกคร่อมโหลด (VL) = ${v_load.toFixed(3)} V | กำลังไฟฟ้าโหลด (PL) = ${Math.abs(v_load * i_load).toFixed(3)} W\n`;
+  document.getElementById('out6').textContent = out;
+}
+
+// Initial Render
+window.onload = () => {
+  calcTab1(); calcTab2(); calcTab3(); calcTab4(); calcTab5(); calcTab6();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โปรแกรมวิเคราะห์โครงข่าย Star-Delta (Y-Δ) & Bridge Network</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Tahoma', 'Sarabun', 'Segoe UI', sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; }
+  .header {
+    background: #0f172a; color: #ffffff; padding: 14px 20px; text-align: center;
+    font-size: 1.15rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .container { max-width: 1040px; margin: 16px auto; padding: 0 12px; }
+  .card {
+    background: #ffffff; padding: 16px; border: 1px solid #cbd5e1;
+    border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .split-top { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .form-box {
+    flex: 1; min-width: 310px; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 6px; padding: 12px;
+  }
+  .form-grid { display: grid; grid-template-columns: auto 85px 1fr; gap: 6px 8px; align-items: center; }
+  label { font-weight: 700; font-size: 0.88rem; color: #1e293b; }
+  input[type="number"] {
+    padding: 5px 8px; border: 1px solid #94a3b8; border-radius: 4px;
+    font-weight: 700; font-size: 0.94rem; width: 100%;
+  }
+  .btn-toggle {
+    background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+    padding: 5px 8px; font-size: 0.84rem; border-radius: 4px; font-weight: 700; cursor: pointer;
+  }
+  .btn-calc {
+    background: #4f46e5; color: #ffffff; border: none; border-radius: 5px;
+    padding: 8px 14px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    width: 100%; margin-top: 10px; transition: 0.15s;
+  }
+  .btn-calc:hover { opacity: 0.9; }
+  .canvas-wrap {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    overflow-x: auto; text-align: center;
+  }
+  canvas { display: block; margin: 0 auto; }
+  .output-box {
+    background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 6px;
+    font-size: 0.95rem; line-height: 1.65; white-space: pre-wrap; margin-top: 10px;
+    font-family: 'Tahoma', monospace;
+  }
+  .footer-credit {
+    text-align: center; margin-top: 18px; padding: 12px; color: #475569;
+    font-size: 0.92rem; font-weight: 700; border-top: 1px solid #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  โปรแกรมการแปลงโครงข่ายตัวต้านทาน Star-Delta (Y-Δ) และวิเคราะห์วงจรบริดจ์ (Bridge Network • 5 ตัวต้านทาน)
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="split-top">
+      <div class="form-box">
+        <div class="form-grid">
+          <label>แหล่งจ่าย Vs (V):</label>
+          <input type="number" id="vs" value="24">
+          <button class="btn-toggle" id="pol_btn" onclick="togglePol()">ขั้ว Vs: +บน / -ล่าง</button>
+
+          <label style="grid-column: span 2;">Ra (เดลต้าบนซ้าย, Ω):</label><input type="number" id="ra" value="20">
+          <label style="grid-column: span 2;">Rb (เดลต้าล่างซ้าย, Ω):</label><input type="number" id="rb" value="30">
+          <label style="grid-column: span 2;">Rc (แกนกลางบริดจ์, Ω):</label><input type="number" id="rc" value="50">
+          <label style="grid-column: span 2;">Rd (ฝั่งขวาบน, Ω):</label><input type="number" id="rd" value="40">
+          <label style="grid-column: span 2;">Re (ฝั่งขวาล่าง, Ω):</label><input type="number" id="re" value="60">
+        </div>
+        <button class="btn-calc" onclick="calculate()">แปลง Δ → Y และคำนวณกระแสทั้งโครงข่าย</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas" width="640" height="255"></canvas>
+      </div>
+    </div>
+
+    <div class="output-box" id="out_text"></div>
+  </div>
+
+  <div class="footer-credit">
+    พัฒนาโดย : ครูสิทธิเดช ไชยทองพันธ์ • แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร
+  </div>
+</div>
+
+<script>
+let vs_pol = 1;
+
+function togglePol() {
+  vs_pol = -vs_pol;
+  document.getElementById('pol_btn').textContent = vs_pol === 1 ? "ขั้ว Vs: +บน / -ล่าง" : "ขั้ว Vs: -บน / +ล่าง";
+  calculate();
+}
+
+function drawLine(ctx, x1, y1, x2, y2, color="#334155", width=2) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+}
+
+function drawText(ctx, txt, x, y, color="#1e293b", size=11, align="center") {
+  ctx.font = `bold ${size}px Tahoma, sans-serif`;
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.fillText(txt, x, y);
+}
+
+function drawResH(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb") {
+  ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 24, cy - 9, 48, 18);
+  ctx.strokeRect(cx - 24, cy - 9, 48, 18);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 11);
+  if (valTxt) drawText(ctx, valTxt, cx, cy - 16, border, 11);
+}
+
+function drawResV(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb", side="right") {
+  ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 9, cy - 22, 18, 44);
+  ctx.strokeRect(cx - 9, cy - 22, 18, 44);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 11);
+  if (valTxt) {
+    const dx = side === "right" ? 30 : -30;
+    drawText(ctx, valTxt, cx + dx, cy, border, 11);
+  }
+}
+
+function drawDCSource(ctx, cx, cy, name, valTxt="", polarity=1) {
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(cx - 15, cy - 15, 30, 30);
+  if (polarity === 1) {
+    drawLine(ctx, cx - 13, cy - 6, cx + 13, cy - 6, "#dc2626", 3);
+    drawLine(ctx, cx - 7, cy + 6, cx + 7, cy + 6, "#1e293b", 3);
+    drawText(ctx, "+", cx - 19, cy - 10, "#dc2626", 12);
+    drawText(ctx, "-", cx - 19, cy + 10, "#1e293b", 12);
+  } else {
+    drawLine(ctx, cx - 7, cy - 6, cx + 7, cy - 6, "#1e293b", 3);
+    drawLine(ctx, cx - 13, cy + 6, cx + 13, cy + 6, "#dc2626", 3);
+    drawText(ctx, "-", cx - 19, cy - 10, "#1e293b", 12);
+    drawText(ctx, "+", cx - 19, cy + 10, "#dc2626", 12);
+  }
+  drawText(ctx, name, cx - 34, cy - 8, "#dc2626", 11);
+  drawText(ctx, valTxt, cx - 34, cy + 8, "#dc2626", 11);
+}
+
+function calculate() {
+  try {
+    const vs = parseFloat(document.getElementById('vs').value);
+    const ra = parseFloat(document.getElementById('ra').value);
+    const rb = parseFloat(document.getElementById('rb').value);
+    const rc = parseFloat(document.getElementById('rc').value);
+    const rd = parseFloat(document.getElementById('rd').value);
+    const re = parseFloat(document.getElementById('re').value);
+
+    if ([vs, ra, rb, rc, rd, re].some(x => isNaN(x) || x <= 0)) throw new Error();
+
+    const v_in = vs_pol * vs;
+
+    // 1. Delta -> Star
+    const sum_delta = ra + rb + rc;
+    const r1 = (ra * rb) / sum_delta;
+    const r2 = (ra * rc) / sum_delta;
+    const r3 = (rb * rc) / sum_delta;
+
+    // 2. Reduce Star
+    const r_branch_top = r2 + rd;
+    const r_branch_bot = r3 + re;
+    const r_parallel = (r_branch_top * r_branch_bot) / (r_branch_top + r_branch_bot);
+    const rt = r1 + r_parallel;
+    const it = v_in / rt;
+
+    // 3. Nodal 2x2 Solver (Va, Vb)
+    const g11 = (1.0 / ra) + (1.0 / rc) + (1.0 / rd);
+    const g12 = -(1.0 / rc);
+    const g22 = (1.0 / rb) + (1.0 / rc) + (1.0 / re);
+    const det = g11 * g22 - g12 * g12;
+    const b1 = v_in / ra;
+    const b2 = v_in / rb;
+    const va = (b1 * g22 - b2 * g12) / det;
+    const vb = (g11 * b2 - g12 * b1) / det;
+
+    const ia = (v_in - va) / ra;
+    const ib = (v_in - vb) / rb;
+    const ic = (va - vb) / rc;
+    const id_curr = va / rd;
+    const ie_curr = vb / re;
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // --- ฝั่งซ้าย: Bridge / Delta ---
+    drawText(ctx, "1. โครงข่ายบริดจ์ต้นฉบับ (ชุดซ้ายต่อแบบ Δ)", 175, 16, "#1e293b", 12);
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+    ctx.strokeRect(60, 45, 230, 165);
+    drawLine(ctx, 180, 45, 180, 210);
+    drawDCSource(ctx, 60, 128, "Vs", `${vs}V`, vs_pol);
+
+    drawResH(ctx, 120, 45, "Ra", `${ra}Ω`, "#ffedd5", "#ea580c");
+    drawResH(ctx, 120, 210, "Rb", `${rb}Ω`, "#ffedd5", "#ea580c");
+    drawResV(ctx, 180, 128, "Rc", `${rc}Ω`, "#ffedd5", "#ea580c", "left");
+
+    drawResH(ctx, 235, 45, "Rd", `${rd}Ω`);
+    drawResH(ctx, 235, 210, "Re", `${re}Ω`);
+
+    drawText(ctx, `It = ${it.toFixed(4)} A | กระแสแกนกลาง Ic = ${ic.toFixed(4)} A`, 175, 238, "#059669", 11);
+
+    // ลูกศรตรงกลาง
+    drawText(ctx, "แปลง Δ→Y", 335, 118, "#4f46e5", 12);
+    drawText(ctx, "════►", 335, 136, "#4f46e5", 12);
+
+    // --- ฝั่งขวา: Star (Y) ---
+    drawText(ctx, "2. โครงข่ายหลังแปลงเป็นรูปดาว (Star - Y)", 500, 16, "#059669", 12);
+    drawLine(ctx, 385, 45, 385, 210);
+    drawDCSource(ctx, 385, 128, "Vs", `${vs}V`, vs_pol);
+    drawLine(ctx, 385, 128, 465, 128);
+    drawResH(ctx, 425, 128, "R1", `${r1.toFixed(1)}Ω`, "#dcfce7", "#059669");
+
+    ctx.fillStyle = "#059669";
+    ctx.beginPath(); ctx.arc(465, 128, 4, 0, Math.PI * 2); ctx.fill();
+
+    drawLine(ctx, 465, 128, 465, 45);
+    drawLine(ctx, 465, 45, 605, 45);
+    drawLine(ctx, 465, 128, 465, 210);
+    drawLine(ctx, 465, 210, 605, 210);
+    drawLine(ctx, 605, 45, 605, 210);
+
+    drawResV(ctx, 465, 86, "R2", `${r2.toFixed(1)}Ω`, "#dcfce7", "#059669", "right");
+    drawResV(ctx, 465, 170, "R3", `${r3.toFixed(1)}Ω`, "#dcfce7", "#059669", "right");
+    drawResH(ctx, 555, 45, "Rd", `${rd}Ω`);
+    drawResH(ctx, 555, 210, "Re", `${re}Ω`);
+
+    drawText(ctx, `ความต้านทานรวมทั้งโครงข่าย Rt = ${rt.toFixed(3)} Ω`, 500, 238, "#2563eb", 11);
+
+    const balancedMsg = Math.abs(ic) < 1e-6 ? "  (บริดจ์สมดุล Ic = 0!)" : "";
+    let out = "=== ขั้นที่ 1: แปลงโครงข่ายสามเหลี่ยม (Delta: Ra, Rb, Rc) เป็นรูปดาว (Star: R1, R2, R3) ===\n";
+    out += `  • ผลรวมเดลต้า (Ra + Rb + Rc) = ${ra} + ${rb} + ${rc} = ${sum_delta} Ω\n`;
+    out += `  • R1 = (Ra × Rb) / ΣΔ = (${ra} × ${rb}) / ${sum_delta} = ${r1.toFixed(3)} Ω\n`;
+    out += `  • R2 = (Ra × Rc) / ΣΔ = (${ra} × ${rc}) / ${sum_delta} = ${r2.toFixed(3)} Ω\n`;
+    out += `  • R3 = (Rb × Rc) / ΣΔ = (${rb} × ${rc}) / ${sum_delta} = ${r3.toFixed(3)} Ω\n\n`;
+
+    out += "=== ขั้นที่ 2: ยุบวงจรอนุกรม-ขนานหลังแปลงเป็น Star (Y) ===\n";
+    out += `  • กิ่งบน (R2 + Rd) = ${r2.toFixed(3)} + ${rd} = ${r_branch_top.toFixed(3)} Ω\n`;
+    out += `  • กิ่งล่าง (R3 + Re) = ${r3.toFixed(3)} + ${re} = ${r_branch_bot.toFixed(3)} Ω\n`;
+    out += `  • ความต้านทานรวมทั้งวงจร Rt = R1 + (กิ่งบน || กิ่งล่าง) = ${rt.toFixed(3)} Ω | กระแสรวม It = ${it.toFixed(4)} A\n\n`;
+
+    out += "=== ขั้นที่ 3: กระแสไฟฟ้าจริงที่ไหลผ่านตัวต้านทานทั้ง 5 ตัวในบริดจ์ ===\n";
+    out += `  ► Ia (ผ่าน Ra) = ${ia.toFixed(4)} A   |   Ib (ผ่าน Rb) = ${ib.toFixed(4)} A\n`;
+    out += `  ► Id (ผ่าน Rd) = ${id_curr.toFixed(4)} A   |   Ie (ผ่าน Re) = ${ie_curr.toFixed(4)} A\n`;
+    out += `  ► Ic (แกนกลางสะพาน Rc, บนลงล่าง) = ${ic.toFixed(4)} A${balancedMsg}\n`;
+
+    document.getElementById('out_text').textContent = out;
+  } catch (e) {
+    alert("กรุณากรอกค่าตัวต้านทานและแรงดันที่มากกว่า 0");
+  }
+}
+
+window.onload = calculate;
+</script>
+</body>
+</html>

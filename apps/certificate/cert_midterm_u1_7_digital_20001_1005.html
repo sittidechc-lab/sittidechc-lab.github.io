@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบวัดผลกลางภาค (60 ข้อ) - 20001-1005 การใช้เทคโนโลยีดิจิทัลเพื่ออาชีพ</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบวัดผลกลางภาค (60 ข้อ)</h1>
+    <p><strong>รายวิชา 20001-1005 การใช้เทคโนโลยีดิจิทัลเพื่ออาชีพ (2-2-3) | การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (42/60 ข้อ) | เวลาทำข้อสอบ 60 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">60:00</span> นาที</span>
+    <span>จำนวน 60 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนนสอบกลางภาค (60 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "1. ข้อใดหมายถึง \"ฮาร์ดแวร์\" (Hardware) ในองค์ประกอบของระบบคอมพิวเตอร์", "opts": ["อุปกรณ์ทางกายภาพที่มองเห็นและสัมผัสได้", "ชุดคำสั่งที่ควบคุมการทำงานของเครื่อง", "บุคลากรผู้พัฒนาและดูแลระบบเครือข่าย", "ข้อเท็จจริงดิบที่ยังไม่ได้ผ่านการประมวลผล"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "2. อุปกรณ์ใดทำหน้าที่เปรียบเสมือน \"สมองของคอมพิวเตอร์\" ในการคำนวณและประมวลผลคำสั่ง", "opts": ["หน่วยประมวลผลกลาง (CPU)", "หน่วยความจำหลัก (RAM)", "ฮาร์ดดิสก์ (Hard Disk)", "แผงวงจรหลัก (Mainboard)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "3. ข้อใดจัดเป็น \"ซอฟต์แวร์ระบบ\" (System Software) ทั้งหมด", "opts": ["Windows 11, Linux, macOS", "Microsoft Word, Excel, PowerPoint", "AutoCAD, MATLAB, Audacity", "Google Chrome, Line, Canva"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "4. บุคลากรทางคอมพิวเตอร์ (Peopleware) ตำแหน่งใดมีหน้าที่เขียนชุดคำสั่งพัฒนาซอฟต์แวร์", "opts": ["โปรแกรมเมอร์ (Programmer)", "ผู้ใช้งานทั่วไป (User)", "ช่างเทคนิคคอมพิวเตอร์ (Technician)", "ผู้ดูแลระบบเครือข่าย (Network Admin)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "5. ข้อใดแสดงลำดับขั้นตอนของวงจรการทำงานพื้นฐานของคอมพิวเตอร์ (IPOS Cycle) ได้ถูกต้อง", "opts": ["Input → Process → Output → Storage", "Process → Input → Output → Storage", "Input → Output → Process → Storage", "Input → Storage → Process → Output"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "6. ในขั้นตอน \"จัดเก็บข้อมูล\" (Storage) อุปกรณ์ใดมีความเร็วในการอ่านเขียนข้อมูลสูงกว่าฮาร์ดดิสก์แบบจานหมุน", "opts": ["Solid State Drive (SSD)", "เครื่องพิมพ์เลเซอร์ (Laser Printer)", "สแกนเนอร์ (Scanner)", "ไมโครโฟน (Microphone)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "7. พอร์ต USB Type-A เวอร์ชัน 3.0 / 3.2 ความเร็วสูง มักสังเกตได้จากแถบพลาสติกด้านในพอร์ตเป็นสีใด", "opts": ["สีฟ้า", "สีดำ", "สีชมพู", "สีเขียว"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "8. ด้านหลังเครื่องพิมพ์ (Printer) แบบมีสาย นิยมใช้พอร์ตเชื่อมต่อชนิดใดมากที่สุด", "opts": ["USB Type-B", "VGA (D-Sub 15 Pin)", "RJ-45 (LAN Port)", "Audio Jack 3.5 mm"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "9. พอร์ตเชื่อมต่อใดสามารถส่งทั้งสัญญาณภาพความละเอียดสูง (4K) และสัญญาณเสียงระบบดิจิทัลได้ในสายเส้นเดียว", "opts": ["HDMI / DisplayPort", "VGA (D-Sub 15 Pin)", "Audio Jack 3.5 mm", "PS/2 Port"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "10. ข้อใดกล่าวถึงความหมายของ \"ระบบปฏิบัติการ\" (Operating System : OS) ได้ถูกต้องที่สุด", "opts": ["ซอฟต์แวร์ระบบที่ทำหน้าที่เป็นตัวกลางระหว่างผู้ใช้และฮาร์ดแวร์", "โปรแกรมสำหรับพิมพ์เอกสารและคำนวณตารางงาน", "อุปกรณ์ฮาร์ดแวร์ที่ทำหน้าที่เก็บข้อมูลสำรองถาวร", "โปรแกรมป้องกันไวรัสและสแกนมัลแวร์บนอินเทอร์เน็ต"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "11. ข้อใดไม่ใช่หน้าที่หลักของระบบปฏิบัติการ (Operating System)", "opts": ["ซ่อมแซมแผงวงจรฮาร์ดแวร์ที่ชำรุดทางกายภาพ", "ติดต่อประสานงานกับผู้ใช้ (User Interface)", "จัดสรรทรัพยากร CPU และหน่วยความจำ RAM", "จัดการระบบไฟล์และสื่อบันทึกข้อมูล"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "12. ระบบปฏิบัติการใดเป็นซอฟต์แวร์เปิดเผยรหัสต้นฉบับ (Open Source) ใช้งานได้ฟรี และนิยมใช้กับบอร์ด Raspberry Pi", "opts": ["Linux (เช่น Ubuntu / Raspberry Pi OS)", "Microsoft Windows 11", "macOS Sonoma", "iPadOS"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "13. แถบงานด้านล่างสุดของหน้าจอ Windows 11 ที่แสดงโปรแกรมปักหมุด ช่องค้นหา และนาฬิกามุมขวาล่าง เรียกว่าอะไร", "opts": ["Taskbar", "Title Bar", "Control Panel", "Recycle Bin"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "14. ข้อใดเรียงลำดับโครงสร้างการจัดเก็บข้อมูลจากหน่วยใหญ่ที่สุดไปหาหน่วยย่อยที่สุดได้ถูกต้อง", "opts": ["ไดรฟ์ → โฟลเดอร์หลัก → โฟลเดอร์ย่อย → ไฟล์", "ไฟล์ → โฟลเดอร์ย่อย → โฟลเดอร์หลัก → ไดรฟ์", "โฟลเดอร์หลัก → ไดรฟ์ → ไฟล์ → โฟลเดอร์ย่อย", "ไดรฟ์ → ไฟล์ → โฟลเดอร์หลัก → โฟลเดอร์ย่อย"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "15. ข้อใดเป็นอักขระต้องห้ามที่ \"ไม่สามารถ\" นำมาใช้ตั้งชื่อไฟล์หรือโฟลเดอร์ในระบบปฏิบัติการ Windows ได้", "opts": ["เครื่องหมายทับ (/) และดอกจัน (*)", "เครื่องหมายขีดล่าง (_) และขีดกลาง (-)", "ตัวเลข 0-9 และตัวอักษรภาษาไทย", "วงเล็บเปิด (() และวงเล็บปิด ())"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "16. หากต้องการส่งไฟล์เอกสารรายงานให้ลูกค้าหรือหน่วยงานราชการ โดยไม่ต้องการให้ตัวอักษรหรือรูปแบบหน้ากระดาษเพี้ยน ควรบันทึกเป็นนามสกุลใด", "opts": [".pdf", ".txt", ".exe", ".csv"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "17. นามสกุลไฟล์ .xlsx และ .dwg เป็นไฟล์ของโปรแกรมใดตามลำดับ", "opts": ["Microsoft Excel และ AutoCAD", "Microsoft Word และ PowerPoint", "Google Chrome และ Windows", "Photoshop และ Audacity"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "18. คีย์ลัดใดใช้สำหรับเปิดหน้าต่างตัวจัดการไฟล์ (File Explorer) ในระบบปฏิบัติการ Windows", "opts": ["Windows + E", "Windows + D", "Ctrl + Shift + N", "Alt + F4"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "19. ข้อใดคือลักษณะสำคัญของ \"อุปกรณ์เคลื่อนที่\" (Mobile Devices)", "opts": ["มีขนาดพกพา ใช้พลังงานจากแบตเตอรี่ และสั่งงานผ่านหน้าจอสัมผัส", "ต้องเสียบปลั๊กไฟบ้านตลอดเวลาจึงจะทำงานได้", "ไม่สามารถเชื่อมต่อเครือข่ายไร้สายได้", "ใช้ได้เฉพาะการพิมพ์เอกสารในสำนักงานเท่านั้น"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "20. อุปกรณ์เคลื่อนที่ประเภทใดเหมาะสำหรับการเปิดดูแบบแปลนทางเทคนิค แก้ไขเอกสาร และจดบันทึกด้วยปากกาดิจิทัลมากที่สุด", "opts": ["แท็บเล็ต (Tablet)", "นาฬิกาอัจฉริยะ (Smartwatch)", "หูฟังไร้สาย (Wireless Earbuds)", "เครื่องอ่านบาร์โค้ดแบบตั้งโต๊ะ"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "21. ระบบปฏิบัติการ Android OS และ iOS มีแหล่งดาวน์โหลดแอปพลิเคชันอย่างเป็นทางการตามข้อใด", "opts": ["Google Play Store และ Apple App Store", "Microsoft Store และ Steam", "เว็บไซต์แจกไฟล์ .apk และลิงก์แชตทั่วไป", "Control Panel และ File Explorer"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "22. ข้อใดกล่าวถึงลักษณะเด่นของระบบปฏิบัติการ iOS / iPadOS ได้ถูกต้อง", "opts": ["มีความเสถียรและความปลอดภัยสูง ทำงานร่วมกับ Apple Pencil ได้ดี", "เป็นระบบเปิดที่ติดตั้งได้ในสมาร์ทโฟนทุกยี่ห้อ", "ออกแบบมาสำหรับเครื่องแม่ข่าย (Server) เท่านั้น", "ไม่รองรับการเชื่อมต่อระบบคลาวด์"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "23. หากต้องการใช้สมาร์ทโฟนถ่ายภาพใบเสร็จรับเงินให้ขอบกระดาษตรงและแปลงเป็นไฟล์ PDF ทันที ควรเลือกใช้แอปพลิเคชันใด", "opts": ["Adobe Scan หรือ Microsoft Lens", "Spotify หรือ YouTube Music", "Google Maps หรือ Grab", "VLC Media Player"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "24. เทคโนโลยี OCR (Optical Character Recognition) ในแอปสแกนเอกสารมีประโยชน์อย่างไร", "opts": ["แปลงตัวอักษรในภาพถ่ายเอกสารให้เป็นข้อความที่คัดลอกแก้ไขได้", "ช่วยเพิ่มความสว่างของหน้าจอสมาร์ทโฟน", "ช่วยบีบอัดไฟล์วิดีโอให้สั้นลง", "ป้องกันแบตเตอรี่เสื่อมสภาพเร็ว"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "25. แอปพลิเคชันในข้อใดจัดอยู่ในกลุ่ม \"ชุดสำนักงานเคลื่อนที่\" (Mobile Office Suite)", "opts": ["Microsoft 365 และ Google Docs / Sheets", "Adobe Premiere และ CapCut", "TikTok และ Instagram", "Windows Defender"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "26. เมื่อต้องการโอนถ่ายไฟล์วิดีโอขนาดใหญ่จากสมาร์ทโฟนเข้าสู่คอมพิวเตอร์ (PC) โดยไม่ใช้อินเทอร์เน็ต ควรเลือกวิธีใด", "opts": ["เชื่อมต่อสาย USB และเลือกโหมดการโอนไฟล์ (File Transfer / MTP)", "ส่งผ่านแอปพลิเคชัน LINE", "อัปโหลดขึ้น Google Drive แล้วดาวน์โหลดใหม่", "ส่งแนบไปทางอีเมล"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "27. ฟีเจอร์ใดใช้สำหรับส่งไฟล์ไร้สายความเร็วสูงระหว่างสมาร์ทโฟน Android กับคอมพิวเตอร์ Windows ที่อยู่ใกล้กัน", "opts": ["Quick Share", "AirDrop", "Recycle Bin", "Task Manager"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "28. โปรโตคอลมาตรฐานหลักที่ใช้ในการรับส่งข้อมูลบนเครือข่ายอินเทอร์เน็ตทั่วโลกคือข้อใด", "opts": ["TCP/IP", "USB 3.0", "HDMI", "NTFS"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "29. ระบบใดทำหน้าที่แปลงชื่อเว็บไซต์ (เช่น www.vec.go.th) ให้เป็นหมายเลข IP Address อัตโนมัติ", "opts": ["DNS (Domain Name System)", "ISP (Internet Service Provider)", "OCR (Optical Character Recognition)", "UPS (Uninterruptible Power Supply)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "30. ข้อใดอธิบายความหมายของหมายเลข IP Address ได้ถูกต้อง", "opts": ["หมายเลขประจำตัวของอุปกรณ์แต่ละเครื่องบนเครือข่ายเพื่อระบุตำแหน่งรับส่งข้อมูล", "โปรแกรมสำหรับเปิดอ่านไฟล์ PDF", "รหัสผ่านสำหรับเข้าใช้งาน Wi-Fi สาธารณะ", "ชื่อผู้ให้บริการอินเทอร์เน็ตในประเทศไทย"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "31. สัญลักษณ์รูปแม่กุญแจและคำว่า HTTPS หน้าชื่อเว็บไซต์บ่งบอกถึงสิ่งใด", "opts": ["มีการรับส่งข้อมูลแบบเข้ารหัสเพื่อความปลอดภัย ป้องกันการดักจับข้อมูล", "เว็บไซต์นั้นสามารถดาวน์โหลดเกมได้ฟรี", "เว็บไซต์นั้นปิดปรับปรุงชั่วคราว", "เป็นเว็บไซต์ของบริษัทเอกชนเท่านั้น"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "32. นามสกุลโดเมน \".ac.th\" และ \".go.th\" หมายถึงหน่วยงานประเภทใดตามลำดับ", "opts": ["สถาบันการศึกษา และ หน่วยงานภาครัฐ/ราชการ", "บริษัทเอกชน และ องค์กรไม่แสวงหาผลกำไร", "หน่วยงานทหาร และ ร้านค้าออนไลน์", "สถานีโทรทัศน์ และ ธนาคารพาณิชย์"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "33. หากต้องการสืบค้นคำว่า \"การติดตั้งตู้คอนซูมเมอร์ยูนิต\" ให้ตรงตามตัวอักษรทุกคำและเรียงลำดับตามที่กำหนดเป๊ะ ควรใช้สัญลักษณ์ใด", "opts": ["เครื่องหมายคำพูด (\" \")", "เครื่องหมายลบ (-)", "จุดสองจุดติดกัน (..)", "เครื่องหมายดอกจัน (*)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "34. ถ้าต้องการค้นหาข้อมูลเรื่อง \"หลักสูตร ปวช 2567\" เฉพาะภายในเว็บไซต์ของสำนักงานคณะกรรมการการอาชีวศึกษา (vec.go.th) ต้องพิมพ์คำค้นหาอย่างไร", "opts": ["site:vec.go.th หลักสูตร ปวช 2567", "filetype:vec.go.th หลักสูตร ปวช 2567", "-vec.go.th หลักสูตร ปวช 2567", "OR vec.go.th หลักสูตร ปวช 2567"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "35. ตัวดำเนินการค้นหา \"filetype:pdf คู่มือ AutoCAD\" ให้ผลลัพธ์ตรงกับข้อใด", "opts": ["ค้นหาเฉพาะไฟล์เอกสารนามสกุล .pdf ที่มีเนื้อหาเกี่ยวกับคู่มือ AutoCAD", "ลบไฟล์ PDF ทั้งหมดออกจากผลการค้นหา", "ค้นหาเฉพาะวิดีโอสอนใช้ AutoCAD", "ค้นหาราคาโปรแกรม AutoCAD"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "36. ข้อใดใช้ตัวดำเนินการตัดคำที่ไม่ต้องการออกจากผลการค้นหาได้ถูกต้อง", "opts": ["การเขียนโปรแกรม Python -เกม", "การเขียนโปรแกรม Python - เกม", "การเขียนโปรแกรม Python /เกม", "การเขียนโปรแกรม Python ..เกม"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "37. ข้อใดให้ความหมายของบริการคลาวด์คอมพิวติ้ง (Cloud Computing) ได้ถูกต้องที่สุด", "opts": ["การให้บริการทรัพยากรคอมพิวเตอร์และซอฟต์แวร์ผ่านอินเทอร์เน็ต เข้าถึงได้ทุกที่ทุกเวลา", "การบันทึกข้อมูลลงแผ่นซีดีและแฟลชไดรฟ์เท่านั้น", "การเชื่อมต่อเครื่องพิมพ์ด้วยสาย USB เข้ากับคอมพิวเตอร์", "โปรแกรมสแกนไวรัสแบบออฟไลน์"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "38. บริการคลาวด์ระดับใดที่ให้บริการโครงสร้างพื้นฐานด้านฮาร์ดแวร์เสมือน เช่น เครื่องเซิร์ฟเวอร์และพื้นที่เก็บข้อมูล", "opts": ["IaaS (Infrastructure as a Service)", "PaaS (Platform as a Service)", "SaaS (Software as a Service)", "DNS (Domain Name System)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "39. ข้อใดจัดเป็นผู้ให้บริการคลาวด์ระดับโครงสร้างพื้นฐาน (IaaS) ทั้งหมด", "opts": ["Amazon Web Services (AWS), Microsoft Azure, Google Compute Engine", "Canva, Zoom, Google Docs", "Microsoft Word, Paint, Notepad", "Line, Facebook, TikTok"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "40. นักพัฒนาโปรแกรมต้องการสภาพแวดล้อมสำเร็จรูปและฐานข้อมูลเรียลไทม์สำหรับสร้างแอปพลิเคชันมือถือ ควรเลือกใช้บริการระดับใด", "opts": ["PaaS เช่น Firebase หรือ Google App Engine", "SaaS เช่น Zoom", "ระบบปฏิบัติการ Windows 11", "โปรแกรมบีบอัดไฟล์ WinRAR"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "41. การใช้งาน Google Docs, Microsoft 365, Canva และ Zoom ผ่านเว็บเบราว์เซอร์ จัดเป็นบริการคลาวด์รูปแบบใด", "opts": ["SaaS (Software as a Service)", "IaaS (Infrastructure as a Service)", "PaaS (Platform as a Service)", "BIOS (Basic Input/Output System)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "42. บัญชีผู้ใช้งาน Google ส่วนบุคคลทั่วไปได้รับพื้นที่จัดเก็บข้อมูลบน Google Drive ฟรีจำนวนเท่าใด", "opts": ["15 GB", "2 GB", "5 GB", "100 GB"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "43. หากต้องการส่งไฟล์คู่มือปฏิบัติงานฉบับสมบูรณ์ให้ผู้บริหารเปิดอ่านและดาวน์โหลดเท่านั้น โดยห้ามแก้ไขเนื้อหา ควรกำหนดสิทธิ์แบบใด", "opts": ["ผู้มีสิทธิ์อ่าน (Viewer)", "ผู้แสดงความคิดเห็น (Commenter)", "เอดิเตอร์ / ผู้แก้ไข (Editor)", "เจ้าของไฟล์ร่วม (Co-Owner)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "44. สิทธิ์ \"ผู้แสดงความคิดเห็น (Commenter)\" บน Google Drive มีขอบเขตการทำงานอย่างไร", "opts": ["เปิดดูและพิมพ์ข้อเสนอแนะกำกับจุดที่ต้องปรับปรุงได้ แต่แก้ไขเนื้อหาโดยตรงไม่ได้", "ลบไฟล์ออกจากโฟลเดอร์ได้ทันที", "พิมพ์แก้ไขเนื้อหาหลักได้ทุกส่วน", "เปลี่ยนรหัสผ่านของเจ้าของไฟล์ได้"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "45. ตามระเบียบงานสารบรรณไทย เอกสารราชการและรายงานวิชาการกำหนดให้ใช้แบบอักษร (Font) และขนาดมาตรฐานใด", "opts": ["TH SarabunPSK หรือ TH Sarabun New ขนาด 16 พอยต์", "Angsana New ขนาด 12 พอยต์", "Tahoma ขนาด 14 พอยต์", "Cordia New ขนาด 18 พอยต์"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "46. ข้อใดคือการตั้งค่าระยะขอบกระดาษ (Margins) มาตรฐานสำหรับเอกสารราชการขนาด A4", "opts": ["บน 2.5 ซม., ล่าง 2.0 ซม., ซ้าย 3.0 ซม., ขวา 2.0 ซม.", "บน 1.0 ซม., ล่าง 1.0 ซม., ซ้าย 1.0 ซม., ขวา 1.0 ซม.", "บน 3.0 ซม., ล่าง 3.0 ซม., ซ้าย 2.0 ซม., ขวา 3.0 ซม.", "บน 2.0 ซม., ล่าง 2.5 ซม., ซ้าย 2.0 ซม., ขวา 3.0 ซม."], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "47. เหตุใดการตั้งค่าระยะขอบด้านซ้ายของเอกสารรายงานจึงกำหนดให้กว้างกว่าด้านขวา (3.0 ซม.)", "opts": ["เพื่อเผื่อพื้นที่สำหรับการเข้าเล่มหรือเย็บสันปกเอกสาร", "เพื่อให้พิมพ์ตัวอักษรได้น้อยลง", "เพื่อให้วางรูปภาพได้เฉพาะด้านซ้าย", "เป็นข้อจำกัดของเครื่องพิมพ์ทุกชนิด"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "48. หากต้องการจัดทำตารางงบประมาณที่มีจำนวนคอลัมน์มากในแนวขวาง ควรตั้งค่าการวางแนวหน้ากระดาษ (Orientation) แบบใด", "opts": ["แนวนอน (Landscape)", "แนวตั้ง (Portrait)", "กระจายแบบไทย (Thai Distributed)", "เยื้องบรรทัดแรก (First Line Indent)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "49. คีย์ลัดใดใช้สำหรับจัดข้อความให้อยู่กึ่งกลางหน้ากระดาษ (Center) ในโปรแกรม Microsoft Word", "opts": ["Ctrl + E", "Ctrl + L", "Ctrl + R", "Ctrl + B"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "50. การจัดแนวข้อความแบบใดที่ทำให้ขอบซ้ายและขอบขวาของย่อหน้าภาษาไทยเรียบเสมอกันอย่างสวยงามตามมาตรฐานราชการ", "opts": ["กระจายแบบไทย (Thai Distributed)", "จัดชิดซ้าย (Align Left)", "จัดชิดขวา (Align Right)", "จัดกึ่งกลาง (Center)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "51. ในการพิมพ์ย่อหน้าหนังสือราชการไทย ควรตั้งค่าเยื้องบรรทัดแรก (First Line Indent) ที่ระยะเท่าใด", "opts": ["2.5 ซม.", "0.5 ซม.", "1.0 ซม.", "5.0 ซม."], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "52. เหตุใดจึงไม่ควรใช้วิธีกดปุ่ม Spacebar หลาย ๆ ครั้งเพื่อเว้นย่อหน้าหรือจัดแนวคอลัมน์ข้อความในเอกสาร", "opts": ["ทำให้แนวข้อความไม่ตรงกันและเคลื่อนผิดเพี้ยนเมื่อเปลี่ยนฟอนต์หรือเปิดบนเครื่องอื่น", "ทำให้คีย์บอร์ดเสียทันที", "ทำให้บันทึกไฟล์ไม่ได้", "ทำให้ตัวอักษรเปลี่ยนเป็นสีแดง"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "53. หากต้องการรวมเซลล์หลายช่องในแถวบนสุดของตารางให้เป็นช่องเดียวเพื่อทำหัวข้อใหญ่ ควรใช้คำสั่งใด", "opts": ["ผสานเซลล์ (Merge Cells)", "แยกเซลล์ (Split Cells)", "แทรกคอลัมน์ (Insert Columns)", "ลบเซลล์ (Delete Cells)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "54. คำสั่งใดใช้สำหรับแบ่งเซลล์ 1 ช่องออกเป็นหลายแถวหรือหลายคอลัมน์ย่อย", "opts": ["Split Cells", "Merge Cells", "Repeat Header Rows", "AutoFit Contents"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "55. ข้อใดคือตำแหน่งเมนูสำหรับจัดวางข้อความในเซลล์หัวตารางให้อยู่กึ่งกลางทั้งแนวตั้งและแนวนอน", "opts": ["เค้าโครงตาราง > กลุ่มการจัดแนว (Alignment)", "ออกแบบตาราง > แรเงา", "แทรก > กล่องข้อความ", "หน้าแรก > ระยะห่างบรรทัด"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "56. เมื่อสร้างตารางที่มีข้อมูลยาวต่อเนื่องหลายหน้า ควรใช้คำสั่งใดเพื่อให้แถวหัวตารางปรากฏซ้ำอัตโนมัติในหน้าถัดไป", "opts": ["Repeat Header Rows", "Convert to Text", "Distribute Rows", "Table Properties"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "57. หากต้องการคำนวณผลรวมตัวเลขในคอลัมน์ที่อยู่ด้านบนของเซลล์ปัจจุบันในตาราง Word ต้องใช้สูตรใด", "opts": ["=SUM(ABOVE)", "=SUM(LEFT)", "=SUM(RIGHT)", "=SUM(BELOW)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "58. การย่อหรือขยายขนาดรูปภาพในเอกสาร ควรปฏิบัติอย่างไรเพื่อไม่ให้สัดส่วนของภาพบิดเบี้ยว", "opts": ["ลากที่จุดจับมุมทั้ง 4 ด้านของรูปภาพ", "ลากที่จุดกึ่งกลางด้านบนหรือด้านล่าง", "ลากที่จุดกึ่งกลางด้านซ้ายหรือด้านขวา", "กดปุ่ม Spacebar ค้างไว้แล้วลาก"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "59. เครื่องมือใดใช้สำหรับตัดส่วนขอบที่ไม่ต้องการของรูปภาพออก", "opts": ["Crop (ครอบตัด)", "Wrap Text (ตัดข้อความ)", "Rotate (หมุน)", "Compress Pictures (บีบอัดรูปภาพ)"], "ans": 0}, {"unit": "การวัดผลประเมินผลกลางภาค (หน่วยที่ 1 - หน่วยที่ 7)", "q": "60. หากต้องการให้ข้อความในย่อหน้าเรียงล้อมรอบกรอบรูปภาพสี่เหลี่ยมอย่างเป็นระเบียบ ควรเลือกรูปแบบ Wrap Text ใด", "opts": ["จัตุรัส (Square)", "บรรทัดเดียวกับข้อความ (In Line with Text)", "ข้างหลังข้อความ (Behind Text)", "ข้างหน้าข้อความ (In Front of Text)"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 60 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบกลางภาค 60 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 42;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 42/60 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+
+<!-- KRU_EXAM_GUARD_V1 -->
+<style>
+  body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
+  #kruSecretOverlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 999999;
+  }
+  #kruSecretBox {
+    background: #ffffff; padding: 22px 24px; border-radius: 12px; width: 90%; max-width: 360px;
+    box-shadow: 0 20px 35px rgba(0,0,0,0.25); font-family: inherit; text-align: center;
+  }
+  #kruSecretBox h3 { margin: 0 0 8px; color: #1e3a8a; font-size: 1.15em; }
+  #kruSecretBox p { margin: 0 0 14px; color: #475569; font-size: 0.92em; }
+  #kruSecretInput {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.1em;
+    border: 2px solid #cbd5e1; border-radius: 8px; text-align: center; letter-spacing: 3px;
+    margin-bottom: 14px; outline: none;
+  }
+  #kruSecretInput:focus { border-color: #2563eb; }
+  .kru-secret-btns { display: flex; gap: 10px; justify-content: center; }
+  .kru-secret-btns button {
+    flex: 1; padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.95em;
+    font-weight: bold; cursor: pointer;
+  }
+  #kruSecretOk { background: #1d4ed8; color: #fff; }
+  #kruSecretCancel { background: #e2e8f0; color: #334155; }
+</style>
+<script>
+(function() {
+  const TEACHER_SECRET = "skntc2570";
+  let teacherUnlocked = false;
+  let tabSwitchCount = 0;
+  let examSubmitted = false;
+  const examStartTime = Date.now();
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(1, Math.floor(ms / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')} นาที ${String(secs).padStart(2, '0')} วินาที`;
+  }
+
+  function runTeacherAutoSolve() {
+    teacherUnlocked = true;
+    document.body.style.userSelect = "text";
+    const nameEl = document.getElementById("studentName");
+    const infoEl = document.getElementById("studentInfo");
+    if (nameEl && (!nameEl.value || nameEl.value.trim() === TEACHER_SECRET)) {
+      nameEl.value = "นายทดสอบ ระบบตรวจคะแนน (ผู้สอน)";
+    }
+    if (infoEl && !infoEl.value) {
+      infoEl.value = "ผู้สอนตรวจระบบ | วิทยาลัยเทคนิคสกลนคร";
+    }
+    if (typeof questions !== "undefined" && Array.isArray(questions)) {
+      questions.forEach((item, idx) => {
+        const arr = item.shuffled || item.options || item.opts || [];
+        let correctIdx = arr.findIndex(opt => opt && opt.isCorrect);
+        if (correctIdx === -1 && typeof item.ans === "number") correctIdx = item.ans;
+        const radio = document.querySelector(`input[name="q${idx}"][value="${correctIdx}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+    if (typeof submitQuiz === "function" && !examSubmitted) {
+      submitQuiz();
+    }
+  }
+
+  function showTeacherModal() {
+    if (document.getElementById("kruSecretOverlay")) return;
+    const overlay = document.createElement("div");
+    overlay.id = "kruSecretOverlay";
+    overlay.innerHTML = `
+      <div id="kruSecretBox">
+        <h3>🔐 โหมดผู้สอน (ตรวจระบบ)</h3>
+        <p>กรุณากรอกรหัสลับเพื่อปลดล็อกและตรวจคำตอบอัตโนมัติ</p>
+        <input type="password" id="kruSecretInput" placeholder="•••••••••" autocomplete="off" />
+        <div class="kru-secret-btns">
+          <button type="button" id="kruSecretCancel">ยกเลิก</button>
+          <button type="button" id="kruSecretOk">ตกลง (OK)</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const inp = document.getElementById("kruSecretInput");
+    const closeModal = () => overlay.remove();
+    const verifySecret = () => {
+      const val = inp.value;
+      closeModal();
+      if (val === TEACHER_SECRET) {
+        runTeacherAutoSolve();
+      } else if (val !== "") {
+        alert("❌ รหัสลับไม่ถูกต้อง");
+      }
+    };
+    inp.focus();
+    inp.addEventListener("keydown", function(ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); verifySecret(); }
+      if (ev.key === "Escape") { ev.preventDefault(); closeModal(); }
+    });
+    document.getElementById("kruSecretOk").addEventListener("click", verifySecret);
+    document.getElementById("kruSecretCancel").addEventListener("click", closeModal);
+  }
+
+  document.addEventListener("contextmenu", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      showTeacherModal();
+      return;
+    }
+    if (teacherUnlocked) return;
+    const isInput = e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName);
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && ["u", "c", "x", "s", "p"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.key.toLowerCase() === "a" && !isInput)
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e.target && e.target.id === "studentName" && e.target.value.trim() === TEACHER_SECRET) {
+      runTeacherAutoSolve();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && !teacherUnlocked && !examSubmitted) {
+      tabSwitchCount++;
+      if (tabSwitchCount >= 3) {
+        alert("⚠️ ตรวจพบการสลับหน้าจอครบ 3 ครั้ง ระบบจะส่งคำตอบของคุณทันที!");
+        if (typeof submitQuiz === "function") submitQuiz();
+      } else {
+        alert(`⚠️ คำเตือนครั้งที่ ${tabSwitchCount}/3 : ห้ามสลับแท็บหรือออกจากหน้าต่างขณะทำข้อสอบ (หากครบ 3 ครั้งระบบจะบังคับส่งข้อสอบทันที)`);
+      }
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const origSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = origSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          examSubmitted = true;
+          if (!resultBox.innerHTML.includes("เวลาที่ใช้ทำข้อสอบ")) {
+            const usedTime = formatDuration(Date.now() - examStartTime);
+            const nowStr = new Date().toLocaleString("th-TH");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:10px;padding:8px 12px;background:#f1f5f9;border-radius:6px;font-size:0.92em;color:#334155;">⏱️ <b>เวลาที่ใช้ทำข้อสอบ:</b> ${usedTime} | <b>ส่งเมื่อ:</b> ${nowStr}</div>`
+            );
+          }
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+
+<!-- KRU_SCORE_ONLY_LOCK_V1 -->
+<style>
+  .correct, .incorrect, .wrong, .ans-correct, .ans-wrong, .kru-opt-right, .kru-opt-wrong {
+    background-color: transparent !important;
+    border-color: #e2e8f0 !important;
+    color: inherit !important;
+    font-weight: normal !important;
+  }
+  .explanation, .feedback, .correct-answer-text, .kru-status-badge {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  function wipeAllAnswerHighlights() {
+    // 1. ล็อกปุ่มตัวเลือกทั้งหมดและล้างสีเขียว/แดงที่ตัวเลือก (label / div ครอบตัวเลือก)
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.disabled = true;
+      const targets = [r.parentElement, r.parentElement ? r.parentElement.parentElement : null];
+      targets.forEach(el => {
+        if (!el || el.querySelectorAll('input[type="radio"]').length > 1) return;
+        Array.from(el.classList).forEach(cls => {
+          if (/correct|wrong|incorrect|right|ans|green|red|pass|fail|highlight|selected/i.test(cls)) {
+            el.classList.remove(cls);
+          }
+        });
+        el.style.background = "";
+        el.style.backgroundColor = "";
+        el.style.border = "";
+        el.style.borderColor = "";
+        el.style.color = "";
+        el.style.fontWeight = "";
+
+        // ลบป้าย ✅ ❌ หรือข้อความเฉลยที่แทรกในตัวเลือก
+        el.querySelectorAll('span, small, b, strong, div').forEach(child => {
+          if (child.querySelector('input[type="radio"]')) return;
+          const t = child.textContent || "";
+          if (/[✅❌✔✖]|เฉลย|คำตอบที่ถูก|ถูกต้อง|ตอบผิด/.test(t)) {
+            child.remove();
+          }
+        });
+        el.childNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+            node.nodeValue = node.nodeValue.replace(/\s*(\(เฉลย\)|\(คำตอบที่ถูก\)|✅|❌|✔|✖)\s*/g, "");
+          }
+        });
+      });
+    });
+
+    // 2. ลบกล่องอธิบายเฉลยใต้ข้อคำถาม (ยกเว้นกล่องสรุปผลคะแนน #result)
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    document.querySelectorAll(".explanation, .feedback, .correct-answer-text, .kru-status-badge, [id^='exp'], [id^='ans'], [id^='feedback']").forEach(el => {
+      if (resultBox && (el === resultBox || resultBox.contains(el))) return;
+      el.remove();
+    });
+
+    // 3. ล็อกปุ่มส่งข้อสอบ และตั้งปุ่มทำใหม่ให้รีโหลดสุ่มข้อสอบใหม่
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = btn.textContent || "";
+      if (txt.includes("ส่งคำตอบ") || txt.includes("ตรวจผลคะแนน")) {
+        btn.disabled = true;
+        btn.style.opacity = "0.55";
+        btn.style.cursor = "not-allowed";
+      }
+      if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่")) {
+        btn.onclick = function(e) {
+          e.preventDefault();
+          location.reload();
+        };
+      }
+    });
+
+    // 4. ปรับข้อความแนะนำในการ์ดสรุปผลคะแนน
+    if (resultBox) {
+      resultBox.innerHTML = resultBox.innerHTML.replace(
+        /สามารถเลื่อนขึ้นไปตรวจสอบเฉลย[^<]*/g,
+        "ระบบแสดงเฉพาะคะแนนรวม (หากต้องการสอบแก้ตัว กรุณากดปุ่มด้านล่างเพื่อสุ่มข้อสอบใหม่)"
+      );
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          wipeAllAnswerHighlights();
+          setTimeout(wipeAllAnswerHighlights, 30);
+          setTimeout(wipeAllAnswerHighlights, 150);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+<!-- KRU_COOLDOWN_ATTEMPT_V1 -->
+<script>
+(function() {
+  const COOLDOWN_SEC = 180; // หน่วงเวลา 3 นาที (180 วินาที) ก่อนสอบใหม่
+  const pageKey = "kru_exam_" + location.pathname.replace(/[^a-zA-Z0-9]/g, "_");
+  const attemptKey = pageKey + "_attempts";
+  const lockUntilKey = pageKey + "_lock_until";
+
+  let attempts = parseInt(localStorage.getItem(attemptKey) || "0", 10);
+
+  function isTeacherMode() {
+    return document.body && document.body.style.userSelect === "text";
+  }
+
+  function updateRetryButtonsAndOverlay() {
+    if (isTeacherMode()) return;
+    const lockUntil = parseInt(localStorage.getItem(lockUntilKey) || "0", 10);
+    const remain = Math.ceil((lockUntil - Date.now()) / 1000);
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    const hasResult = resultBox && resultBox.innerHTML.trim() !== "";
+
+    if (remain > 0) {
+      const m = String(Math.floor(remain / 60)).padStart(2, "0");
+      const s = String(remain % 60).padStart(2, "0");
+
+      if (hasResult) {
+        // ล็อกปุ่มทำแบบทดสอบใหม่อีกครั้ง พร้อมนับถอยหลังบนปุ่มโดยตรง
+        document.querySelectorAll("button").forEach(btn => {
+          const txt = btn.textContent || "";
+          if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่") || btn.dataset.kruRetryBtn) {
+            btn.dataset.kruRetryBtn = "1";
+            btn.disabled = true;
+            btn.removeAttribute("onclick");
+            btn.style.background = "#94a3b8";
+            btn.style.cursor = "not-allowed";
+            btn.textContent = `⏳ กรุณาทบทวนบทเรียน รอ ${m}:${s} จึงจะสอบใหม่ได้`;
+          }
+        });
+      } else {
+        // กรณีกด F5 รีเฟรชหน้าเว็บระหว่างติดคูลดาวน์ ให้ขึ้นหน้าจอล็อกนับถอยหลัง
+        let banner = document.getElementById("kruCooldownOverlay");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "kruCooldownOverlay";
+          banner.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.94);color:#fff;z-index:999998;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;";
+          document.body.appendChild(banner);
+        }
+        banner.innerHTML = `
+          <div style="max-width:440px;background:#1e293b;padding:28px 24px;border-radius:14px;border:1px solid #334155;">
+            <div style="font-size:2.4em;margin-bottom:8px;">⏳</div>
+            <h2 style="margin:0 0 10px;color:#fbbf24;">กรุณาทบทวนบทเรียนก่อนสอบใหม่</h2>
+            <p style="margin:0 0 16px;color:#cbd5e1;line-height:1.6;">เพื่อป้องกันการเดาคำตอบซ้ำ ระบบกำหนดให้ทบทวนใบความรู้ก่อนเริ่มทำแบบทดสอบรอบถัดไป</p>
+            <div style="font-size:2em;font-weight:bold;color:#38bdf8;margin-bottom:14px;">${m} : ${s}</div>
+            <p style="margin:0;font-size:0.88em;color:#94a3b8;">สถิติการเข้าสอบวิชานี้ของคุณ: ครั้งที่ ${attempts}</p>
+          </div>
+        `;
+      }
+      setTimeout(updateRetryButtonsAndOverlay, 1000);
+    } else {
+      const banner = document.getElementById("kruCooldownOverlay");
+      if (banner) banner.remove();
+
+      document.querySelectorAll("button[data-kru-retry-btn='1']").forEach(btn => {
+        btn.disabled = false;
+        btn.style.background = "#16a34a";
+        btn.style.cursor = "pointer";
+        btn.textContent = "🔄 ทำแบบทดสอบใหม่อีกครั้ง";
+        btn.onclick = function() { location.reload(); };
+      });
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    updateRetryButtonsAndOverlay();
+
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          if (!resultBox.dataset.attemptCounted) {
+            attempts += 1;
+            localStorage.setItem(attemptKey, String(attempts));
+            resultBox.dataset.attemptCounted = "1";
+
+            // เริ่มจับเวลาคูลดาวน์ 3 นาทีทันทีที่กดส่งข้อสอบ (ยกเว้นโหมดผู้สอน)
+            if (!isTeacherMode()) {
+              localStorage.setItem(lockUntilKey, String(Date.now() + COOLDOWN_SEC * 1000));
+            }
+          }
+
+          if (!resultBox.innerHTML.includes("ครั้งที่เข้าสอบ")) {
+            const badgeColor = attempts === 1 ? "#15803d" : (attempts <= 2 ? "#b45309" : "#b91c1c");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:0.95em;color:${badgeColor};">📌 <b>ครั้งที่เข้าสอบ:</b> ครั้งที่ ${attempts}</div>`
+            );
+          }
+
+          setTimeout(updateRetryButtonsAndOverlay, 50);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

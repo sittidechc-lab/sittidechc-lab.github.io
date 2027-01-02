@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โปรแกรมวิเคราะห์โครงข่ายบริดจ์ซ้อน 2 ชั้น (Double Bridge 8-Resistor Analyzer)</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Tahoma', 'Sarabun', 'Segoe UI', sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; }
+  .header {
+    background: #0f172a; color: #ffffff; padding: 14px 20px; text-align: center;
+    font-size: 1.15rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .container { max-width: 1060px; margin: 16px auto; padding: 0 12px; }
+  .card {
+    background: #ffffff; padding: 16px; border: 1px solid #cbd5e1;
+    border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .top-form {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+    gap: 10px; align-items: stretch; justify-content: space-between;
+  }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(5, auto 72px);
+    gap: 6px 8px; align-items: center; flex: 1;
+  }
+  @media (max-width: 960px) {
+    .form-grid { grid-template-columns: repeat(2, auto 1fr); }
+  }
+  label { font-weight: 700; font-size: 0.86rem; color: #1e293b; white-space: nowrap; }
+  input[type="number"] {
+    padding: 5px 6px; border: 1px solid #94a3b8; border-radius: 4px;
+    font-weight: 700; font-size: 0.92rem; width: 100%;
+  }
+  .btn-toggle {
+    background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+    padding: 5px 8px; font-size: 0.84rem; border-radius: 4px; font-weight: 700;
+    cursor: pointer; grid-column: span 2;
+  }
+  .btn-calc {
+    background: #7c3aed; color: #ffffff; border: none; border-radius: 6px;
+    padding: 10px 16px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    transition: 0.15s; min-width: 125px;
+  }
+  .btn-calc:hover { opacity: 0.9; }
+  .canvas-wrap {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    overflow-x: auto; text-align: center;
+  }
+  canvas { display: block; margin: 0 auto; }
+  .output-box {
+    background: #0f172a; color: #f8fafc; padding: 14px 16px; border-radius: 6px;
+    font-size: 0.95rem; line-height: 1.65; white-space: pre-wrap; margin-top: 10px;
+    font-family: 'Tahoma', monospace;
+  }
+  .footer-credit {
+    text-align: center; margin-top: 18px; padding: 12px; color: #475569;
+    font-size: 0.92rem; font-weight: 700; border-top: 1px solid #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  โปรแกรมวิเคราะห์โครงข่ายบริดจ์ซ้อน 2 ชั้น (Double Bridge • 8 ตัวต้านทาน) : แปลง Δ → Y พร้อมกัน 2 ชุด + แก้เมทริกซ์กระแส 4 โหนด
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="top-form">
+      <div class="form-grid">
+        <!-- แถวบน -->
+        <label>Vs (V):</label><input type="number" id="vs" value="48">
+        <label>R1 (Δซ้าย-บน, Ω):</label><input type="number" id="r1" value="20">
+        <label>R3 (แกนบริดจ์ 1, Ω):</label><input type="number" id="r3" value="50">
+        <label>R5 (เชื่อมล่าง, Ω):</label><input type="number" id="r5" value="25">
+        <label>R7 (Δขวา-บน, Ω):</label><input type="number" id="r7" value="35">
+
+        <!-- แถวล่าง -->
+        <button class="btn-toggle" id="pol_btn" onclick="togglePol()">ขั้ว: +บน/-ล่าง</button>
+        <label>R2 (Δซ้าย-ล่าง, Ω):</label><input type="number" id="r2" value="30">
+        <label>R4 (เชื่อมบน, Ω):</label><input type="number" id="r4" value="15">
+        <label>R6 (แกนบริดจ์ 2, Ω):</label><input type="number" id="r6" value="40">
+        <label>R8 (Δขวา-ล่าง, Ω):</label><input type="number" id="r8" value="45">
+      </div>
+      <button class="btn-calc" onclick="calculate()">แปลง Δ→Y คู่<br>และคำนวณ</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas" width="1010" height="265"></canvas>
+    </div>
+
+    <div class="output-box" id="out_text"></div>
+  </div>
+
+  <div class="footer-credit">
+    พัฒนาโดย : ครูสิทธิเดช ไชยทองพันธ์ • แผนกวิชาช่างไฟฟ้ากำลัง วิทยาลัยเทคนิคสกลนคร
+  </div>
+</div>
+
+<script>
+let vs_pol = 1;
+
+function togglePol() {
+  vs_pol = -vs_pol;
+  document.getElementById('pol_btn').textContent = vs_pol === 1 ? "ขั้ว: +บน/-ล่าง" : "ขั้ว: -บน/+ล่าง";
+  calculate();
+}
+
+function drawLine(ctx, x1, y1, x2, y2, color="#334155", width=2) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+}
+
+function drawText(ctx, txt, x, y, color="#1e293b", size=11, align="center") {
+  ctx.font = `bold ${size}px Tahoma, sans-serif`;
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.fillText(txt, x, y);
+}
+
+function drawResH(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb") {
+  ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 22, cy - 8, 44, 16);
+  ctx.strokeRect(cx - 22, cy - 8, 44, 16);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 11);
+  if (valTxt) drawText(ctx, valTxt, cx, cy - 15, border, 10);
+}
+
+function drawResV(ctx, cx, cy, name, valTxt="", fill="#dbeafe", border="#2563eb", side="right") {
+  ctx.fillStyle = fill; ctx.strokeStyle = border; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 8, cy - 22, 16, 44);
+  ctx.strokeRect(cx - 8, cy - 22, 16, 44);
+  drawText(ctx, name, cx, cy, "#1e3a8a", 11);
+  if (valTxt) {
+    const dx = side === "right" ? 28 : -28;
+    drawText(ctx, valTxt, cx + dx, cy, border, 10);
+  }
+}
+
+function drawDCSource(ctx, cx, cy, name, valTxt="", polarity=1) {
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(cx - 14, cy - 14, 28, 28);
+  if (polarity === 1) {
+    drawLine(ctx, cx - 12, cy - 6, cx + 12, cy - 6, "#dc2626", 3);
+    drawLine(ctx, cx - 7, cy + 6, cx + 7, cy + 6, "#1e293b", 3);
+    drawText(ctx, "+", cx - 18, cy - 9, "#dc2626", 11);
+    drawText(ctx, "-", cx - 18, cy + 9, "#1e293b", 11);
+  } else {
+    drawLine(ctx, cx - 7, cy - 6, cx + 7, cy - 6, "#1e293b", 3);
+    drawLine(ctx, cx - 12, cy + 6, cx + 12, cy + 6, "#dc2626", 3);
+    drawText(ctx, "-", cx - 18, cy - 9, "#1e293b", 11);
+    drawText(ctx, "+", cx - 18, cy + 9, "#dc2626", 11);
+  }
+  drawText(ctx, name, cx - 32, cy - 7, "#dc2626", 11);
+  drawText(ctx, valTxt, cx - 32, cy + 7, "#dc2626", 11);
+}
+
+// Gaussian Elimination 4x4 Solver
+function solveLinearSystem(A, B) {
+  const n = B.length;
+  const M = A.map((row, i) => [...row, B[i]]);
+  for (let i = 0; i < n; i++) {
+    let maxRow = i;
+    for (let k = i + 1; k < n; k++) {
+      if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+    }
+    [M[i], M[maxRow]] = [M[maxRow], M[i]];
+    if (Math.abs(M[i][i]) < 1e-12) throw new Error("Singular matrix");
+    for (let k = i + 1; k < n; k++) {
+      const factor = M[k][i] / M[i][i];
+      for (let j = i; j <= n; j++) M[k][j] -= factor * M[i][j];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    let sum = M[i][n];
+    for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
+    x[i] = sum / M[i][i];
+  }
+  return x;
+}
+
+function calculate() {
+  try {
+    const vs = parseFloat(document.getElementById('vs').value);
+    const r1 = parseFloat(document.getElementById('r1').value);
+    const r2 = parseFloat(document.getElementById('r2').value);
+    const r3 = parseFloat(document.getElementById('r3').value);
+    const r4 = parseFloat(document.getElementById('r4').value);
+    const r5 = parseFloat(document.getElementById('r5').value);
+    const r6 = parseFloat(document.getElementById('r6').value);
+    const r7 = parseFloat(document.getElementById('r7').value);
+    const r8 = parseFloat(document.getElementById('r8').value);
+
+    if ([vs, r1, r2, r3, r4, r5, r6, r7, r8].some(x => isNaN(x) || x <= 0)) {
+      throw new Error();
+    }
+
+    const v_in = vs_pol * vs;
+
+    // 1. แปลง Delta ชุดซ้าย (R1, R2, R3) -> Star ซ้าย (Ya1, Ya2, Ya3)
+    const sum_d1 = r1 + r2 + r3;
+    const ya1 = (r1 * r2) / sum_d1;
+    const ya2 = (r1 * r3) / sum_d1;
+    const ya3 = (r2 * r3) / sum_d1;
+
+    // 2. แปลง Delta ชุดขวา (R6, R7, R8) -> Star ขวา (Yb1, Yb2, Yb3)
+    const sum_d2 = r6 + r7 + r8;
+    const yb1 = (r7 * r8) / sum_d2;
+    const yb2 = (r6 * r7) / sum_d2;
+    const yb3 = (r6 * r8) / sum_d2;
+
+    // 3. ยุบโครงข่าย Double Star
+    const r_mid_top = ya2 + r4 + yb2;
+    const r_mid_bot = ya3 + r5 + yb3;
+    const r_mid_par = (r_mid_top * r_mid_bot) / (r_mid_top + r_mid_bot);
+    const rt = ya1 + r_mid_par + yb1;
+    const it = v_in / rt;
+
+    // 4. แก้สมการ Nodal 4 โหนด (VA, VB, VC, VD)
+    const G = [
+      [(1/r1) + (1/r3) + (1/r4), -(1/r3), -(1/r4), 0.0],
+      [-(1/r3), (1/r2) + (1/r3) + (1/r5), 0.0, -(1/r5)],
+      [-(1/r4), 0.0, (1/r4) + (1/r6) + (1/r7), -(1/r6)],
+      [0.0, -(1/r5), -(1/r6), (1/r5) + (1/r6) + (1/r8)]
+    ];
+    const I_rhs = [v_in / r1, v_in / r2, 0.0, 0.0];
+    const [va, vb, vc, vd] = solveLinearSystem(G, I_rhs);
+
+    const i1 = (v_in - va) / r1;
+    const i2 = (v_in - vb) / r2;
+    const i3 = (va - vb) / r3;
+    const i4 = (va - vc) / r4;
+    const i5 = (vb - vd) / r5;
+    const i6 = (vc - vd) / r6;
+    const i7 = vc / r7;
+    const i8 = vd / r8;
+
+    // วาดแผนผังเปรียบเทียบ
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // --- ฝั่งซ้าย: โครงข่าย Double Bridge ต้นฉบับ ---
+    drawText(ctx, "1. โครงข่ายบริดจ์ซ้อน 2 ชั้น (8 ตัวต้านทาน : Δ ซ้าย + Δ ขวา)", 245, 16, "#1e293b", 12);
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+    ctx.strokeRect(60, 48, 370, 167);
+    drawLine(ctx, 185, 48, 185, 215);
+    drawLine(ctx, 305, 48, 305, 215);
+
+    drawDCSource(ctx, 60, 131, "Vs", `${vs}V`, vs_pol);
+
+    // ชุด Delta ซ้าย
+    drawResH(ctx, 122, 48, "R1", `${r1}Ω`, "#ffedd5", "#ea580c");
+    drawResH(ctx, 122, 215, "R2", `${r2}Ω`, "#ffedd5", "#ea580c");
+    drawResV(ctx, 185, 131, "R3", `${r3}Ω`, "#ffedd5", "#ea580c", "left");
+
+    // กิ่งเชื่อมกลาง
+    drawResH(ctx, 245, 48, "R4", `${r4}Ω`);
+    drawResH(ctx, 245, 215, "R5", `${r5}Ω`);
+
+    // ชุด Delta ขวา
+    drawResV(ctx, 305, 131, "R6", `${r6}Ω`, "#f3e8ff", "#7c3aed", "right");
+    drawResH(ctx, 368, 48, "R7", `${r7}Ω`, "#f3e8ff", "#7c3aed");
+    drawResH(ctx, 368, 215, "R8", `${r8}Ω`, "#f3e8ff", "#7c3aed");
+
+    drawText(ctx, `กระแสรวม It = ${it.toFixed(4)} A | I_แกน1(R3) = ${i3.toFixed(3)} A | I_แกน2(R6) = ${i6.toFixed(3)} A`, 245, 244, "#059669", 11);
+
+    // ลูกศรตรงกลาง
+    drawText(ctx, "แปลง Δ→Y", 480, 114, "#7c3aed", 11);
+    drawText(ctx, "พร้อมกัน 2 ชุด", 480, 131, "#7c3aed", 11);
+    drawText(ctx, "══════►", 480, 148, "#7c3aed", 11);
+
+    // --- ฝั่งขวา: โครงข่ายหลังแปลงเป็น Double Star ---
+    drawText(ctx, "2. โครงข่ายสมมูลหลังแปลงเป็นรูปดาวคู่ (Double Star)", 770, 16, "#059669", 12);
+
+    drawLine(ctx, 545, 48, 545, 215);
+    drawDCSource(ctx, 545, 131, "Vs", `${vs}V`, vs_pol);
+    drawLine(ctx, 545, 131, 630, 131);
+    drawResH(ctx, 588, 131, "Ya1", `${ya1.toFixed(1)}Ω`, "#dcfce7", "#059669");
+    ctx.fillStyle = "#059669";
+    ctx.beginPath(); ctx.arc(630, 131, 4, 0, Math.PI * 2); ctx.fill();
+
+    // กิ่งบนและล่าง
+    drawLine(ctx, 630, 131, 630, 48);
+    drawLine(ctx, 630, 48, 885, 48);
+    drawLine(ctx, 630, 131, 630, 215);
+    drawLine(ctx, 630, 215, 885, 215);
+
+    drawResV(ctx, 630, 89, "Ya2", `${ya2.toFixed(1)}Ω`, "#dcfce7", "#059669", "right");
+    drawResV(ctx, 630, 173, "Ya3", `${ya3.toFixed(1)}Ω`, "#dcfce7", "#059669", "right");
+
+    drawResH(ctx, 758, 48, "R4", `${r4}Ω`);
+    drawResH(ctx, 758, 215, "R5", `${r5}Ω`);
+
+    // Star ขวา
+    drawLine(ctx, 885, 48, 885, 215);
+    ctx.fillStyle = "#059669";
+    ctx.beginPath(); ctx.arc(885, 131, 4, 0, Math.PI * 2); ctx.fill();
+    drawResV(ctx, 885, 89, "Yb2", `${yb2.toFixed(1)}Ω`, "#dcfce7", "#059669", "left");
+    drawResV(ctx, 885, 173, "Yb3", `${yb3.toFixed(1)}Ω`, "#dcfce7", "#059669", "left");
+
+    drawLine(ctx, 885, 131, 980, 131);
+    drawLine(ctx, 980, 131, 980, 215);
+    drawLine(ctx, 545, 215, 980, 215);
+    drawResH(ctx, 932, 131, "Yb1", `${yb1.toFixed(1)}Ω`, "#dcfce7", "#059669");
+
+    drawText(ctx, `ความต้านทานรวมทั้งโครงข่าย 8 ตัว Rt = ${rt.toFixed(3)} Ω`, 770, 244, "#2563eb", 12);
+
+    // แสดงวิธีทำละเอียด
+    let out = "=== ขั้นที่ 1: แปลง Delta ชุดซ้าย (R1, R2, R3) -> Star ซ้าย (Ya1, Ya2, Ya3) ===\n";
+    out += `  • Ya1 = (${r1}×${r2})/${sum_d1} = ${ya1.toFixed(3)} Ω | Ya2 = (${r1}×${r3})/${sum_d1} = ${ya2.toFixed(3)} Ω | Ya3 = (${r2}×${r3})/${sum_d1} = ${ya3.toFixed(3)} Ω\n\n`;
+
+    out += "=== ขั้นที่ 2: แปลง Delta ชุดขวา (R6, R7, R8) -> Star ขวา (Yb1, Yb2, Yb3) ===\n";
+    out += `  • Yb1 = (${r7}×${r8})/${sum_d2} = ${yb1.toFixed(3)} Ω | Yb2 = (${r6}×${r7})/${sum_d2} = ${yb2.toFixed(3)} Ω | Yb3 = (${r6}×${r8})/${sum_d2} = ${yb3.toFixed(3)} Ω\n\n`;
+
+    out += "=== ขั้นที่ 3: ยุบวงจรอนุกรม-ขนานหลังแปลงเป็น Double Star ===\n";
+    out += `  • กิ่งกลางบน (Ya2 + R4 + Yb2) = ${r_mid_top.toFixed(3)} Ω  ||  กิ่งกลางล่าง (Ya3 + R5 + Yb3) = ${r_mid_bot.toFixed(3)} Ω\n`;
+    out += `  • ความต้านทานรวมทั้งโครงข่าย Rt = Ya1 + (กิ่งบน || กิ่งล่าง) + Yb1 = ${rt.toFixed(3)} Ω | กระแสรวม It = ${it.toFixed(4)} A\n\n`;
+
+    out += "=== ขั้นที่ 4: กระแสไฟฟ้าจริงในตัวต้านทานทั้ง 8 ตัว (แก้เมทริกซ์ 4 โหนด) ===\n";
+    out += `  ► I1 = ${i1.toFixed(4)} A  |  I2 = ${i2.toFixed(4)} A  |  I3 (แกน1) = ${i3.toFixed(4)} A  |  I4 (บน) = ${i4.toFixed(4)} A\n`;
+    out += `  ► I5 (ล่าง) = ${i5.toFixed(4)} A  |  I6 (แกน2) = ${i6.toFixed(4)} A  |  I7 = ${i7.toFixed(4)} A  |  I8 = ${i8.toFixed(4)} A\n`;
+
+    document.getElementById('out_text').textContent = out;
+  } catch (e) {
+    alert("กรุณากรอกค่าตัวต้านทานและแรงดันที่มากกว่า 0");
+  }
+}
+
+window.onload = calculate;
+</script>
+</body>
+</html>

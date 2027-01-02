@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-0005 เครื่องทำความเย็นและปรับอากาศ</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-0005 เครื่องทำความเย็นและปรับอากาศ (2-2-3) ระดับ ปวส. | บทที่ 6 : งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "1. การเรียกขนาดท่อทองแดงมาตรฐาน ACR ในงานเครื่องทำความเย็นและปรับอากาศ ใช้วิธีวัดขนาดจากส่วนใด และท่อขนาด 3/8 นิ้ว (3 หุน) มีขนาดเทียบเท่ากี่มิลลิเมตร", "opts": ["วัดจากเส้นผ่านศูนย์กลางภายนอก (OD) เป็นหน่วยนิ้ว โดยท่อ 3/8\" เท่ากับ 9.52 mm", "วัดจากเส้นผ่านศูนย์กลางภายใน (ID) เป็นหน่วยมิลลิเมตร โดยท่อ 3/8\" เท่ากับ 6.35 mm", "วัดจากความหนาของผนังท่อ โดยท่อ 3/8\" เท่ากับ 12.70 mm", "วัดจากเส้นรอบวงภายนอก โดยท่อ 3/8\" เท่ากับ 15.88 mm"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "2. เหตุใดระบบปรับอากาศที่ใช้สารทำความเย็น R-410A และ R-32 จึงต้องเลือกใช้ท่อทองแดงที่มีความหนาผนังขั้นต่ำ 0.80 mm", "opts": ["เพื่อป้องกันท่อแตกหรือปากแฟลร์ฉีกขาดเนื่องจากระบบมีความดันทำงานสูงกว่า R-22 ประมาณ 1.6 เท่า", "เพื่อลดน้ำหนักของท่อทองแดงขณะติดตั้งบนที่สูง", "เพื่อให้ดัดท่อด้วยมือเปล่าได้ง่ายโดยไม่ต้องใช้เครื่องดัดท่อ", "เพื่อป้องกันไม่ให้น้ำมันหล่อลื่นคอมเพรสเซอร์ซึมผ่านผนังท่อ"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "3. เหตุใดจึงห้ามใช้เลื่อยตัดเหล็กตัดท่อทองแดงในงานเครื่องทำความเย็นและปรับอากาศ และท่อมาตรฐาน ACR ต้องมีจุกยางอุดปลายท่อทั้งสองข้างเพื่ออะไร", "opts": ["เลื่อยทำให้เกิดเศษผงโลหะร่วงเข้าไปอุดตันคอมเพรสเซอร์และอุปกรณ์ลดความดัน / จุกยางป้องกันฝุ่นและความชื้น", "เลื่อยตัดเหล็กตัดท่อทองแดงไม่เข้า / จุกยางป้องกันท่อกลิ้งตกจากชั้นวาง", "เลื่อยทำให้ท่อเกิดประกายไฟระเบิด / จุกยางกักเก็บก๊าซออกซิเจนไว้ภายใน", "เลื่อยทำให้ท่อเปลี่ยนสี / จุกยางใช้แทนข้อต่อเกลียวแฟลร์"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "4. ในการใช้คัตเตอร์ตัดท่อ (Tube Cutter) ตัดท่อทองแดง ข้อใดปฏิบัติถูกต้องที่สุด", "opts": ["ค่อยๆ หมุนปุ่มปรับความตึงทีละ 1/4 รอบ สลับกับการหมุนคัตเตอร์รอบท่อจนท่อขาด", "หมุนปุ่มปรับความตึงให้แน่นที่สุดตั้งแต่ครั้งแรกแล้วออกแรงหมุนคัตเตอร์", "ใช้ค้อนตอกด้ามคัตเตอร์เพื่อให้ใบมีดกดเข้าเนื้อท่อเร็วขึ้น", "ทาจาระบีหนาๆ ที่คมใบมีดก่อนตัดท่อทุกครั้ง"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "5. ในขั้นตอนการลบคมท่อด้วย Reamer ควรจับท่อทองแดงในลักษณะใดเพื่อป้องกันเศษโลหะตกค้างในท่อ", "opts": ["คว่ำปลายท่อชี้ลงพื้นด้านล่างทำมุมประมาณ 45 องศา", "ชี้ปลายท่อตั้งขึ้นด้านบน 90 องศา", "วางท่อในแนวราบขนานกับพื้นโต๊ะ", "จุ่มปลายท่อลงในถังน้ำขณะลบคม"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "6. มุมมาตรฐานของกรวยปากแฟลร์ (Single Flare) ในงานเครื่องทำความเย็นและปรับอากาศมีขนาดกี่องศา และสิ่งแรกที่ต้องทำก่อนจับยึดท่อเข้ากับ Flaring Block คือข้อใด", "opts": ["มุม 45 องศา และต้องสวมแฟลร์นัต (Flare Nut) โดยหันด้านเกลียวออกทางปลายท่อก่อนเสมอ", "มุม 30 องศา และต้องเผาปลายท่อให้ร้อนแดงด้วยชุดเชื่อมแก๊สก่อน", "มุม 60 องศา และต้องทากาวซีลแลนท์ที่ปลายท่อทองแดงก่อน", "มุม 90 องศา และต้องดัดท่อให้เป็นมุมฉากก่อนบานแฟลร์เสมอ"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "7. การจับยึดท่อทองแดงใน Flaring Block สำหรับชุดบานแฟลร์แบบมาตรฐาน ควรให้ปลายท่อโผล่พ้นผิวหน้าตัวจับขึ้นมาประมาณกี่มิลลิเมตร และหากโผล่ยาวเกินไปจะเกิดผลเสียอย่างไร", "opts": ["โผล่พ้น 1.0 – 1.5 mm / หากยาวเกินไปปากแฟลร์จะใหญ่จนติดเกลียวแฟลร์นัตและขอบฉีกขาด", "โผล่พ้น 0.0 mm เสมอผิวตัวจับ / หากยาวเกินไปหัวกรวยจะไม่สัมผัสท่อ", "โผล่พ้น 5.0 – 6.0 mm / หากยาวเกินไปปากแฟลร์จะเล็กจนหลุดออกจากนัต", "โผล่พ้น 10.0 – 12.0 mm / หากยาวเกินไปปลายท่อจะหดกลับเข้าตัวจับ"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "8. ก่อนหมุนหัวกรวยบานแฟลร์ (Cone) กดลงบนปลายท่อทองแดง ควรหยอดสารใด 1 หยดที่หัวกรวยเพื่อช่วยให้ผิวแฟลร์เรียบเงาเป็นกระจก", "opts": ["น้ำมันหล่อลื่นคอมเพรสเซอร์ (ชนิดเดียวกับระบบ)", "น้ำยาล้างจานผสมน้ำ", "น้ำมันเบนซิน", "น้ำกรดประสาน"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "9. ค่าแรงบิดมาตรฐาน (Torque) ในการขันแฟลร์นัตท่อทองแดงขนาด 1/4\" และ 3/8\" มีค่าเท่าใดตามลำดับ", "opts": ["14–18 N·m และ 33–42 N·m", "5–8 N·m และ 10–12 N·m", "50–62 N·m และ 90–110 N·m", "120–150 N·m และ 180–200 N·m"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "10. จากใบงานที่ 6 ส่วนที่ 2 เหตุใดในการขันแฟลร์นัตเข้ากับวาล์วบริการจึงต้องใช้ประแจ 2 ตัว (ประแจปากตายจับตัวข้อต่อ + ประแจปอนด์ขันนัต) และขันตามค่าแรงบิดมาตรฐาน", "opts": ["ป้องกันท่อบิดงอฉีกขาด และควบคุมแรงกดหน้าสัมผัสให้แน่นสนิทพอดีไม่หลวมรั่วหรือบีบปากแฟลร์แตก", "ช่วยให้ขันได้รวดเร็วขึ้น 2 เท่าโดยไม่ต้องตรวจสอบรอยรั่ว", "ช่วยลดค่าแรงบิดมาตรฐานลงครึ่งหนึ่งและใช้แทนการบานแฟลร์ได้", "เพื่อให้สามารถถอดแฟลร์นัตออกด้วยมือเปล่าได้ในภายหลัง"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "11. การขึ้นรูปปลายท่อทองแดงแบบ \"Swaging\" มีวัตถุประสงค์หลักเพื่ออะไร และระยะความลึกของปลอกสวมที่เหมาะสมควรมีค่าเท่าใด", "opts": ["ขยายปลายท่อเพื่อสวมต่อกับท่อขนาดเดียวกันสำหรับงานเชื่อมประสาน โดยมีความลึกประมาณ 1 – 1.5 เท่าของ OD", "เพื่อขันยึดกับข้อต่อเกลียวแฟลร์นัต โดยมีความลึกประมาณ 1 มิลลิเมตรเท่ากันทุกขนาดท่อ", "เพื่ออุดปลายท่อไม่ให้น้ำยาไหลออก โดยมีความลึกประมาณ 5 เท่าของขนาดท่อ", "เพื่อดัดท่อให้เป็นมุมโค้ง 180 องศา โดยมีความลึกไม่เกิน 2 มิลลิเมตร"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "12. ข้อใดคือข้อดีของการดัดท่อทองแดง (Tube Bending) แทนการใช้ข้อต่อโค้งเชื่อมประสาน", "opts": ["ลดจุดรอยต่อที่เสี่ยงต่อการรั่วซึม ประหยัดค่าข้อต่อ และลดแรงต้านทานการไหลของสารทำความเย็น", "ทำให้ท่อทองแดงมีน้ำหนักมากขึ้นและแข็งตัวไม่สั่นสะเทือน", "ช่วยเพิ่มความดันด้านต่ำในคอยล์เย็นให้สูงขึ้นกว่าปกติ", "ทำให้ไม่ต้องทำสุญญากาศก่อนบรรจุสารทำความเย็น"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "13. ตามเกณฑ์มาตรฐานฝีมือแรงงานแห่งชาติ ส่วนโค้งของท่อทองแดงที่ผ่านการดัดแล้วต้องมีลักษณะอย่างไร", "opts": ["ความกลมของท่อยุบตัวไม่เกินร้อยละ 10 ของเส้นผ่านศูนย์กลางเดิม และไม่มีรอยคอดกิ่ว (Kink)", "ยุบตัวแบนลงได้ไม่เกินร้อยละ 50 ของขนาดท่อเดิม", "มีรอยย่นด้านในโค้งเล็กน้อยเพื่อให้ท่อยืดหยุ่นตัวขณะเดินเครื่อง", "ด้านนอกโค้งแบนเรียบเป็นสันเหลี่ยมมุมฉาก"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "14. เครื่องมือชนิดใดเหมาะสำหรับใช้ดัดท่อทองแดงขนาดใหญ่ (เช่น 5/8\" หรือ 3/4\") ในพื้นที่ติดตั้งที่จำกัด", "opts": ["เครื่องดัดท่อแบบหน้าไม้ (Ratchet / Crossbow Tube Bender)", "คัตเตอร์ตัดท่อขนาดเล็ก (Mini Tube Cutter)", "ประแจเลื่อน (Adjustable Wrench)", "รีมเมอร์ลบคม (Deburring Tool)"], "ans": 0}, {"unit": "บทที่ 6 งานท่อทองแดง การตัด บานแฟลร์ ขยายปลายท่อ และดัดท่อ", "q": "15. จากใบงานที่ 6 ส่วนที่ 2 หากท่อทองแดงที่ดัดโค้งเกิดรอยพับหัก (Kink) ช่างเทคนิคควรแก้ไขอย่างไร เพราะเหตุใด", "opts": ["ต้องตัดท่อส่วนที่พับหักทิ้งแล้วเดินท่อหรือเชื่อมต่อใหม่เท่านั้น ห้ามใช้คีมดัดคืนรูปเพราะท่อตีบแคบและเนื้อโลหะล้าปริแตกง่าย", "ใช้คีมล็อกบีบดัดท่อส่วนที่พับให้กลับมากลมเหมือนเดิมแล้วใช้งานต่อได้ทันที", "ใช้ค้อนยางเคาะเบาๆ รอบรอยพับแล้วพอกทับด้วยลวดเชื่อมเงิน", "ปล่อยทิ้งไว้ตามเดิมเพราะสารทำความเย็นสามารถไหลผ่านรอยพับได้ปกติ"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+
+<!-- KRU_EXAM_GUARD_V1 -->
+<style>
+  body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
+  #kruSecretOverlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 999999;
+  }
+  #kruSecretBox {
+    background: #ffffff; padding: 22px 24px; border-radius: 12px; width: 90%; max-width: 360px;
+    box-shadow: 0 20px 35px rgba(0,0,0,0.25); font-family: inherit; text-align: center;
+  }
+  #kruSecretBox h3 { margin: 0 0 8px; color: #1e3a8a; font-size: 1.15em; }
+  #kruSecretBox p { margin: 0 0 14px; color: #475569; font-size: 0.92em; }
+  #kruSecretInput {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.1em;
+    border: 2px solid #cbd5e1; border-radius: 8px; text-align: center; letter-spacing: 3px;
+    margin-bottom: 14px; outline: none;
+  }
+  #kruSecretInput:focus { border-color: #2563eb; }
+  .kru-secret-btns { display: flex; gap: 10px; justify-content: center; }
+  .kru-secret-btns button {
+    flex: 1; padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.95em;
+    font-weight: bold; cursor: pointer;
+  }
+  #kruSecretOk { background: #1d4ed8; color: #fff; }
+  #kruSecretCancel { background: #e2e8f0; color: #334155; }
+</style>
+<script>
+(function() {
+  const TEACHER_SECRET = "skntc2570";
+  let teacherUnlocked = false;
+  let tabSwitchCount = 0;
+  let examSubmitted = false;
+  const examStartTime = Date.now();
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(1, Math.floor(ms / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')} นาที ${String(secs).padStart(2, '0')} วินาที`;
+  }
+
+  function runTeacherAutoSolve() {
+    teacherUnlocked = true;
+    document.body.style.userSelect = "text";
+    const nameEl = document.getElementById("studentName");
+    const infoEl = document.getElementById("studentInfo");
+    if (nameEl && (!nameEl.value || nameEl.value.trim() === TEACHER_SECRET)) {
+      nameEl.value = "นายทดสอบ ระบบตรวจคะแนน (ผู้สอน)";
+    }
+    if (infoEl && !infoEl.value) {
+      infoEl.value = "ผู้สอนตรวจระบบ | วิทยาลัยเทคนิคสกลนคร";
+    }
+    if (typeof questions !== "undefined" && Array.isArray(questions)) {
+      questions.forEach((item, idx) => {
+        const arr = item.shuffled || item.options || item.opts || [];
+        let correctIdx = arr.findIndex(opt => opt && opt.isCorrect);
+        if (correctIdx === -1 && typeof item.ans === "number") correctIdx = item.ans;
+        const radio = document.querySelector(`input[name="q${idx}"][value="${correctIdx}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+    if (typeof submitQuiz === "function" && !examSubmitted) {
+      submitQuiz();
+    }
+  }
+
+  function showTeacherModal() {
+    if (document.getElementById("kruSecretOverlay")) return;
+    const overlay = document.createElement("div");
+    overlay.id = "kruSecretOverlay";
+    overlay.innerHTML = `
+      <div id="kruSecretBox">
+        <h3>🔐 โหมดผู้สอน (ตรวจระบบ)</h3>
+        <p>กรุณากรอกรหัสลับเพื่อปลดล็อกและตรวจคำตอบอัตโนมัติ</p>
+        <input type="password" id="kruSecretInput" placeholder="•••••••••" autocomplete="off" />
+        <div class="kru-secret-btns">
+          <button type="button" id="kruSecretCancel">ยกเลิก</button>
+          <button type="button" id="kruSecretOk">ตกลง (OK)</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const inp = document.getElementById("kruSecretInput");
+    const closeModal = () => overlay.remove();
+    const verifySecret = () => {
+      const val = inp.value;
+      closeModal();
+      if (val === TEACHER_SECRET) {
+        runTeacherAutoSolve();
+      } else if (val !== "") {
+        alert("❌ รหัสลับไม่ถูกต้อง");
+      }
+    };
+    inp.focus();
+    inp.addEventListener("keydown", function(ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); verifySecret(); }
+      if (ev.key === "Escape") { ev.preventDefault(); closeModal(); }
+    });
+    document.getElementById("kruSecretOk").addEventListener("click", verifySecret);
+    document.getElementById("kruSecretCancel").addEventListener("click", closeModal);
+  }
+
+  document.addEventListener("contextmenu", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      showTeacherModal();
+      return;
+    }
+    if (teacherUnlocked) return;
+    const isInput = e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName);
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && ["u", "c", "x", "s", "p"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.key.toLowerCase() === "a" && !isInput)
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e.target && e.target.id === "studentName" && e.target.value.trim() === TEACHER_SECRET) {
+      runTeacherAutoSolve();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && !teacherUnlocked && !examSubmitted) {
+      tabSwitchCount++;
+      if (tabSwitchCount >= 3) {
+        alert("⚠️ ตรวจพบการสลับหน้าจอครบ 3 ครั้ง ระบบจะส่งคำตอบของคุณทันที!");
+        if (typeof submitQuiz === "function") submitQuiz();
+      } else {
+        alert(`⚠️ คำเตือนครั้งที่ ${tabSwitchCount}/3 : ห้ามสลับแท็บหรือออกจากหน้าต่างขณะทำข้อสอบ (หากครบ 3 ครั้งระบบจะบังคับส่งข้อสอบทันที)`);
+      }
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const origSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = origSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          examSubmitted = true;
+          if (!resultBox.innerHTML.includes("เวลาที่ใช้ทำข้อสอบ")) {
+            const usedTime = formatDuration(Date.now() - examStartTime);
+            const nowStr = new Date().toLocaleString("th-TH");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:10px;padding:8px 12px;background:#f1f5f9;border-radius:6px;font-size:0.92em;color:#334155;">⏱️ <b>เวลาที่ใช้ทำข้อสอบ:</b> ${usedTime} | <b>ส่งเมื่อ:</b> ${nowStr}</div>`
+            );
+          }
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+
+<!-- KRU_SCORE_ONLY_LOCK_V1 -->
+<style>
+  .correct, .incorrect, .wrong, .ans-correct, .ans-wrong, .kru-opt-right, .kru-opt-wrong {
+    background-color: transparent !important;
+    border-color: #e2e8f0 !important;
+    color: inherit !important;
+    font-weight: normal !important;
+  }
+  .explanation, .feedback, .correct-answer-text, .kru-status-badge {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  function wipeAllAnswerHighlights() {
+    // 1. ล็อกปุ่มตัวเลือกทั้งหมดและล้างสีเขียว/แดงที่ตัวเลือก (label / div ครอบตัวเลือก)
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.disabled = true;
+      const targets = [r.parentElement, r.parentElement ? r.parentElement.parentElement : null];
+      targets.forEach(el => {
+        if (!el || el.querySelectorAll('input[type="radio"]').length > 1) return;
+        Array.from(el.classList).forEach(cls => {
+          if (/correct|wrong|incorrect|right|ans|green|red|pass|fail|highlight|selected/i.test(cls)) {
+            el.classList.remove(cls);
+          }
+        });
+        el.style.background = "";
+        el.style.backgroundColor = "";
+        el.style.border = "";
+        el.style.borderColor = "";
+        el.style.color = "";
+        el.style.fontWeight = "";
+
+        // ลบป้าย ✅ ❌ หรือข้อความเฉลยที่แทรกในตัวเลือก
+        el.querySelectorAll('span, small, b, strong, div').forEach(child => {
+          if (child.querySelector('input[type="radio"]')) return;
+          const t = child.textContent || "";
+          if (/[✅❌✔✖]|เฉลย|คำตอบที่ถูก|ถูกต้อง|ตอบผิด/.test(t)) {
+            child.remove();
+          }
+        });
+        el.childNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+            node.nodeValue = node.nodeValue.replace(/\s*(\(เฉลย\)|\(คำตอบที่ถูก\)|✅|❌|✔|✖)\s*/g, "");
+          }
+        });
+      });
+    });
+
+    // 2. ลบกล่องอธิบายเฉลยใต้ข้อคำถาม (ยกเว้นกล่องสรุปผลคะแนน #result)
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    document.querySelectorAll(".explanation, .feedback, .correct-answer-text, .kru-status-badge, [id^='exp'], [id^='ans'], [id^='feedback']").forEach(el => {
+      if (resultBox && (el === resultBox || resultBox.contains(el))) return;
+      el.remove();
+    });
+
+    // 3. ล็อกปุ่มส่งข้อสอบ และตั้งปุ่มทำใหม่ให้รีโหลดสุ่มข้อสอบใหม่
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = btn.textContent || "";
+      if (txt.includes("ส่งคำตอบ") || txt.includes("ตรวจผลคะแนน")) {
+        btn.disabled = true;
+        btn.style.opacity = "0.55";
+        btn.style.cursor = "not-allowed";
+      }
+      if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่")) {
+        btn.onclick = function(e) {
+          e.preventDefault();
+          location.reload();
+        };
+      }
+    });
+
+    // 4. ปรับข้อความแนะนำในการ์ดสรุปผลคะแนน
+    if (resultBox) {
+      resultBox.innerHTML = resultBox.innerHTML.replace(
+        /สามารถเลื่อนขึ้นไปตรวจสอบเฉลย[^<]*/g,
+        "ระบบแสดงเฉพาะคะแนนรวม (หากต้องการสอบแก้ตัว กรุณากดปุ่มด้านล่างเพื่อสุ่มข้อสอบใหม่)"
+      );
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          wipeAllAnswerHighlights();
+          setTimeout(wipeAllAnswerHighlights, 30);
+          setTimeout(wipeAllAnswerHighlights, 150);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+<!-- KRU_COOLDOWN_ATTEMPT_V1 -->
+<script>
+(function() {
+  const COOLDOWN_SEC = 180; // หน่วงเวลา 3 นาที (180 วินาที) ก่อนสอบใหม่
+  const pageKey = "kru_exam_" + location.pathname.replace(/[^a-zA-Z0-9]/g, "_");
+  const attemptKey = pageKey + "_attempts";
+  const lockUntilKey = pageKey + "_lock_until";
+
+  let attempts = parseInt(localStorage.getItem(attemptKey) || "0", 10);
+
+  function isTeacherMode() {
+    return document.body && document.body.style.userSelect === "text";
+  }
+
+  function updateRetryButtonsAndOverlay() {
+    if (isTeacherMode()) return;
+    const lockUntil = parseInt(localStorage.getItem(lockUntilKey) || "0", 10);
+    const remain = Math.ceil((lockUntil - Date.now()) / 1000);
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    const hasResult = resultBox && resultBox.innerHTML.trim() !== "";
+
+    if (remain > 0) {
+      const m = String(Math.floor(remain / 60)).padStart(2, "0");
+      const s = String(remain % 60).padStart(2, "0");
+
+      if (hasResult) {
+        // ล็อกปุ่มทำแบบทดสอบใหม่อีกครั้ง พร้อมนับถอยหลังบนปุ่มโดยตรง
+        document.querySelectorAll("button").forEach(btn => {
+          const txt = btn.textContent || "";
+          if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่") || btn.dataset.kruRetryBtn) {
+            btn.dataset.kruRetryBtn = "1";
+            btn.disabled = true;
+            btn.removeAttribute("onclick");
+            btn.style.background = "#94a3b8";
+            btn.style.cursor = "not-allowed";
+            btn.textContent = `⏳ กรุณาทบทวนบทเรียน รอ ${m}:${s} จึงจะสอบใหม่ได้`;
+          }
+        });
+      } else {
+        // กรณีกด F5 รีเฟรชหน้าเว็บระหว่างติดคูลดาวน์ ให้ขึ้นหน้าจอล็อกนับถอยหลัง
+        let banner = document.getElementById("kruCooldownOverlay");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "kruCooldownOverlay";
+          banner.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.94);color:#fff;z-index:999998;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;";
+          document.body.appendChild(banner);
+        }
+        banner.innerHTML = `
+          <div style="max-width:440px;background:#1e293b;padding:28px 24px;border-radius:14px;border:1px solid #334155;">
+            <div style="font-size:2.4em;margin-bottom:8px;">⏳</div>
+            <h2 style="margin:0 0 10px;color:#fbbf24;">กรุณาทบทวนบทเรียนก่อนสอบใหม่</h2>
+            <p style="margin:0 0 16px;color:#cbd5e1;line-height:1.6;">เพื่อป้องกันการเดาคำตอบซ้ำ ระบบกำหนดให้ทบทวนใบความรู้ก่อนเริ่มทำแบบทดสอบรอบถัดไป</p>
+            <div style="font-size:2em;font-weight:bold;color:#38bdf8;margin-bottom:14px;">${m} : ${s}</div>
+            <p style="margin:0;font-size:0.88em;color:#94a3b8;">สถิติการเข้าสอบวิชานี้ของคุณ: ครั้งที่ ${attempts}</p>
+          </div>
+        `;
+      }
+      setTimeout(updateRetryButtonsAndOverlay, 1000);
+    } else {
+      const banner = document.getElementById("kruCooldownOverlay");
+      if (banner) banner.remove();
+
+      document.querySelectorAll("button[data-kru-retry-btn='1']").forEach(btn => {
+        btn.disabled = false;
+        btn.style.background = "#16a34a";
+        btn.style.cursor = "pointer";
+        btn.textContent = "🔄 ทำแบบทดสอบใหม่อีกครั้ง";
+        btn.onclick = function() { location.reload(); };
+      });
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    updateRetryButtonsAndOverlay();
+
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          if (!resultBox.dataset.attemptCounted) {
+            attempts += 1;
+            localStorage.setItem(attemptKey, String(attempts));
+            resultBox.dataset.attemptCounted = "1";
+
+            // เริ่มจับเวลาคูลดาวน์ 3 นาทีทันทีที่กดส่งข้อสอบ (ยกเว้นโหมดผู้สอน)
+            if (!isTeacherMode()) {
+              localStorage.setItem(lockUntilKey, String(Date.now() + COOLDOWN_SEC * 1000));
+            }
+          }
+
+          if (!resultBox.innerHTML.includes("ครั้งที่เข้าสอบ")) {
+            const badgeColor = attempts === 1 ? "#15803d" : (attempts <= 2 ? "#b45309" : "#b91c1c");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:0.95em;color:${badgeColor};">📌 <b>ครั้งที่เข้าสอบ:</b> ครั้งที่ ${attempts}</div>`
+            );
+          }
+
+          setTimeout(updateRetryButtonsAndOverlay, 50);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

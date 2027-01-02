@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2008 การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2008 การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า (2-2-3) ระดับ ปวส. | บทที่ 13 : การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "1. หากต้องการดึงค่าแรงดันไฟฟ้าจากช่อง ent_v และค่าความต้านทานจากช่อง ent_r มาคำนวณกฎของโอห์ม (I = V / R) ควรใช้คำสั่งใด", "opts": ["v = float(ent_v.get()) และ r = float(ent_r.get())", "v = str(ent_v.get()) และ r = str(ent_r.get())", "v = ent_v.get() และ r = ent_r.get()", "v = ent_v.set() และ r = ent_r.set()"], "ans": 0}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "2. หากต้องการใส่ค่าเริ่มต้น \"4.20\" ลงในช่องกรอกอัตราค่าไฟฟ้าต่อหน่วย ent_rate ตั้งแต่เปิดหน้าต่างโปรแกรม ควรใช้คำสั่งใด", "opts": ["ent_rate.insert(0, \"4.20\")", "ent_rate.get(0, \"4.20\")", "ent_rate.config(text=\"4.20\")", "ent_rate.delete(0, \"4.20\")"], "ans": 0}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "3. ข้อใดอธิบายความแตกต่างระหว่างการวางวิดเจ็ตด้วย .pack() กับ .grid() ได้ถูกต้องที่สุด", "opts": ["ทั้งสองคำสั่งทำงานเหมือนกันทุกประการและใช้ผสมกันในหน้าต่างเดียวได้", ".pack() จัดเรียงตามลำดับบน-ล่าง ส่วน .grid() จัดวางเป็นตารางระบุแถว (row) และคอลัมน์ (column)", ".pack() สามารถเขียนต่อท้าย tk.Entry() ไม่ได้ ส่วน .grid() เขียนต่อท้ายได้เสมอ", ".pack() ใช้กับปุ่มกดเท่านั้น ส่วน .grid() ใช้กับป้ายข้อความเท่านั้น"], "ans": 1}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "4. โครงสร้างดักจับข้อผิดพลาด try ... except ValueError: ในฟังก์ชัน calc_bill() มีวัตถุประสงค์เพื่อป้องกันปัญหาใด", "opts": ["ป้องกันไม่ให้หน้าต่างโปรแกรมปิดลงเมื่อกดปุ่มกากบาท", "ป้องกันโปรแกรมค้างหรือเกิด Error เมื่อผู้ใช้กรอกตัวอักษรหรือเว้นช่องว่างไว้แทนตัวเลข", "ป้องกันผู้ใช้คลิกปุ่มล้างข้อมูลผิดปุ่ม", "ป้องกันไฟฟ้าดับขณะกำลังคำนวณค่าไฟฟ้า"], "ans": 1}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "5. ข้อใดเรียงลำดับขั้นตอนการทำงานภายในฟังก์ชัน calc_ohm() เมื่อผู้ใช้คลิกปุ่มคำนวณได้ถูกต้อง", "opts": ["แสดงผลด้วย .config() -> คำนวณสูตร -> ดึงค่าด้วย .get() -> แปลงเป็น float()", "สร้างหน้าต่าง tk.Tk() -> ดึงค่าด้วย .get() -> เรียก .mainloop()", "ดึงค่าด้วย .get() -> แปลงเป็น float() -> คำนวณสูตร -> แสดงผลด้วย .config()", "ลบค่าด้วย .delete() -> แปลงเป็น float() -> ดึงค่าด้วย .get() -> คำนวณสูตร"], "ans": 2}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "6. พารามิเตอร์ sticky=\"e\" และ sticky=\"w\" ในคำสั่ง .grid() มีหน้าที่จัดตำแหน่งวิดเจ็ตภายในช่องตารางอย่างไร", "opts": ["sticky=\"e\" จัดชิดบน และ sticky=\"w\" จัดชิดล่าง", "sticky=\"e\" จัดชิดขวา (East) และ sticky=\"w\" จัดชิดซ้าย (West)", "sticky=\"e\" ขยายเต็มจอ และ sticky=\"w\" ซ่อนวิดเจ็ต", "sticky=\"e\" เปลี่ยนเป็นสีเขียว และ sticky=\"w\" เปลี่ยนเป็นสีขาว"], "ans": 1}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "7. หากต้องการสร้างปุ่มล้างข้อมูล (Clear) เพื่อลบข้อความทั้งหมดภายในช่อง ent_watt ตั้งแต่ตัวอักษรแรกจนจบ ต้องใช้คำสั่งใด", "opts": ["ent_watt.remove(0, tk.END)", "ent_watt.clear(0, tk.END)", "ent_watt.delete(0, tk.END)", "ent_watt.delete(1, tk.ALL)"], "ans": 2}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "8. จากข้อผิดพลาด AttributeError ในข้อที่ผ่านมา ควรแก้ไขโค้ดให้ถูกต้องอย่างไร", "opts": ["เปลี่ยน ent_power.get() เป็น ent_power.read()", "ลบพารามิเตอร์ row=0 ออกจากคำสั่ง", "แยกเขียนเป็น 2 บรรทัด: ent_power = tk.Entry(root) และ ent_power.grid(row=0, column=1)", "เปลี่ยน .grid() เป็น .pack() ต่อท้ายบรรทัดเดิม"], "ans": 2}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "9. โค้ด ent_power = tk.Entry(root).grid(row=0, column=1) เมื่อคลิกปุ่มคำนวณแล้วเรียก ent_power.get() จะเกิด Error AttributeError: 'NoneType' object has no attribute 'get' เพราะเหตุใด", "opts": ["นำ .grid() ไปต่อท้ายบรรทัดสร้าง Entry ทำให้ตัวแปร ent_power เก็บค่า None", "ลืมใส่เครื่องหมายโคลอน (:) ท้ายคำสั่ง .grid()", "คำสั่ง tk.Entry สะกดตัวพิมพ์ใหญ่ผิด", "พารามิเตอร์ row=0 ไม่สามารถใช้กับ Entry ได้"], "ans": 0}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "10. จากคำสั่ง btn_calc.grid(row=1, column=0, columnspan=2) ปุ่มกด btn_calc จะถูกวางไว้ที่ตำแหน่งใด", "opts": ["แถวที่ 1 (แถวที่ 2 นับจากบน) และมีความกว้างครอบคลุม 2 คอลัมน์", "แถวที่ 1 และมีความสูงครอบคลุม 2 แถว", "แถวแรกสุดบนสุด และมีความกว้าง 1 คอลัมน์", "คอลัมน์ที่ 2 และมีความกว้าง 0 คอลัมน์"], "ans": 0}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "11. เมธอด ent.get() จะดึงข้อมูลที่ผู้ใช้พิมพ์ในช่อง Entry ออกมาเป็นข้อมูลชนิดใดเสมอ", "opts": ["ค่าความจริง (bool)", "เลขทศนิยม (float)", "ข้อความ (str)", "จำนวนเต็ม (int)"], "ans": 2}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "12. เลขแถว (row) และเลขคอลัมน์ (column) ในคำสั่งจัดวางตาราง .grid(row=r, column=c) เริ่มนับจากเลขใดเสมอ", "opts": ["-1", "1", "0", "ตามขนาดพิกเซล"], "ans": 2}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "13. ในโปรแกรมคำนวณหน่วยไฟฟ้าและค่าไฟฟ้าเครื่องใช้ไฟฟ้า (ตอนที่ 2) หากกรอกกำลังไฟฟ้า 1500 วัตต์ ใช้งานวันละ 4 ชั่วโมง (30 วัน) อัตราค่าไฟ 4.20 บาท/หน่วย จะได้จำนวนหน่วยไฟฟ้าและค่าไฟฟ้าเท่าใด", "opts": ["60.00 หน่วย/เดือน และ 252.00 บาท", "180.00 หน่วย/เดือน และ 756.00 บาท", "1800.00 หน่วย/เดือน และ 7560.00 บาท", "150.00 หน่วย/เดือน และ 630.00 บาท"], "ans": 1}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "14. วิดเจ็ต (Widget) ใดในโมดูล tkinter ใช้สำหรับสร้างช่องกรอกข้อความบรรทัดเดียวบนหน้าต่างโปรแกรม", "opts": ["tk.Button(root)", "tk.Entry(root)", "tk.Text(root)", "tk.Label(root)"], "ans": 1}, {"unit": "บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI", "q": "15. หากต้องการแสดงผลค่าไฟฟ้าตัวแปร cost บนป้ายข้อความ lbl_out ให้เป็นทศนิยม 2 ตำแหน่ง ควรใช้คำสั่งใด", "opts": ["lbl_out.delete(0, cost)", "lbl_out.config(text=f\"ค่าไฟฟ้า = {cost:.2f} บาท\")", "lbl_out.pack(text=f\"ค่าไฟฟ้า = {cost:.2f} บาท\")", "lbl_out.get(text=f\"ค่าไฟฟ้า = {cost:.2f} บาท\")"], "ans": 1}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์ (รายวิชา 30104-2008 การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า | บทที่ 13 การดึงข้อมูลจากช่องกรอกข้อมูลด้วยคำสั่ง .get() ใน GUI)' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+
+<!-- KRU_EXAM_GUARD_V1 -->
+<style>
+  body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
+  #kruSecretOverlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 999999;
+  }
+  #kruSecretBox {
+    background: #ffffff; padding: 22px 24px; border-radius: 12px; width: 90%; max-width: 360px;
+    box-shadow: 0 20px 35px rgba(0,0,0,0.25); font-family: inherit; text-align: center;
+  }
+  #kruSecretBox h3 { margin: 0 0 8px; color: #1e3a8a; font-size: 1.15em; }
+  #kruSecretBox p { margin: 0 0 14px; color: #475569; font-size: 0.92em; }
+  #kruSecretInput {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.1em;
+    border: 2px solid #cbd5e1; border-radius: 8px; text-align: center; letter-spacing: 3px;
+    margin-bottom: 14px; outline: none;
+  }
+  #kruSecretInput:focus { border-color: #2563eb; }
+  .kru-secret-btns { display: flex; gap: 10px; justify-content: center; }
+  .kru-secret-btns button {
+    flex: 1; padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.95em;
+    font-weight: bold; cursor: pointer;
+  }
+  #kruSecretOk { background: #1d4ed8; color: #fff; }
+  #kruSecretCancel { background: #e2e8f0; color: #334155; }
+</style>
+<script>
+(function() {
+  const TEACHER_SECRET = "skntc2570";
+  let teacherUnlocked = false;
+  let tabSwitchCount = 0;
+  let examSubmitted = false;
+  const examStartTime = Date.now();
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(1, Math.floor(ms / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')} นาที ${String(secs).padStart(2, '0')} วินาที`;
+  }
+
+  function runTeacherAutoSolve() {
+    teacherUnlocked = true;
+    document.body.style.userSelect = "text";
+    const nameEl = document.getElementById("studentName");
+    const infoEl = document.getElementById("studentInfo");
+    if (nameEl && (!nameEl.value || nameEl.value.trim() === TEACHER_SECRET)) {
+      nameEl.value = "นายทดสอบ ระบบตรวจคะแนน (ผู้สอน)";
+    }
+    if (infoEl && !infoEl.value) {
+      infoEl.value = "ผู้สอนตรวจระบบ | วิทยาลัยเทคนิคสกลนคร";
+    }
+    if (typeof questions !== "undefined" && Array.isArray(questions)) {
+      questions.forEach((item, idx) => {
+        const arr = item.shuffled || item.options || item.opts || [];
+        let correctIdx = arr.findIndex(opt => opt && opt.isCorrect);
+        if (correctIdx === -1 && typeof item.ans === "number") correctIdx = item.ans;
+        const radio = document.querySelector(`input[name="q${idx}"][value="${correctIdx}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+    if (typeof submitQuiz === "function" && !examSubmitted) {
+      submitQuiz();
+    }
+  }
+
+  function showTeacherModal() {
+    if (document.getElementById("kruSecretOverlay")) return;
+    const overlay = document.createElement("div");
+    overlay.id = "kruSecretOverlay";
+    overlay.innerHTML = `
+      <div id="kruSecretBox">
+        <h3>🔐 โหมดผู้สอน (ตรวจระบบ)</h3>
+        <p>กรุณากรอกรหัสลับเพื่อปลดล็อกและตรวจคำตอบอัตโนมัติ</p>
+        <input type="password" id="kruSecretInput" placeholder="•••••••••" autocomplete="off" />
+        <div class="kru-secret-btns">
+          <button type="button" id="kruSecretCancel">ยกเลิก</button>
+          <button type="button" id="kruSecretOk">ตกลง (OK)</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const inp = document.getElementById("kruSecretInput");
+    const closeModal = () => overlay.remove();
+    const verifySecret = () => {
+      const val = inp.value;
+      closeModal();
+      if (val === TEACHER_SECRET) {
+        runTeacherAutoSolve();
+      } else if (val !== "") {
+        alert("❌ รหัสลับไม่ถูกต้อง");
+      }
+    };
+    inp.focus();
+    inp.addEventListener("keydown", function(ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); verifySecret(); }
+      if (ev.key === "Escape") { ev.preventDefault(); closeModal(); }
+    });
+    document.getElementById("kruSecretOk").addEventListener("click", verifySecret);
+    document.getElementById("kruSecretCancel").addEventListener("click", closeModal);
+  }
+
+  document.addEventListener("contextmenu", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      showTeacherModal();
+      return;
+    }
+    if (teacherUnlocked) return;
+    const isInput = e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName);
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && ["u", "c", "x", "s", "p"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.key.toLowerCase() === "a" && !isInput)
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e.target && e.target.id === "studentName" && e.target.value.trim() === TEACHER_SECRET) {
+      runTeacherAutoSolve();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && !teacherUnlocked && !examSubmitted) {
+      tabSwitchCount++;
+      if (tabSwitchCount >= 3) {
+        alert("⚠️ ตรวจพบการสลับหน้าจอครบ 3 ครั้ง ระบบจะส่งคำตอบของคุณทันที!");
+        if (typeof submitQuiz === "function") submitQuiz();
+      } else {
+        alert(`⚠️ คำเตือนครั้งที่ ${tabSwitchCount}/3 : ห้ามสลับแท็บหรือออกจากหน้าต่างขณะทำข้อสอบ (หากครบ 3 ครั้งระบบจะบังคับส่งข้อสอบทันที)`);
+      }
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const origSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = origSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          examSubmitted = true;
+          if (!resultBox.innerHTML.includes("เวลาที่ใช้ทำข้อสอบ")) {
+            const usedTime = formatDuration(Date.now() - examStartTime);
+            const nowStr = new Date().toLocaleString("th-TH");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:10px;padding:8px 12px;background:#f1f5f9;border-radius:6px;font-size:0.92em;color:#334155;">⏱️ <b>เวลาที่ใช้ทำข้อสอบ:</b> ${usedTime} | <b>ส่งเมื่อ:</b> ${nowStr}</div>`
+            );
+          }
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+
+<!-- KRU_SCORE_ONLY_LOCK_V1 -->
+<style>
+  .correct, .incorrect, .wrong, .ans-correct, .ans-wrong, .kru-opt-right, .kru-opt-wrong {
+    background-color: transparent !important;
+    border-color: #e2e8f0 !important;
+    color: inherit !important;
+    font-weight: normal !important;
+  }
+  .explanation, .feedback, .correct-answer-text, .kru-status-badge {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  function wipeAllAnswerHighlights() {
+    // 1. ล็อกปุ่มตัวเลือกทั้งหมดและล้างสีเขียว/แดงที่ตัวเลือก (label / div ครอบตัวเลือก)
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.disabled = true;
+      const targets = [r.parentElement, r.parentElement ? r.parentElement.parentElement : null];
+      targets.forEach(el => {
+        if (!el || el.querySelectorAll('input[type="radio"]').length > 1) return;
+        Array.from(el.classList).forEach(cls => {
+          if (/correct|wrong|incorrect|right|ans|green|red|pass|fail|highlight|selected/i.test(cls)) {
+            el.classList.remove(cls);
+          }
+        });
+        el.style.background = "";
+        el.style.backgroundColor = "";
+        el.style.border = "";
+        el.style.borderColor = "";
+        el.style.color = "";
+        el.style.fontWeight = "";
+
+        // ลบป้าย ✅ ❌ หรือข้อความเฉลยที่แทรกในตัวเลือก
+        el.querySelectorAll('span, small, b, strong, div').forEach(child => {
+          if (child.querySelector('input[type="radio"]')) return;
+          const t = child.textContent || "";
+          if (/[✅❌✔✖]|เฉลย|คำตอบที่ถูก|ถูกต้อง|ตอบผิด/.test(t)) {
+            child.remove();
+          }
+        });
+        el.childNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+            node.nodeValue = node.nodeValue.replace(/\s*(\(เฉลย\)|\(คำตอบที่ถูก\)|✅|❌|✔|✖)\s*/g, "");
+          }
+        });
+      });
+    });
+
+    // 2. ลบกล่องอธิบายเฉลยใต้ข้อคำถาม (ยกเว้นกล่องสรุปผลคะแนน #result)
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    document.querySelectorAll(".explanation, .feedback, .correct-answer-text, .kru-status-badge, [id^='exp'], [id^='ans'], [id^='feedback']").forEach(el => {
+      if (resultBox && (el === resultBox || resultBox.contains(el))) return;
+      el.remove();
+    });
+
+    // 3. ล็อกปุ่มส่งข้อสอบ และตั้งปุ่มทำใหม่ให้รีโหลดสุ่มข้อสอบใหม่
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = btn.textContent || "";
+      if (txt.includes("ส่งคำตอบ") || txt.includes("ตรวจผลคะแนน")) {
+        btn.disabled = true;
+        btn.style.opacity = "0.55";
+        btn.style.cursor = "not-allowed";
+      }
+      if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่")) {
+        btn.onclick = function(e) {
+          e.preventDefault();
+          location.reload();
+        };
+      }
+    });
+
+    // 4. ปรับข้อความแนะนำในการ์ดสรุปผลคะแนน
+    if (resultBox) {
+      resultBox.innerHTML = resultBox.innerHTML.replace(
+        /สามารถเลื่อนขึ้นไปตรวจสอบเฉลย[^<]*/g,
+        "ระบบแสดงเฉพาะคะแนนรวม (หากต้องการสอบแก้ตัว กรุณากดปุ่มด้านล่างเพื่อสุ่มข้อสอบใหม่)"
+      );
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          wipeAllAnswerHighlights();
+          setTimeout(wipeAllAnswerHighlights, 30);
+          setTimeout(wipeAllAnswerHighlights, 150);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+<!-- KRU_COOLDOWN_ATTEMPT_V1 -->
+<script>
+(function() {
+  const COOLDOWN_SEC = 180; // หน่วงเวลา 3 นาที (180 วินาที) ก่อนสอบใหม่
+  const pageKey = "kru_exam_" + location.pathname.replace(/[^a-zA-Z0-9]/g, "_");
+  const attemptKey = pageKey + "_attempts";
+  const lockUntilKey = pageKey + "_lock_until";
+
+  let attempts = parseInt(localStorage.getItem(attemptKey) || "0", 10);
+
+  function isTeacherMode() {
+    return document.body && document.body.style.userSelect === "text";
+  }
+
+  function updateRetryButtonsAndOverlay() {
+    if (isTeacherMode()) return;
+    const lockUntil = parseInt(localStorage.getItem(lockUntilKey) || "0", 10);
+    const remain = Math.ceil((lockUntil - Date.now()) / 1000);
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    const hasResult = resultBox && resultBox.innerHTML.trim() !== "";
+
+    if (remain > 0) {
+      const m = String(Math.floor(remain / 60)).padStart(2, "0");
+      const s = String(remain % 60).padStart(2, "0");
+
+      if (hasResult) {
+        // ล็อกปุ่มทำแบบทดสอบใหม่อีกครั้ง พร้อมนับถอยหลังบนปุ่มโดยตรง
+        document.querySelectorAll("button").forEach(btn => {
+          const txt = btn.textContent || "";
+          if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่") || btn.dataset.kruRetryBtn) {
+            btn.dataset.kruRetryBtn = "1";
+            btn.disabled = true;
+            btn.removeAttribute("onclick");
+            btn.style.background = "#94a3b8";
+            btn.style.cursor = "not-allowed";
+            btn.textContent = `⏳ กรุณาทบทวนบทเรียน รอ ${m}:${s} จึงจะสอบใหม่ได้`;
+          }
+        });
+      } else {
+        // กรณีกด F5 รีเฟรชหน้าเว็บระหว่างติดคูลดาวน์ ให้ขึ้นหน้าจอล็อกนับถอยหลัง
+        let banner = document.getElementById("kruCooldownOverlay");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "kruCooldownOverlay";
+          banner.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.94);color:#fff;z-index:999998;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;";
+          document.body.appendChild(banner);
+        }
+        banner.innerHTML = `
+          <div style="max-width:440px;background:#1e293b;padding:28px 24px;border-radius:14px;border:1px solid #334155;">
+            <div style="font-size:2.4em;margin-bottom:8px;">⏳</div>
+            <h2 style="margin:0 0 10px;color:#fbbf24;">กรุณาทบทวนบทเรียนก่อนสอบใหม่</h2>
+            <p style="margin:0 0 16px;color:#cbd5e1;line-height:1.6;">เพื่อป้องกันการเดาคำตอบซ้ำ ระบบกำหนดให้ทบทวนใบความรู้ก่อนเริ่มทำแบบทดสอบรอบถัดไป</p>
+            <div style="font-size:2em;font-weight:bold;color:#38bdf8;margin-bottom:14px;">${m} : ${s}</div>
+            <p style="margin:0;font-size:0.88em;color:#94a3b8;">สถิติการเข้าสอบวิชานี้ของคุณ: ครั้งที่ ${attempts}</p>
+          </div>
+        `;
+      }
+      setTimeout(updateRetryButtonsAndOverlay, 1000);
+    } else {
+      const banner = document.getElementById("kruCooldownOverlay");
+      if (banner) banner.remove();
+
+      document.querySelectorAll("button[data-kru-retry-btn='1']").forEach(btn => {
+        btn.disabled = false;
+        btn.style.background = "#16a34a";
+        btn.style.cursor = "pointer";
+        btn.textContent = "🔄 ทำแบบทดสอบใหม่อีกครั้ง";
+        btn.onclick = function() { location.reload(); };
+      });
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    updateRetryButtonsAndOverlay();
+
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          if (!resultBox.dataset.attemptCounted) {
+            attempts += 1;
+            localStorage.setItem(attemptKey, String(attempts));
+            resultBox.dataset.attemptCounted = "1";
+
+            // เริ่มจับเวลาคูลดาวน์ 3 นาทีทันทีที่กดส่งข้อสอบ (ยกเว้นโหมดผู้สอน)
+            if (!isTeacherMode()) {
+              localStorage.setItem(lockUntilKey, String(Date.now() + COOLDOWN_SEC * 1000));
+            }
+          }
+
+          if (!resultBox.innerHTML.includes("ครั้งที่เข้าสอบ")) {
+            const badgeColor = attempts === 1 ? "#15803d" : (attempts <= 2 ? "#b45309" : "#b91c1c");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:0.95em;color:${badgeColor};">📌 <b>ครั้งที่เข้าสอบ:</b> ครั้งที่ ${attempts}</div>`
+            );
+          }
+
+          setTimeout(updateRetryButtonsAndOverlay, 50);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบวัดผลปลายภาค (60 ข้อ) - 30104-2008 การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบวัดผลปลายภาค (60 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2008 การเขียนโปรแกรมคอมพิวเตอร์ในงานควบคุมไฟฟ้า (2-2-3) ระดับ ปวส. | การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (42/60 ข้อ) | เวลาทำข้อสอบ 60 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">60:00</span> นาที</span>
+    <span>จำนวน 60 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนนสอบปลายภาค (60 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "1. โครงสร้างลูปชนิดใดเหมาะกับงานที่ \"ไม่ทราบจำนวนรอบล่วงหน้า\" เช่น รอรับค่าจากเซนเซอร์หรือผู้ใช้จนกว่าจะกดหยุด", "opts": ["while Loop", "for Loop", "if-else", "try-except"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "2. โครงสร้างลูปชนิดใดเหมาะกับการวนซ้ำตามจำนวนรอบที่กำหนดแน่นอน ผ่านฟังก์ชัน range() หรือสมาชิกใน List", "opts": ["for Loop", "while Loop", "switch-case", "import"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "3. คำสั่ง break เมื่อถูกเรียกใช้งานภายในลูป จะส่งผลต่อการทำงานของโปรแกรมอย่างไร", "opts": ["สั่งหยุดออกจากลูปทันที แม้เงื่อนไขของลูปจะยังเป็นจริงอยู่", "สั่งข้ามการทำงานเฉพาะรอบปัจจุบัน แล้ววนทำรอบถัดไปทันที", "สั่งเริ่มต้นนับรอบลูปใหม่ตั้งแต่ 1", "สั่งหยุดโปรแกรมทั้งหมดและปิดหน้าต่าง Thonny"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "4. คำสั่ง continue ภายในลูป มีหน้าที่ควบคุมการทำงานอย่างไร", "opts": ["ข้ามคำสั่งที่เหลือในรอบปัจจุบัน แล้วกลับไปเริ่มต้นเช็กเงื่อนไขรอบถัดไปทันที", "หยุดออกจากลูปทันทีโดยไม่ทำรอบที่เหลือ", "ทำซ้ำคำสั่งในรอบเดิมอีกครั้ง", "ลบข้อมูลใน List ออกทั้งหมด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "5. ฟังก์ชัน range(1, 4) ในคำสั่ง for i in range(1, 4): จะสร้างชุดตัวเลขจำนวนเต็มออกมาเป็นค่าใดบ้าง", "opts": ["1, 2, 3", "1, 2, 3, 4", "0, 1, 2, 3", "0, 1, 2"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "6. จากโค้ด round_num = 1; while round_num <= 6: โดยข้างในมีเงื่อนไข if round_num == 4: print(\"ตัดการทำงานฉุกเฉิน!\"); break จะแสดงข้อความ \"ทดสอบระบบรอบที่: ...\" ออกมาทั้งหมดกี่รอบ", "opts": ["3 รอบ (รอบที่ 1, 2, 3) แล้วหยุดเมื่อถึงรอบที่ 4", "4 รอบ (รอบที่ 1, 2, 3, 4)", "6 รอบ (รอบที่ 1 ถึง 6)", "ไม่แสดงผลเลยแม้แต่รอบเดียว"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "7. จากโค้ด for breaker in range(1, 7): โดยข้างในมีเงื่อนไข if breaker % 2 == 0: continue จะแสดงผลหมายเลขเบรกเกอร์ลูกย่อยหมายเลขใดบ้าง", "opts": ["1, 3, 5", "2, 4, 6", "1, 2, 3, 4, 5, 6", "1, 3, 5, 7"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "8. กำหนดรายการแรงดัน voltages = เมื่อวนลูปตรวจพบค่า 0 ใช้ continue และพบค่า < 200 ใช้ break โปรแกรมจะทำงานสิ้นสุดที่ค่าใด", "opts": ["หยุดระบบทันทีเมื่อตรวจสอบถึงค่า 180", "ทำงานจนครบทุกค่าและวนซ้ำอีกรอบ", "หยุดระบบทันทีเมื่อตรวจสอบถึงค่า 0", "ข้ามค่า 220 และ 225 ไป"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "9. หากต้องการสร้างลูปไม่รู้จบเพื่อรับค่าจากผู้ใช้ไปเรื่อยๆ จนกว่าจะพบเงื่อนไขหยุดทำงาน ควรเขียนส่วนหัวของคำสั่ง while อย่างไร", "opts": ["while True:", "while False:", "while range():", "while break:"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "10. คำสั่งหลักที่ใช้ประกาศสร้างฟังก์ชัน (โปรแกรมย่อย) ในภาษาไพธอน คือคำสั่งใด", "opts": ["def", "function", "func", "define"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "11. ตัวแปรที่ประกาศไว้ในวงเล็บ ( ) หลังชื่อฟังก์ชัน เช่น def calc_volt(i, r): สำหรับรับค่าจากภายนอกเข้ามาคำนวณ เรียกว่าอะไร", "opts": ["พารามิเตอร์ (Parameter)", "ค่าส่งกลับ (Return Value)", "โมดูล (Module)", "ดัชนี (Index)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "12. คำสั่ง return ภายในฟังก์ชันมีหน้าที่การทำงานอย่างไร", "opts": ["ส่งค่าผลลัพธ์กลับไปยังจุดที่เรียกใช้ฟังก์ชัน เพื่อนำไปคำนวณหรือเปรียบเทียบต่อ", "แสดงข้อความออกทางหน้าจอ Shell แล้วจบโปรแกรมทันที", "ลบตัวแปรทั้งหมดภายในฟังก์ชันทิ้ง", "สั่งวนซ้ำการทำงานของฟังก์ชันไม่รู้จบ"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "13. หากสร้างฟังก์ชันในภาษาไพธอนโดยไม่มีคำสั่ง return แล้วนำฟังก์ชันนั้นไปเก็บค่าใส่ตัวแปร ฟังก์ชันจะคืนค่าใดออกมาโดยอัตโนมัติ", "opts": ["None", "0", "True", "เกิด NameError ทันที"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "14. จากฟังก์ชัน def motor_status(temp): ถ้า temp >= 75 แสดง \"ระบายความร้อนด่วน!\" มิฉะนั้นแสดง \"ทำงานปกติ\" เมื่อเรียก motor_status(62) และ motor_status(80) จะแสดงผลอย่างไร", "opts": ["บรรทัดแรก ทำงานปกติ | บรรทัดสอง ระบายความร้อนด่วน!", "บรรทัดแรก ระบายความร้อนด่วน! | บรรทัดสอง ทำงานปกติ", "แสดง ทำงานปกติ ทั้งสองบรรทัด", "แสดง ระบายความร้อนด่วน! ทั้งสองบรรทัด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "15. จากฟังก์ชัน def calc_resistance(volt, amp): return volt / amp เมื่อสั่ง r1 = calc_resistance(220, 10) และ r2 = calc_resistance(220, 5) ค่าของ r1 + r2 คือข้อใด", "opts": ["66.0 โอห์ม", "22.0 โอห์ม", "44.0 โอห์ม", "33.0 โอห์ม"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "16. จากโจทย์ข้อ 1.3 หากต้องการสร้างฟังก์ชัน calc_unit(watt, hours) เพื่อคำนวณหน่วยไฟฟ้าและส่งค่ากลับ ควรเติมคำสั่งใดลงในช่องว่างทั้ง 3 จุดตามลำดับ", "opts": ["def , return , calc_unit", "func , print , unit", "return , def , watt", "import , return , calc_unit"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "17. โค้ด def calc_watt(v, i): result = v * i; print(result) เมื่อเรียก total = calc_watt(220, 5) + 100 จะเกิดข้อผิดพลาด TypeError เพราะสาเหตุใด", "opts": ["ฟังก์ชันใช้ print() แทน return จึงคืนค่า None ซึ่งนำมาบวกกับ 100 ไม่ได้", "ตัวแปร v และ i ไม่ได้ประกาศชนิดข้อมูล", "เครื่องหมายคูณ (*) ใช้ภายในฟังก์ชันไม่ได้", "ชื่อฟังก์ชัน calc_watt ยาวเกินกำหนด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "18. จากโค้ดในข้อที่ผ่านมา (def calc_watt(v, i): result = v * i; print(result)) ควรแก้ไขบรรทัดสุดท้ายในฟังก์ชันอย่างไรเพื่อให้ total = calc_watt(220, 5) + 100 ทำงานได้ถูกต้อง", "opts": ["เปลี่ยน print(result) เป็น return result", "เปลี่ยน calc_watt(220, 5) เป็น str(calc_watt(220, 5))", "ลบเครื่องหมาย + 100 ออกจากบรรทัดเรียกใช้", "เพิ่มคำสั่ง global result ไว้ท้ายสุด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "19. คำสั่งมาตรฐานในภาษาไพธอนที่ใช้สำหรับนำเข้าโมดูล (เช่น math, time, random) เข้ามาใช้งานในโปรแกรมคือคำสั่งใด", "opts": ["import", "include", "require", "using"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "20. หากต้องการนำเข้าโมดูล elec_lib และตั้งชื่อย่อว่า el เพื่อเรียกใช้งานได้สั้นลง ควรเขียนคำสั่งอย่างไร", "opts": ["import elec_lib as el", "from elec_lib import el", "import el from elec_lib", "def elec_lib as el"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "21. หากต้องการนำเข้าเฉพาะฟังก์ชัน cos และ radians จากโมดูล math เพื่อเรียกใช้ชื่อฟังก์ชันได้โดยตรง ควรเขียนคำสั่งใด", "opts": ["from math import cos, radians", "import math.cos, math.radians", "import cos, radians from math", "using math import cos, radians"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "22. จากโค้ดคำนวณค่าอิมพีแดนซ์ r = 6, xl = 8 และ z = math.sqrt(r**2 + xl**2) ผลลัพธ์ของค่า z ที่แสดงบนหน้าจอคือข้อใด", "opts": ["10.0 โอห์ม", "14.0 โอห์ม", "100.0 โอห์ม", "48.0 โอห์ม"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "23. คำสั่ง time.sleep(1.5) จากโมดูล time มีหน้าที่ควบคุมการทำงานของโปรแกรมอย่างไร", "opts": ["หน่วงเวลาหรือหยุดรอการทำงานชั่วคราวเป็นเวลา 1.5 วินาที", "จับเวลาการทำงานทั้งหมดไม่เกิน 1.5 นาที", "ตั้งนาฬิกาปลุกทุกๆ 1.5 ชั่วโมง", "ปิดโปรแกรมอัตโนมัติภายใน 1.5 วินาที"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "24. หากต้องการจำลองค่าแรงดันไฟฟ้าเป็น \"เลขจำนวนเต็ม\" ในช่วง 215 ถึง 225 โวลต์ ควรเรียกใช้ฟังก์ชันใดจากโมดูล random", "opts": ["random.randint(215, 225)", "random.uniform(215, 225)", "random.choice(215, 225)", "math.sqrt(215, 225)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "25. หากต้องการสุ่มค่ากระแสไฟฟ้าจากเซนเซอร์เป็น \"เลขทศนิยม\" ในช่วง (amp - 1.5) ถึง (amp + 1.5) ควรใช้ฟังก์ชันใด", "opts": ["random.uniform(amp - 1.5, amp + 1.5)", "random.randint(amp - 1.5, amp + 1.5)", "math.radians(amp - 1.5, amp + 1.5)", "time.sleep(amp - 1.5, amp + 1.5)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "26. จากโจทย์ข้อ 1.3 มีไฟล์โมดูลส่วนตัวชื่อ motor_lib.py เก็บฟังก์ชัน kw_to_hp(kw) ไว้ เมื่อนำเข้าด้วย import motor_lib as ml บรรทัดเรียกใช้ฟังก์ชันที่ถูกต้องคือข้อใด", "opts": ["hp = ml.kw_to_hp(motor_kw)", "hp = motor_lib.kw_to_hp(motor_kw)", "hp = kw_to_hp(motor_kw)", "hp = ml->kw_to_hp(motor_kw)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "27. นักศึกษาตั้งชื่อไฟล์งานของตนเองว่า math.py แล้วเขียนคำสั่ง import math และเรียกใช้ math.sqrt(25) จึงเกิด AttributeError เพราะสาเหตุใด", "opts": ["ชื่อไฟล์ซ้ำกับโมดูลมาตรฐาน ไพธอนจึงโหลดไฟล์ math.py ของนักศึกษาแทนซึ่งไม่มีฟังก์ชัน sqrt()", "โมดูล math ในไพธอนไม่มีฟังก์ชัน sqrt() อยู่จริง", "ตัวเลข 25 ไม่สามารถหาค่ารากที่สองได้", "ต้องเขียนคำสั่งเป็น Math.sqrt(25) ตัวพิมพ์ใหญ่"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "28. คำสั่งในโมดูล turtle ที่สั่งให้หัวปากกาเดินหน้าเป็นระยะทาง 120 พิกเซล คือคำสั่งใด", "opts": ["t.fd(120) หรือ t.forward(120)", "t.bk(120) หรือ t.backward(120)", "t.lt(120) หรือ t.left(120)", "t.rt(120) หรือ t.right(120)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "29. หากต้องการวาดรูปหลายเหลี่ยมด้านเท่าจำนวน N ด้าน โดยใช้ลูป for i in range(N): ต้องคำนวณมุมเลี้ยวของหัวปากกาจากสูตรใด", "opts": ["360 / N", "180 / N", "360 * N", "90 / N"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "30. จากโค้ด t.pensize(4); t.pencolor(\"red\") ตามด้วยลูป for i in range(6): t.forward(80); t.left(60) จะได้รูปทรงเรขาคณิตใดบนหน้าจอ", "opts": ["รูปหกเหลี่ยมด้านเท่า ความยาวด้านละ 80 พิกเซล เส้นสีแดง ความหนา 4 พิกเซล", "รูปสามเหลี่ยมด้านเท่า ความยาวด้านละ 60 พิกเซล เส้นสีแดง", "รูปสี่เหลี่ยมจัตุรัส ความยาวด้านละ 80 พิกเซล เส้นสีน้ำเงิน", "รูปแปดเหลี่ยมด้านเท่า ความยาวด้านละ 60 พิกเซล เส้นสีแดง"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "31. หากต้องการวาดรูป \"สามเหลี่ยมด้านเท่า\" และระบายสีเหลืองภายใน ต้องกำหนดจำนวนรอบใน range(...) และมุมเลี้ยว t.left(...) เป็นค่าเท่าใดตามลำดับ", "opts": ["3 รอบ และมุมเลี้ยว 120 องศา", "3 รอบ และมุมเลี้ยว 60 องศา", "4 รอบ และมุมเลี้ยว 90 องศา", "6 รอบ และมุมเลี้ยว 60 องศา"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "32. คำสั่งคู่ใดใช้สำหรับกำหนดจุดเริ่มต้นและจุดสิ้นสุดการระบายสีลงในรูปทรงปิด (ใช้คู่กับ fillcolor())", "opts": ["t.begin_fill() และ t.end_fill()", "t.penup() และ t.pendown()", "t.start_color() และ t.stop_color()", "t.hideturtle() และ t.done()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "33. หากต้องการย้ายหัวปากกาไปยังพิกัด (-100, 50) โดยไม่ให้เกิดเส้นลากผ่าน แล้วจึงเริ่มวาดวงกลม ต้องใช้คำสั่งใดก่อนและหลัง t.goto(-100, 50)", "opts": ["ใช้ t.penup() ก่อนย้าย และ t.pendown() ก่อนวาด", "ใช้ t.pendown() ก่อนย้าย และ t.penup() ก่อนวาด", "ใช้ t.begin_fill() ก่อนย้าย และ t.end_fill() ก่อนวาด", "ใช้ t.hideturtle() ก่อนย้าย และ t.done() ก่อนวาด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "34. โค้ด t.penup(20) เกิดข้อผิดพลาด TypeError: penup() takes 1 positional argument but 2 were given เพราะสาเหตุใด และต้องแก้ไขอย่างไร", "opts": ["คำสั่ง penup() ไม่รับค่าตัวเลขในวงเล็บ ต้องลบเลข 20 ออกเป็น t.penup()", "ต้องเปลี่ยนเป็น t.penup(\"20\")", "ต้องใส่ตัวเลข 2 ตัวเป็น t.penup(20, 20)", "ต้องเปลี่ยนเป็นคำสั่ง t.lt(20)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "35. คำสั่ง t.circle(25) ในโมดูล turtle มีหน้าที่วาดรูปทรงใด", "opts": ["วาดรูปวงกลมที่มีรัศมี 25 พิกเซล", "วาดรูปวงกลมที่มีเส้นผ่านศูนย์กลาง 25 พิกเซล", "วาดรูปสี่เหลี่ยมจัตุรัสด้านละ 25 พิกเซล", "หมุนหัวปากกาเป็นวงกลม 25 รอบ"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "36. ในโปรแกรมวาดหน้าปัดตู้ควบคุมมอเตอร์ไฟฟ้า (Motor Control Panel) หากต้องการวาดกรอบสี่เหลี่ยมผืนผ้ากว้าง 240 พิกเซล สูง 200 พิกเซล ต้องใช้ลูป for i in range(2): สั่งเดินหน้าและเลี้ยวซ้ายอย่างไร", "opts": ["t.forward(240); t.left(90); t.forward(200); t.left(90)", "t.forward(240); t.left(60); t.forward(200); t.left(60)", "t.forward(240); t.left(120); t.forward(200); t.left(120)", "t.forward(240); t.forward(200); t.left(180)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "37. โมดูลมาตรฐานในภาษาไพธอนที่ติดตั้งมาพร้อมกับโปรแกรม Thonny IDE สำหรับสร้างหน้าต่างกราฟิก (GUI) คือโมดูลใด", "opts": ["tkinter", "turtle", "math", "random"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "38. คำสั่งใดใช้สำหรับสร้างหน้าต่างหลักของโปรแกรม GUI และคำสั่งใดใช้สั่งให้หน้าต่างแสดงผลรอรับการคลิกปุ่ม", "opts": ["tk.Tk() และ .mainloop()", "tk.Label() และ .pack()", "tk.Button() และ .config()", "tk.title() และ .geometry()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "39. จากโค้ด win = tk.Tk(); win.title(\"Control Panel v1.0\"); win.geometry(\"450x300\") หน้าต่างที่แสดงผลจะมีลักษณะตรงกับข้อใด", "opts": ["ชื่อหัวหน้าต่าง Control Panel v1.0 ขนาดกว้าง 450 สูง 300 พิกเซล", "ชื่อหัวหน้าต่าง Control Panel v1.0 ขนาดกว้าง 300 สูง 450 พิกเซล", "แสดงข้อความ Control Panel v1.0 ตรงกลางหน้าต่าง", "เกิด SyntaxError เพราะขนาดต้องใส่หน่วย px"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "40. วิดเจ็ต (Widget) ชนิดใดในโมดูล tkinter ใช้สำหรับสร้างป้ายข้อความแสดงผลสถานะบนหน้าต่าง", "opts": ["tk.Label()", "tk.Button()", "tk.Entry()", "tk.Canvas()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "41. พารามิเตอร์ bg และ fg ในการตั้งค่าสีของปุ่มกดหรือป้ายข้อความ หมายถึงสีของส่วนใดตามลำดับ", "opts": ["สีพื้นหลัง (Background) และ สีตัวอักษร (Foreground)", "สีตัวอักษร (Foreground) และ สีพื้นหลัง (Background)", "สีขอบหน้าต่าง และ สีเส้นตาราง", "สีปุ่มกดตอนปกติ และ สีปุ่มกดตอนคลิก"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "42. เมธอดใดใช้สำหรับจัดวางวิดเจ็ตลงบนหน้าต่างโปรแกรม และเมธอดใดใช้แก้ไขข้อความหรือสีของวิดเจ็ตในภายหลัง", "opts": [".pack() และ .config()", ".config() และ .pack()", ".title() และ .geometry()", ".mainloop() และ .Tk()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "43. นักศึกษาเขียนปุ่มกด btn = tk.Button(root, text=\"เปิดไฟ\", command=light_on()) เมื่อกดรันโปรแกรม ฟังก์ชัน light_on() ทำงานเองทันทีตั้งแต่เปิดหน้าต่างและเมื่อคลิกปุ่มกลับไม่ทำงาน เกิดจากสาเหตุใด", "opts": ["ใส่วงเล็บ () ต่อท้ายชื่อฟังก์ชันใน command=light_on() ทำให้ไพธอนรันฟังก์ชันทันที", "ตัวแปร btn ตั้งชื่อสั้นเกินไป", "ไม่ได้กำหนดสีพื้นหลังให้กับปุ่มกด", "คำสั่ง tk.Button สะกดตัวพิมพ์ใหญ่ผิด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "44. จากปัญหาในข้อที่ผ่านมา (command=light_on()) ควรแก้ไขโค้ดอย่างไรจึงจะทำให้ฟังก์ชันทำงานเฉพาะตอนที่ผู้ใช้คลิกปุ่มเท่านั้น", "opts": ["ลบวงเล็บออกเป็น command=light_on", "เปลี่ยนเป็น command=\"light_on()\"", "เปลี่ยนเป็น command=def light_on", "เปลี่ยนเป็น command=light_on[0]"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "45. วิดเจ็ต (Widget) ใดในโมดูล tkinter ใช้สำหรับสร้างช่องกรอกข้อความบรรทัดเดียวบนหน้าต่างโปรแกรม", "opts": ["tk.Entry(root)", "tk.Label(root)", "tk.Button(root)", "tk.Text(root)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "46. เมธอด ent.get() จะดึงข้อมูลที่ผู้ใช้พิมพ์ในช่อง Entry ออกมาเป็นข้อมูลชนิดใดเสมอ", "opts": ["ข้อความ (str)", "จำนวนเต็ม (int)", "เลขทศนิยม (float)", "ค่าความจริง (bool)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "47. หากต้องการดึงค่าแรงดันไฟฟ้าจากช่อง ent_v และค่าความต้านทานจากช่อง ent_r มาคำนวณกฎของโอห์ม (I = V / R) ควรใช้คำสั่งใด", "opts": ["v = float(ent_v.get()) และ r = float(ent_r.get())", "v = ent_v.get() และ r = ent_r.get()", "v = str(ent_v.get()) และ r = str(ent_r.get())", "v = ent_v.set() และ r = ent_r.set()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "48. เลขแถว (row) และเลขคอลัมน์ (column) ในคำสั่งจัดวางตาราง .grid(row=r, column=c) เริ่มนับจากเลขใดเสมอ", "opts": ["0", "1", "-1", "ตามขนาดพิกเซล"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "49. จากคำสั่ง btn_calc.grid(row=1, column=0, columnspan=2) ปุ่มกด btn_calc จะถูกวางไว้ที่ตำแหน่งใด", "opts": ["แถวที่ 1 (แถวที่ 2 นับจากบน) และมีความกว้างครอบคลุม 2 คอลัมน์", "แถวที่ 1 และมีความสูงครอบคลุม 2 แถว", "แถวแรกสุดบนสุด และมีความกว้าง 1 คอลัมน์", "คอลัมน์ที่ 2 และมีความกว้าง 0 คอลัมน์"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "50. โค้ด ent_power = tk.Entry(root).grid(row=0, column=1) เมื่อคลิกปุ่มคำนวณแล้วเรียก ent_power.get() จะเกิด Error AttributeError: 'NoneType' object has no attribute 'get' เพราะเหตุใด", "opts": ["นำ .grid() ไปต่อท้ายบรรทัดสร้าง Entry ทำให้ตัวแปร ent_power เก็บค่า None", "คำสั่ง tk.Entry สะกดตัวพิมพ์ใหญ่ผิด", "ลืมใส่เครื่องหมายโคลอน (:) ท้ายคำสั่ง .grid()", "พารามิเตอร์ row=0 ไม่สามารถใช้กับ Entry ได้"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "51. จากข้อผิดพลาด AttributeError ในข้อที่ผ่านมา ควรแก้ไขโค้ดให้ถูกต้องอย่างไร", "opts": ["แยกเขียนเป็น 2 บรรทัด: ent_power = tk.Entry(root) และ ent_power.grid(row=0, column=1)", "เปลี่ยน .grid() เป็น .pack() ต่อท้ายบรรทัดเดิม", "เปลี่ยน ent_power.get() เป็น ent_power.read()", "ลบพารามิเตอร์ row=0 ออกจากคำสั่ง"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "52. หากต้องการสร้างปุ่มล้างข้อมูล (Clear) เพื่อลบข้อความทั้งหมดภายในช่อง ent_watt ตั้งแต่ตัวอักษรแรกจนจบ ต้องใช้คำสั่งใด", "opts": ["ent_watt.delete(0, tk.END)", "ent_watt.clear(0, tk.END)", "ent_watt.remove(0, tk.END)", "ent_watt.delete(1, tk.ALL)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "53. พารามิเตอร์ relief และ bd ในการตกแต่งป้ายข้อความ (Label) หรือปุ่มกด (Button) มีหน้าที่กำหนดคุณลักษณะส่วนใด", "opts": ["รูปแบบลักษณะเส้นขอบ (เช่น solid, raised, sunken) และความหนาเส้นขอบ", "สีพื้นหลังและสีตัวอักษร", "ชื่อหัวหน้าต่างและขนาดหน้าต่างโปรแกรม", "ระยะห่างแนวตั้งและแนวนอนของปุ่มกด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "54. จากโค้ด lbl_box = tk.Label(root, text=\"OVERLOAD TRIP\", font=(\"Tahoma\", 14, \"bold\"), bg=\"red\", fg=\"yellow\", width=25, height=2, relief=\"solid\", bd=3) ป้ายข้อความนี้มีลักษณะอย่างไร", "opts": ["ป้ายข้อความ OVERLOAD TRIP ตัวหนาขนาด 14 พื้นหลังสีแดง ตัวอักษรสีเหลือง กว้าง 25 สูง 2 เส้นขอบทึบหนา 3 พิกเซล", "ป้ายข้อความ OVERLOAD TRIP พื้นหลังสีเหลือง ตัวอักษรสีแดง กว้าง 2 สูง 25 ไม่มีเส้นขอบ", "ปุ่มกดสีแดงขนาด 14x25 พิกเซล เส้นขอบแบบนูนหนา 2 พิกเซล", "ช่องกรอกข้อมูลพื้นหลังสีแดง ตัวอักษรสีขาว กว้าง 25 พิกเซล"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "55. เมธอดใดในโมดูล tkinter ที่ใช้แก้ไขคุณสมบัติของวิดเจ็ต (เช่น ข้อความ สีพื้นหลัง หรือสถานะปุ่ม) ในระหว่างที่โปรแกรมกำลังทำงาน", "opts": [".config()", ".pack()", ".grid()", ".mainloop()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "56. หากต้องการล็อกปุ่มกด btn_run ชั่วคราวไม่ให้ผู้ใช้งานคลิกได้ (สร้างระบบ Interlock) ต้องกำหนดค่าพารามิเตอร์ state ในคำสั่ง .config() อย่างไร", "opts": ["btn_run.config(state=\"disabled\")", "btn_run.config(state=\"disable\")", "btn_run.config(state=\"lock\")", "btn_run.config(state=\"off\")"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "57. หากต้องการปลดล็อกปุ่ม btn_start ให้กลับมาสามารถคลิกใช้งานได้ตามปกติอีกครั้ง และเปลี่ยนสีพื้นหลังเป็นสีเขียว ต้องใช้คำสั่งใด", "opts": ["btn_start.config(state=\"normal\", bg=\"green\")", "btn_start.config(state=\"active\", color=\"green\")", "btn_start.config(state=\"enable\", fg=\"green\")", "btn_start.pack(state=\"normal\", bg=\"green\")"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "58. โค้ด lbl_msg.config(text=\"พร้อมทำงาน\", color=\"green\") เกิดข้อผิดพลาด TclError: unknown option \"-color\" เพราะสาเหตุใด และต้องแก้ไขอย่างไร", "opts": ["ใน tkinter ไม่มีพารามิเตอร์ color ต้องแก้เป็น fg=\"green\" (สีตัวอักษร) หรือ bg=\"green\" (สีพื้นหลัง)", "ต้องเปลี่ยนคำว่า \"green\" เป็นรหัสตัวเลขเท่านั้น", "ต้องเปลี่ยนเมธอด .config() เป็น .color()", "ต้องใส่เครื่องหมายโคลอนหน้าคำว่า color"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "59. โค้ด btn_stop.config(state=\"disable\") เกิดข้อผิดพลาด TclError: bad state value \"disable\" เพราะเหตุใด", "opts": ["สะกดคำว่า \"disable\" ผิด ต้องเติมตัว d ท้ายคำเป็น \"disabled\"", "คำสั่ง state ใช้กับวิดเจ็ต Button ไม่ได้", "ต้องเขียนเป็นตัวพิมพ์ใหญ่ทั้งหมดว่า \"DISABLE\"", "ต้องใส่ค่าเป็นตัวเลข 0 แทนข้อความ"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 14)", "q": "60. ในโจทย์ปฏิบัติการแผงควบคุมปั๊มน้ำอัตโนมัติ (ตอนที่ 2) เมื่อผู้ใช้งานคลิกปุ่ม \"START (เดินเครื่อง)\" ระบบ Interlock ต้องตั้งค่าสถานะปุ่ม START และปุ่ม STOP อย่างไร", "opts": ["ล็อกปุ่ม START (disabled) และปลดล็อกปุ่ม STOP (normal)", "ปลดล็อกปุ่ม START (normal) และล็อกปุ่ม STOP (disabled)", "ล็อกทั้งปุ่ม START และปุ่ม STOP พร้อมกัน", "ปลดล็อกทั้งปุ่ม START และปุ่ม STOP พร้อมกัน"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 60 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบปลายภาค 60 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 42;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 42/60 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+
+<!-- KRU_EXAM_GUARD_V1 -->
+<style>
+  body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
+  #kruSecretOverlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    display: flex; align-items: center; justify-content: center; z-index: 999999;
+  }
+  #kruSecretBox {
+    background: #ffffff; padding: 22px 24px; border-radius: 12px; width: 90%; max-width: 360px;
+    box-shadow: 0 20px 35px rgba(0,0,0,0.25); font-family: inherit; text-align: center;
+  }
+  #kruSecretBox h3 { margin: 0 0 8px; color: #1e3a8a; font-size: 1.15em; }
+  #kruSecretBox p { margin: 0 0 14px; color: #475569; font-size: 0.92em; }
+  #kruSecretInput {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1.1em;
+    border: 2px solid #cbd5e1; border-radius: 8px; text-align: center; letter-spacing: 3px;
+    margin-bottom: 14px; outline: none;
+  }
+  #kruSecretInput:focus { border-color: #2563eb; }
+  .kru-secret-btns { display: flex; gap: 10px; justify-content: center; }
+  .kru-secret-btns button {
+    flex: 1; padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.95em;
+    font-weight: bold; cursor: pointer;
+  }
+  #kruSecretOk { background: #1d4ed8; color: #fff; }
+  #kruSecretCancel { background: #e2e8f0; color: #334155; }
+</style>
+<script>
+(function() {
+  const TEACHER_SECRET = "skntc2570";
+  let teacherUnlocked = false;
+  let tabSwitchCount = 0;
+  let examSubmitted = false;
+  const examStartTime = Date.now();
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(1, Math.floor(ms / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')} นาที ${String(secs).padStart(2, '0')} วินาที`;
+  }
+
+  function runTeacherAutoSolve() {
+    teacherUnlocked = true;
+    document.body.style.userSelect = "text";
+    const nameEl = document.getElementById("studentName");
+    const infoEl = document.getElementById("studentInfo");
+    if (nameEl && (!nameEl.value || nameEl.value.trim() === TEACHER_SECRET)) {
+      nameEl.value = "นายทดสอบ ระบบตรวจคะแนน (ผู้สอน)";
+    }
+    if (infoEl && !infoEl.value) {
+      infoEl.value = "ผู้สอนตรวจระบบ | วิทยาลัยเทคนิคสกลนคร";
+    }
+    if (typeof questions !== "undefined" && Array.isArray(questions)) {
+      questions.forEach((item, idx) => {
+        const arr = item.shuffled || item.options || item.opts || [];
+        let correctIdx = arr.findIndex(opt => opt && opt.isCorrect);
+        if (correctIdx === -1 && typeof item.ans === "number") correctIdx = item.ans;
+        const radio = document.querySelector(`input[name="q${idx}"][value="${correctIdx}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+    if (typeof submitQuiz === "function" && !examSubmitted) {
+      submitQuiz();
+    }
+  }
+
+  function showTeacherModal() {
+    if (document.getElementById("kruSecretOverlay")) return;
+    const overlay = document.createElement("div");
+    overlay.id = "kruSecretOverlay";
+    overlay.innerHTML = `
+      <div id="kruSecretBox">
+        <h3>🔐 โหมดผู้สอน (ตรวจระบบ)</h3>
+        <p>กรุณากรอกรหัสลับเพื่อปลดล็อกและตรวจคำตอบอัตโนมัติ</p>
+        <input type="password" id="kruSecretInput" placeholder="•••••••••" autocomplete="off" />
+        <div class="kru-secret-btns">
+          <button type="button" id="kruSecretCancel">ยกเลิก</button>
+          <button type="button" id="kruSecretOk">ตกลง (OK)</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const inp = document.getElementById("kruSecretInput");
+    const closeModal = () => overlay.remove();
+    const verifySecret = () => {
+      const val = inp.value;
+      closeModal();
+      if (val === TEACHER_SECRET) {
+        runTeacherAutoSolve();
+      } else if (val !== "") {
+        alert("❌ รหัสลับไม่ถูกต้อง");
+      }
+    };
+    inp.focus();
+    inp.addEventListener("keydown", function(ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); verifySecret(); }
+      if (ev.key === "Escape") { ev.preventDefault(); closeModal(); }
+    });
+    document.getElementById("kruSecretOk").addEventListener("click", verifySecret);
+    document.getElementById("kruSecretCancel").addEventListener("click", closeModal);
+  }
+
+  document.addEventListener("contextmenu", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      showTeacherModal();
+      return;
+    }
+    if (teacherUnlocked) return;
+    const isInput = e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName);
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && ["u", "c", "x", "s", "p"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.key.toLowerCase() === "a" && !isInput)
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e.target && e.target.id === "studentName" && e.target.value.trim() === TEACHER_SECRET) {
+      runTeacherAutoSolve();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && !teacherUnlocked && !examSubmitted) {
+      tabSwitchCount++;
+      if (tabSwitchCount >= 3) {
+        alert("⚠️ ตรวจพบการสลับหน้าจอครบ 3 ครั้ง ระบบจะส่งคำตอบของคุณทันที!");
+        if (typeof submitQuiz === "function") submitQuiz();
+      } else {
+        alert(`⚠️ คำเตือนครั้งที่ ${tabSwitchCount}/3 : ห้ามสลับแท็บหรือออกจากหน้าต่างขณะทำข้อสอบ (หากครบ 3 ครั้งระบบจะบังคับส่งข้อสอบทันที)`);
+      }
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const origSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = origSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          examSubmitted = true;
+          if (!resultBox.innerHTML.includes("เวลาที่ใช้ทำข้อสอบ")) {
+            const usedTime = formatDuration(Date.now() - examStartTime);
+            const nowStr = new Date().toLocaleString("th-TH");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:10px;padding:8px 12px;background:#f1f5f9;border-radius:6px;font-size:0.92em;color:#334155;">⏱️ <b>เวลาที่ใช้ทำข้อสอบ:</b> ${usedTime} | <b>ส่งเมื่อ:</b> ${nowStr}</div>`
+            );
+          }
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+
+<!-- KRU_SCORE_ONLY_LOCK_V1 -->
+<style>
+  .correct, .incorrect, .wrong, .ans-correct, .ans-wrong, .kru-opt-right, .kru-opt-wrong {
+    background-color: transparent !important;
+    border-color: #e2e8f0 !important;
+    color: inherit !important;
+    font-weight: normal !important;
+  }
+  .explanation, .feedback, .correct-answer-text, .kru-status-badge {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  function wipeAllAnswerHighlights() {
+    // 1. ล็อกปุ่มตัวเลือกทั้งหมดและล้างสีเขียว/แดงที่ตัวเลือก (label / div ครอบตัวเลือก)
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.disabled = true;
+      const targets = [r.parentElement, r.parentElement ? r.parentElement.parentElement : null];
+      targets.forEach(el => {
+        if (!el || el.querySelectorAll('input[type="radio"]').length > 1) return;
+        Array.from(el.classList).forEach(cls => {
+          if (/correct|wrong|incorrect|right|ans|green|red|pass|fail|highlight|selected/i.test(cls)) {
+            el.classList.remove(cls);
+          }
+        });
+        el.style.background = "";
+        el.style.backgroundColor = "";
+        el.style.border = "";
+        el.style.borderColor = "";
+        el.style.color = "";
+        el.style.fontWeight = "";
+
+        // ลบป้าย ✅ ❌ หรือข้อความเฉลยที่แทรกในตัวเลือก
+        el.querySelectorAll('span, small, b, strong, div').forEach(child => {
+          if (child.querySelector('input[type="radio"]')) return;
+          const t = child.textContent || "";
+          if (/[✅❌✔✖]|เฉลย|คำตอบที่ถูก|ถูกต้อง|ตอบผิด/.test(t)) {
+            child.remove();
+          }
+        });
+        el.childNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+            node.nodeValue = node.nodeValue.replace(/\s*(\(เฉลย\)|\(คำตอบที่ถูก\)|✅|❌|✔|✖)\s*/g, "");
+          }
+        });
+      });
+    });
+
+    // 2. ลบกล่องอธิบายเฉลยใต้ข้อคำถาม (ยกเว้นกล่องสรุปผลคะแนน #result)
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    document.querySelectorAll(".explanation, .feedback, .correct-answer-text, .kru-status-badge, [id^='exp'], [id^='ans'], [id^='feedback']").forEach(el => {
+      if (resultBox && (el === resultBox || resultBox.contains(el))) return;
+      el.remove();
+    });
+
+    // 3. ล็อกปุ่มส่งข้อสอบ และตั้งปุ่มทำใหม่ให้รีโหลดสุ่มข้อสอบใหม่
+    document.querySelectorAll('button').forEach(btn => {
+      const txt = btn.textContent || "";
+      if (txt.includes("ส่งคำตอบ") || txt.includes("ตรวจผลคะแนน")) {
+        btn.disabled = true;
+        btn.style.opacity = "0.55";
+        btn.style.cursor = "not-allowed";
+      }
+      if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่")) {
+        btn.onclick = function(e) {
+          e.preventDefault();
+          location.reload();
+        };
+      }
+    });
+
+    // 4. ปรับข้อความแนะนำในการ์ดสรุปผลคะแนน
+    if (resultBox) {
+      resultBox.innerHTML = resultBox.innerHTML.replace(
+        /สามารถเลื่อนขึ้นไปตรวจสอบเฉลย[^<]*/g,
+        "ระบบแสดงเฉพาะคะแนนรวม (หากต้องการสอบแก้ตัว กรุณากดปุ่มด้านล่างเพื่อสุ่มข้อสอบใหม่)"
+      );
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          wipeAllAnswerHighlights();
+          setTimeout(wipeAllAnswerHighlights, 30);
+          setTimeout(wipeAllAnswerHighlights, 150);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+
+
+<!-- KRU_COOLDOWN_ATTEMPT_V1 -->
+<script>
+(function() {
+  const COOLDOWN_SEC = 180; // หน่วงเวลา 3 นาที (180 วินาที) ก่อนสอบใหม่
+  const pageKey = "kru_exam_" + location.pathname.replace(/[^a-zA-Z0-9]/g, "_");
+  const attemptKey = pageKey + "_attempts";
+  const lockUntilKey = pageKey + "_lock_until";
+
+  let attempts = parseInt(localStorage.getItem(attemptKey) || "0", 10);
+
+  function isTeacherMode() {
+    return document.body && document.body.style.userSelect === "text";
+  }
+
+  function updateRetryButtonsAndOverlay() {
+    if (isTeacherMode()) return;
+    const lockUntil = parseInt(localStorage.getItem(lockUntilKey) || "0", 10);
+    const remain = Math.ceil((lockUntil - Date.now()) / 1000);
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    const hasResult = resultBox && resultBox.innerHTML.trim() !== "";
+
+    if (remain > 0) {
+      const m = String(Math.floor(remain / 60)).padStart(2, "0");
+      const s = String(remain % 60).padStart(2, "0");
+
+      if (hasResult) {
+        // ล็อกปุ่มทำแบบทดสอบใหม่อีกครั้ง พร้อมนับถอยหลังบนปุ่มโดยตรง
+        document.querySelectorAll("button").forEach(btn => {
+          const txt = btn.textContent || "";
+          if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่") || btn.dataset.kruRetryBtn) {
+            btn.dataset.kruRetryBtn = "1";
+            btn.disabled = true;
+            btn.removeAttribute("onclick");
+            btn.style.background = "#94a3b8";
+            btn.style.cursor = "not-allowed";
+            btn.textContent = `⏳ กรุณาทบทวนบทเรียน รอ ${m}:${s} จึงจะสอบใหม่ได้`;
+          }
+        });
+      } else {
+        // กรณีกด F5 รีเฟรชหน้าเว็บระหว่างติดคูลดาวน์ ให้ขึ้นหน้าจอล็อกนับถอยหลัง
+        let banner = document.getElementById("kruCooldownOverlay");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "kruCooldownOverlay";
+          banner.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.94);color:#fff;z-index:999998;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;";
+          document.body.appendChild(banner);
+        }
+        banner.innerHTML = `
+          <div style="max-width:440px;background:#1e293b;padding:28px 24px;border-radius:14px;border:1px solid #334155;">
+            <div style="font-size:2.4em;margin-bottom:8px;">⏳</div>
+            <h2 style="margin:0 0 10px;color:#fbbf24;">กรุณาทบทวนบทเรียนก่อนสอบใหม่</h2>
+            <p style="margin:0 0 16px;color:#cbd5e1;line-height:1.6;">เพื่อป้องกันการเดาคำตอบซ้ำ ระบบกำหนดให้ทบทวนใบความรู้ก่อนเริ่มทำแบบทดสอบรอบถัดไป</p>
+            <div style="font-size:2em;font-weight:bold;color:#38bdf8;margin-bottom:14px;">${m} : ${s}</div>
+            <p style="margin:0;font-size:0.88em;color:#94a3b8;">สถิติการเข้าสอบวิชานี้ของคุณ: ครั้งที่ ${attempts}</p>
+          </div>
+        `;
+      }
+      setTimeout(updateRetryButtonsAndOverlay, 1000);
+    } else {
+      const banner = document.getElementById("kruCooldownOverlay");
+      if (banner) banner.remove();
+
+      document.querySelectorAll("button[data-kru-retry-btn='1']").forEach(btn => {
+        btn.disabled = false;
+        btn.style.background = "#16a34a";
+        btn.style.cursor = "pointer";
+        btn.textContent = "🔄 ทำแบบทดสอบใหม่อีกครั้ง";
+        btn.onclick = function() { location.reload(); };
+      });
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    updateRetryButtonsAndOverlay();
+
+    if (typeof window.submitQuiz === "function") {
+      const prevSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = prevSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          if (!resultBox.dataset.attemptCounted) {
+            attempts += 1;
+            localStorage.setItem(attemptKey, String(attempts));
+            resultBox.dataset.attemptCounted = "1";
+
+            // เริ่มจับเวลาคูลดาวน์ 3 นาทีทันทีที่กดส่งข้อสอบ (ยกเว้นโหมดผู้สอน)
+            if (!isTeacherMode()) {
+              localStorage.setItem(lockUntilKey, String(Date.now() + COOLDOWN_SEC * 1000));
+            }
+          }
+
+          if (!resultBox.innerHTML.includes("ครั้งที่เข้าสอบ")) {
+            const badgeColor = attempts === 1 ? "#15803d" : (attempts <= 2 ? "#b45309" : "#b91c1c");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:8px;padding:7px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:0.95em;color:${badgeColor};">📌 <b>ครั้งที่เข้าสอบ:</b> ครั้งที่ ${attempts}</div>`
+            );
+          }
+
+          setTimeout(updateRetryButtonsAndOverlay, 50);
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

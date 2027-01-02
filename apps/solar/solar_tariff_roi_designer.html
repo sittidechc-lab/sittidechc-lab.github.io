@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Tariff & ROI Designer (PEA / MEA & วสท. 2565)</title>
+<style>
+  * { box-sizing: border-box; font-family: Tahoma, 'Sarabun', sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; }
+  .header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 16px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .header h1 { margin: 0; font-size: 19px; }
+  .header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+  .container { max-width: 1260px; margin: 16px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; align-items: end; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: #f8fafc; }
+  .btn-calc { background: #059669; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn-calc:hover { background: #047857; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; align-items: center; }
+  .preset-btn { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .visual-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .visual-grid { grid-template-columns: 1fr; } }
+  .box-title { font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  canvas { width: 100%; height: auto; background: #f8fafc; border-radius: 8px; border: 1px solid #cbd5e1; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+  .highlight-row { background: #ecfdf5; font-weight: 700; color: #065f46; font-size: 15px; }
+  .wire-list { list-style: none; padding: 0; margin: 8px 0 0; }
+  .wire-list li { padding: 8px 12px; background: #f8fafc; border-left: 4px solid #2563eb; margin-bottom: 8px; border-radius: 4px; font-size: 13.5px; }
+  .wire-list li.dc { border-left-color: #dc2626; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #dbeafe; color: #1e40af; }
+  @media print { .no-print { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container" style="margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <h1>ออกแบบระบบโซลาร์เซลล์ On-Grid (PEA / MEA & มาตรฐาน วสท. 2565)</h1>
+      <p>คำนวณค่าไฟขั้นบันได / TOU ก่อน-หลังติดตั้ง • จัดสตริงแผง • ชนิดและจำนวนสายไฟ • แผนภาพเส้นเดี่ยว (SLD)</p>
+    </div>
+    <button class="no-print" onclick="window.print()" style="background:#fff; color:#0f172a; border:none; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer;">🖨️ พิมพ์รายงาน / PDF</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card no-print">
+    <div class="form-grid">
+      <div style="grid-column: span 2;">
+        <label>1. ประเภทผู้ใช้ไฟฟ้า (PEA / MEA)</label>
+        <select id="tariff">
+          <option value="1.1.2">1.1.2 บ้านอยู่อาศัย (เกิน 150 หน่วย/เดือน - ขั้นบันได)</option>
+          <option value="1.2">1.2 บ้านอยู่อาศัย (อัตรา TOU - เน้นลดไฟช่วง On-Peak)</option>
+          <option value="2.1.2">2.1.2 กิจการขนาดเล็ก (แรงดันต่ำ &lt;22/24kV - ขั้นบันได)</option>
+          <option value="2.2">2.2 กิจการขนาดเล็ก (อัตรา TOU - เน้นลดไฟช่วง On-Peak)</option>
+        </select>
+      </div>
+      <div>
+        <label>2. หน่วยใช้ไฟ/เดือน (kWh)</label>
+        <input type="number" id="units" value="1450" min="1">
+      </div>
+      <div>
+        <label>3. ใช้ไฟช่วงกลางวัน (%)</label>
+        <input type="number" id="dayPct" value="65" min="10" max="100">
+      </div>
+      <div>
+        <label>4. ค่า Ft (บาท/หน่วย)</label>
+        <input type="number" id="ftRate" value="0.3972" step="0.0001">
+      </div>
+      <div>
+        <label>5. ชั่วโมงแดด PSH (ชม./วัน)</label>
+        <input type="number" id="psh" value="4.5" step="0.1" min="2" max="7">
+      </div>
+      <div>
+        <label>6. รุ่นแผงโซลาร์เซลล์</label>
+        <select id="panel">
+          <option value="550">550 W (Voc=49.8V, Isc=13.98A)</option>
+          <option value="585" selected>585 W (Voc=51.4V, Isc=14.45A)</option>
+          <option value="620">620 W (Voc=52.8V, Isc=14.90A)</option>
+        </select>
+      </div>
+      <div>
+        <label>7. อินเวอร์เตอร์ & การไฟฟ้า</label>
+        <div style="display:flex; gap:6px;">
+          <select id="invMode" style="flex:2;">
+            <option value="auto">Auto (เลือกอัตโนมัติ)</option>
+            <option value="3">3 kW (1 เฟส)</option>
+            <option value="5">5 kW (1 เฟส)</option>
+            <option value="10">10 kW (3 เฟส)</option>
+            <option value="15">15 kW (3 เฟส)</option>
+            <option value="20">20 kW (3 เฟส)</option>
+            <option value="30">30 kW (3 เฟส)</option>
+          </select>
+          <select id="util" style="flex:1;">
+            <option value="PEA">PEA</option>
+            <option value="MEA">MEA</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <button class="btn-calc" onclick="calculate()">⚡ คำนวณ & วาด SLD</button>
+      </div>
+    </div>
+
+    <div class="presets">
+      <span style="font-size:12px; font-weight:700; color:#475569;">ตัวอย่างผู้ใช้ไฟ:</span>
+      <button class="preset-btn" onclick="setPreset('1.1.2', 950, 60, '550')">บ้านอยู่อาศัย 1.1.2 (950 หน่วย)</button>
+      <button class="preset-btn" onclick="setPreset('1.2', 1800, 70, '585')">บ้านมิเตอร์ TOU 1.2 (1,800 หน่วย)</button>
+      <button class="preset-btn" onclick="setPreset('2.1.2', 4500, 80, '620')">กิจการขนาดเล็ก 2.1.2 (4,500 หน่วย)</button>
+      <button class="preset-btn" onclick="setPreset('2.2', 8500, 85, '620')">กิจการ TOU 2.2 (8,500 หน่วย)</button>
+    </div>
+  </div>
+
+  <div class="visual-grid">
+    <div class="card">
+      <div class="box-title">
+        <span id="sldTitle">แผนภาพเส้นเดี่ยว (Single Line Diagram) & ชนิด/จำนวนสายไฟ</span>
+        <span class="badge">มาตรฐาน วสท. 2565</span>
+      </div>
+      <canvas id="sldCanvas" width="800" height="320"></canvas>
+    </div>
+    <div class="card">
+      <div class="box-title">
+        <span>เปรียบเทียบบิลค่าไฟก่อน vs หลังติดโซลาร์</span>
+      </div>
+      <canvas id="billCanvas" width="380" height="320"></canvas>
+    </div>
+  </div>
+
+  <div class="visual-grid">
+    <div class="card">
+      <div class="box-title"><span>1. ตารางเปรียบเทียบบิลค่าไฟฟ้ารายเดือน (ก่อนติด vs หลังติดโซลาร์เซลล์)</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>รายการค่าใช้จ่าย</th>
+            <th>ก่อนติดโซลาร์</th>
+            <th>หลังติดโซลาร์</th>
+            <th>ประหยัดได้</th>
+          </tr>
+        </thead>
+        <tbody id="billTableBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="box-title"><span>2. สเปกสายไฟ จำนวนเส้น & อุปกรณ์ป้องกัน (วสท. 2565)</span></div>
+      <ul class="wire-list" id="wireList"></ul>
+    </div>
+  </div>
+</div>
+<div style="text-align: center; padding: 14px; margin-top: 8px; color: #475569; font-size: 13px; font-weight: 700;">
+  By Sittidej Chaithongpan 0815259091
+</div>
+<script>
+const PANELS = {
+  "550": { w: 550, voc: 49.8, vmp: 41.9, isc: 13.98 },
+  "585": { w: 585, voc: 51.4, vmp: 43.3, isc: 14.45 },
+  "620": { w: 620, voc: 52.8, vmp: 44.5, isc: 14.90 }
+};
+
+function setPreset(t, u, d, p) {
+  document.getElementById('tariff').value = t;
+  document.getElementById('units').value = u;
+  document.getElementById('dayPct').value = d;
+  document.getElementById('panel').value = p;
+  document.getElementById('invMode').value = 'auto';
+  calculate();
+}
+
+function calcBill(units, tariff, ftRate, dayPct) {
+  units = Math.max(0, units);
+  const srv = tariff.startsWith("1") ? 24.62 : 33.29;
+  let base = 0;
+  if (tariff === "1.1.2" || tariff === "2.1.2") {
+    const u1 = Math.min(units, 150);
+    const u2 = Math.min(Math.max(units - 150, 0), 250);
+    const u3 = Math.max(units - 400, 0);
+    base = (u1 * 3.2484) + (u2 * 4.2218) + (u3 * 4.4217);
+  } else {
+    const onP = units * (dayPct / 100);
+    const offP = units - onP;
+    base = (onP * 5.7982) + (offP * 2.6369);
+  }
+  const ft = units * ftRate;
+  const sub = base + srv + ft;
+  const vat = sub * 0.07;
+  return { total: sub + vat, base, srv, ft, vat };
+}
+
+function drawSLDCanvas(data) {
+  const canvas = document.getElementById('sldCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  function box(x, y, w, h, fill, stroke, lw, dash) {
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.lineWidth = lw || 2;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.rect(x, y, w, h);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function line(x1, y1, x2, y2, stroke, lw) {
+    ctx.beginPath();
+    ctx.lineWidth = lw || 2;
+    ctx.strokeStyle = stroke;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  function text(str, x, y, color, size, align) {
+    ctx.fillStyle = color;
+    ctx.font = "bold " + (size || 11) + "px Tahoma, sans-serif";
+    ctx.textAlign = align || "center";
+    ctx.fillText(str, x, y);
+  }
+
+  // 1. PV Array
+  box(20, 75, 100, 100, "#dbeafe", "#2563eb", 2.5);
+  line(20, 108, 120, 108, "#93c5fd", 1.5);
+    line(20, 142, 120, 142, "#93c5fd", 1.5);
+  line(53, 75, 53, 175, "#93c5fd", 1.5);
+  line(86, 75, 86, 175, "#93c5fd", 1.5);
+  text("PV ARRAY", 70, 122, "#1e3a8a", 12);
+  text(data.actualKwp.toFixed(2) + " kWp", 70, 140, "#1e3a8a", 12);
+  text(data.nPanels + "×" + data.pWatt + "W (" + data.nStr + "×" + data.pPerStr + ")", 70, 198, "#1e3a8a", 11);
+
+  // สาย PV ช่วงที่ 1
+  line(120, 110, 205, 110, "#dc2626", 2.5);
+  line(120, 145, 205, 145, "#1e293b", 2.5);
+  text(data.dcShort, 162, 98, "#b91c1c", 10.5);
+
+  // 2. DC Combiner
+  box(205, 56, 125, 150, "#fef2f2", "#dc2626", 1.8, [5, 3]);
+  text("DC COMBINER", 267, 48, "#b91c1c", 11);
+  box(218, 102, 32, 16, "#ffffff", "#dc2626", 1.8);
+  box(218, 137, 32, 16, "#ffffff", "#1e293b", 1.8);
+  text("Fuse " + data.dcFuse + "A", 234, 92, "#b91c1c", 10);
+  line(250, 110, 275, 110, "#dc2626", 2);
+  line(250, 145, 275, 145, "#1e293b", 2);
+  box(275, 95, 44, 65, "#fee2e2", "#b91c1c", 1.8);
+  text("DC", 297, 124, "#991b1b", 10.5);
+  text("Switch", 297, 138, "#991b1b", 10.5);
+  line(262, 110, 262, 172, "#d97706", 1.8);
+  box(248, 172, 28, 24, "#fef3c7", "#d97706", 1.5);
+  text("SPD", 262, 188, "#b45309", 9.5);
+
+  // สาย PV ช่วงที่ 2
+  line(330, 110, 395, 110, "#dc2626", 2.5);
+  line(330, 145, 395, 145, "#1e293b", 2.5);
+  text(data.dcShort, 362, 98, "#b91c1c", 10.5);
+
+  // 3. Inverter
+  box(395, 72, 105, 110, "#ecfdf5", "#059669", 3);
+  line(395, 182, 500, 72, "#a7f3d0", 2);
+  text("DC =", 416, 96, "#dc2626", 11);
+  text("AC ~", 476, 168, "#047857", 11);
+  text("INVERTER", 447, 124, "#065f46", 12);
+  text(data.invKw + " kW", 447, 142, "#065f46", 13);
+  text("I_max = " + data.iAc.toFixed(1) + " A", 447, 202, "#047857", 11);
+
+  // สาย AC ช่วงที่ 3
+  line(500, 127, 575, 127, "#2563eb", 3);
+  text(data.acShort, 537, 114, "#1d4ed8", 10.5);
+
+  // 4. AC Combiner
+  box(575, 64, 100, 130, "#eff6ff", "#2563eb", 1.8, [5, 3]);
+  text("AC COMBINER", 625, 56, "#1d4ed8", 11);
+  box(588, 110, 52, 34, "#dbeafe", "#1d4ed8", 1.8);
+  text("AC CB", 614, 125, "#1e3a8a", 10.5);
+  text(data.acCb + "A", 614, 139, "#1e3a8a", 10.5);
+  line(575, 127, 588, 127, "#2563eb", 3);
+  line(640, 127, 725, 127, "#2563eb", 3);
+  line(655, 127, 655, 160, "#d97706", 1.8);
+  box(641, 160, 28, 24, "#fef3c7", "#d97706", 1.5);
+  text("SPD", 655, 176, "#b45309", 9.5);
+
+  // CT กันย้อน
+  ctx.beginPath();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = "#7c3aed";
+  ctx.arc(698, 127, 9, 0, Math.PI * 2);
+  ctx.stroke();
+  text("CT กันย้อน", 698, 106, "#6d28d9", 10);
+
+  // 5. ตู้ MDB & มิเตอร์
+  box(725, 68, 60, 122, "#f1f5f9", "#334155", 2.2);
+  text("ตู้ MDB", 755, 88, "#0f172a", 11);
+  line(725, 127, 755, 127, "#2563eb", 2.5);
+  line(755, 127, 755, 168, "#059669", 2.5);
+  ctx.fillStyle = "#059669";
+  ctx.beginPath();
+  ctx.moveTo(748, 168);
+  ctx.lineTo(762, 168);
+  ctx.lineTo(755, 180);
+  ctx.closePath();
+  ctx.fill();
+  text("มิเตอร์ " + data.util, 755, 212, "#b91c1c", 11);
+
+  // แถบอธิบายสายไฟด้านล่าง
+  box(20, 242, 765, 58, "#f1f5f9", "#cbd5e1", 1.2);
+  text("ฝั่ง DC (PV1-F 1500VDC) = ใช้ 2 เส้นต่อสตริง (+ และ -) + สายดินโครงแผง THW 6 mm²", 402, 266, "#b91c1c", 11.5);
+  text("ฝั่ง AC (IEC 01 / THW) = ระบบ 1 เฟส ใช้ 3 เส้น (L, N, G) | ระบบ 3 เฟส ใช้ 5 เส้น (L1, L2, L3, N, G)", 402, 288, "#1d4ed8", 11.5);
+}
+
+function drawBillCanvas(data) {
+  const canvas = document.getElementById('billCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const baseY = 215, maxH = 140;
+  const scale = maxH / Math.max(data.billOld, 1);
+  const hOld = Math.max(data.billOld * scale, 12);
+  const hNew = Math.max(data.billNew * scale, 8);
+
+  // เส้นฐาน
+  ctx.beginPath();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#64748b";
+  ctx.moveTo(30, baseY);
+  ctx.lineTo(350, baseY);
+  ctx.stroke();
+
+  // แท่งสีแดง (ก่อนติด)
+  ctx.fillStyle = "#ef4444";
+  ctx.strokeStyle = "#b91c1c";
+  ctx.lineWidth = 2;
+  ctx.fillRect(65, baseY - hOld, 85, hOld);
+  ctx.strokeRect(65, baseY - hOld, 85, hOld);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#b91c1c";
+  ctx.font = "bold 13px Tahoma";
+  ctx.fillText(Math.round(data.billOld).toLocaleString() + " บ.", 107, baseY - hOld - 10);
+  ctx.font = "bold 12px Tahoma";
+  ctx.fillText("ก่อนติดโซลาร์", 107, baseY + 18);
+  ctx.fillStyle = "#475569";
+  ctx.font = "bold 11px Tahoma";
+  ctx.fillText("(" + Math.round(data.units).toLocaleString() + " หน่วย)", 107, baseY + 34);
+
+  // แท่งสีเขียว (หลังติด)
+  ctx.fillStyle = "#10b981";
+  ctx.strokeStyle = "#047857";
+  ctx.lineWidth = 2;
+  ctx.fillRect(225, baseY - hNew, 85, hNew);
+  ctx.strokeRect(225, baseY - hNew, 85, hNew);
+
+  ctx.fillStyle = "#047857";
+  ctx.font = "bold 13px Tahoma";
+  ctx.fillText(Math.round(data.billNew).toLocaleString() + " บ.", 267, baseY - hNew - 10);
+  ctx.font = "bold 12px Tahoma";
+  ctx.fillText("หลังติดโซลาร์", 267, baseY + 18);
+  ctx.fillStyle = "#475569";
+  ctx.font = "bold 11px Tahoma";
+  ctx.fillText("(" + Math.round(data.remUnits).toLocaleString() + " หน่วย)", 267, baseY + 34);
+
+  // ป้ายเปอร์เซ็นต์ลดลง
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = "#dc2626";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(150, baseY - hOld);
+  ctx.lineTo(310, baseY - hOld);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#f3e8ff";
+  ctx.strokeStyle = "#7c3aed";
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(158, baseY - hOld + 10, 60, 36);
+  ctx.strokeRect(158, baseY - hOld + 10, 60, 36);
+  ctx.fillStyle = "#6d28d9";
+  ctx.font = "bold 11px Tahoma";
+  ctx.fillText("ลดลง", 188, baseY - hOld + 26);
+  ctx.font = "bold 12px Tahoma";
+  ctx.fillText("-" + data.savePct.toFixed(0) + "%", 188, baseY - hOld + 40);
+
+  // กล่องสรุปด้านล่าง
+  ctx.fillStyle = "#ecfdf5";
+  ctx.strokeStyle = "#059669";
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(20, 262, 340, 46);
+  ctx.strokeRect(20, 262, 340, 46);
+  ctx.fillStyle = "#065f46";
+  ctx.font = "bold 13px Tahoma";
+  ctx.fillText("ประหยัดค่าไฟ: " + data.saveMonth.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บาท/เดือน", 190, 282);
+  ctx.fillStyle = "#047857";
+  ctx.font = "bold 11.5px Tahoma";
+  ctx.fillText("ประหยัดปีละ " + Math.round(data.saveMonth * 12).toLocaleString() + " บาท | คืนทุน ~" + data.payback.toFixed(1) + " ปี", 190, 300);
+}
+
+function calculate() {
+  const tariff = document.getElementById('tariff').value;
+  const units = parseFloat(document.getElementById('units').value) || 0;
+  const dayPct = parseFloat(document.getElementById('dayPct').value) || 65;
+  const ftRate = parseFloat(document.getElementById('ftRate').value) || 0.3972;
+  const psh = parseFloat(document.getElementById('psh').value) || 4.5;
+  const panel = PANELS[document.getElementById('panel').value];
+  const invMode = document.getElementById('invMode').value;
+  const util = document.getElementById('util').value;
+
+  if (units <= 0) return;
+
+  const billOld = calcBill(units, tariff, ftRate, dayPct);
+  const dayUnits = units * (dayPct / 100);
+  const idealKwp = (dayUnits / 30) / (psh * 0.80);
+
+  let invKw = 5;
+  if (invMode === 'auto') {
+    if (idealKwp <= 3.6) invKw = 3;
+    else if (idealKwp <= 6.2) invKw = 5;
+    else if (idealKwp <= 12) invKw = 10;
+    else if (idealKwp <= 18) invKw = 15;
+    else if (idealKwp <= 24) invKw = 20;
+    else invKw = 30;
+  } else {
+    invKw = parseInt(invMode, 10);
+  }
+
+  const phase = (invKw <= 5) ? 1 : 3;
+  const maxVdc = (phase === 1) ? 600 : 1100;
+  let nPanels = Math.max(2, Math.ceil((idealKwp * 1000) / panel.w));
+  const maxAllowed = Math.floor((invKw * 1300) / panel.w);
+  if (nPanels > maxAllowed) nPanels = maxAllowed;
+
+  const vocCold = panel.voc * 1.045;
+  const maxSeries = Math.floor((maxVdc * 0.95) / vocCold);
+  const nStr = Math.max(1, Math.ceil(nPanels / maxSeries));
+  const pPerStr = Math.ceil(nPanels / nStr);
+  nPanels = nStr * pPerStr;
+  const actualKwp = (nPanels * panel.w) / 1000;
+
+  const dcFuse = (panel.isc * 1.56 <= 22) ? 15 : 20;
+  const dcWires = nStr * 2;
+  const dcSize = (panel.isc <= 15) ? "4 mm²" : "6 mm²";
+  const dcShort = "PV1-F " + dcWires + "×" + dcSize;
+
+  const iAc = (phase === 1) ? (invKw * 1000) / 230 : (invKw * 1000) / (Math.sqrt(3) * 400);
+  const stdBreakers = new Array(16, 20, 25, 32, 40, 50, 63, 80, 100, 125);
+  const acCb = stdBreakers.find(b => b >= iAc * 1.25) || 125;
+
+  let acShort = "", acFull = "";
+  if (phase === 1) {
+    acShort = (invKw <= 5) ? "IEC01 3×4mm²" : "IEC01 3×10mm²";
+    acFull = (invKw <= 5) ? "สาย IEC 01 จำนวน 3 เส้น (2×4 mm² + G 4 mm²)" : "สาย IEC 01 จำนวน 3 เส้น (2×10 mm² + G 10 mm²)";
+  } else {
+    acShort = (invKw <= 15) ? "IEC01 5×6mm²" : (invKw <= 25 ? "IEC01 5×10mm²" : "IEC01 5×25mm²");
+    acFull = (invKw <= 15) ? "สาย IEC 01 จำนวน 5 เส้น (4×6 mm² + G 6 mm²)" : "สาย IEC 01 จำนวน 5 เส้น (4×10 mm² + G 10 mm²)";
+  }
+
+  const genUnits = actualKwp * psh * 0.80 * 30;
+  const usableUnits = Math.min(genUnits, dayUnits);
+  const remUnits = Math.max(0, units - usableUnits);
+
+  let billNew;
+  if (tariff === "1.2" || tariff === "2.2") {
+    const onPeakOld = units * (dayPct / 100);
+    const onPeakNew = Math.max(0, onPeakOld - usableUnits);
+    const newDayPct = remUnits > 0 ? (onPeakNew / remUnits * 100) : 0;
+    billNew = calcBill(remUnits, tariff, ftRate, newDayPct);
+  } else {
+    billNew = calcBill(remUnits, tariff, ftRate, dayPct);
+  }
+
+  const saveMonth = Math.max(0, billOld.total - billNew.total);
+  const savePct = billOld.total > 0 ? (saveMonth / billOld.total * 100) : 0;
+  const estCost = actualKwp * (invKw <= 5 ? 30000 : (invKw <= 15 ? 26000 : 23000));
+  const payback = estCost / Math.max(saveMonth * 12, 1);
+
+  document.getElementById('sldTitle').innerText = "แผนภาพเส้นเดี่ยว (SLD) ระบบ On-Grid " + actualKwp.toFixed(2) + " kWp (" + (phase === 1 ? "1 เฟส 230V" : "3 เฟส 400V") + ")";
+
+  drawSLDCanvas({
+    actualKwp, nPanels, pWatt: panel.w, nStr, pPerStr,
+    dcShort, dcFuse, invKw, iAc, acShort, acCb, util
+  });
+
+  drawBillCanvas({
+    billOld: billOld.total, billNew: billNew.total,
+    units, remUnits, saveMonth, savePct, payback
+  });
+
+  document.getElementById('billTableBody').innerHTML =
+    "<tr><td>หน่วยไฟฟ้าที่ซื้อจาก " + util + "</td><td>" + Math.round(units).toLocaleString() + " หน่วย</td><td>" + Math.round(remUnits).toLocaleString() + " หน่วย</td><td style='color:#059669; font-weight:700;'>-" + Math.round(usableUnits).toLocaleString() + " หน่วย</td></tr>" +
+    "<tr><td>ค่าพลังงานไฟฟ้าฐาน (ขั้นบันได/TOU)</td><td>" + billOld.base.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td><td>" + billNew.base.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td><td>-" + (billOld.base - billNew.base).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td></tr>" +
+    "<tr><td>ค่า Ft + ค่าบริการ + VAT 7%</td><td>" + (billOld.total - billOld.base).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td><td>" + (billNew.total - billNew.base).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td><td>-" + ((billOld.total - billOld.base) - (billNew.total - billNew.base)).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td></tr>" +
+    "<tr class='highlight-row'><td>ยอดชำระสุทธิต่อเดือน</td><td>" + billOld.total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td><td>" + billNew.total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ.</td><td>ประหยัด " + saveMonth.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + " บ. (" + savePct.toFixed(1) + "%)</td></tr>";
+
+  document.getElementById('wireList').innerHTML =
+    "<li class='dc'><b>[1] แผงโซลาร์ ➔ DC Combiner ➔ Inverter:</b> สาย PV1-F (1500VDC) จำนวน <b>" + dcWires + " เส้น</b> (" + nStr + " สตริง × 2 เส้น) ขนาด 1C-" + dcSize + " + สายดิน 6 mm²</li>" +
+    "<li class='dc'><b>[2] อุปกรณ์ป้องกันฝั่ง DC:</b> DC Fuse " + dcFuse + "A 1000VDC + DC SPD " + maxVdc + "V + DC Switch 32A (Voc เย็น = " + (pPerStr * vocCold).toFixed(0) + "V &lt; " + maxVdc + "V)</li>" +
+    "<li><b>[3] Inverter ➔ AC Combiner ➔ ตู้ MDB:</b> " + acFull + " ผ่าน AC Breaker " + acCb + "A (" + (phase === 1 ? "2P" : "3P/4P") + ") + AC SPD Type II</li>" +
+    "<li><b>[4] ความคุ้มทุนโครงการ:</b> ขนาด " + actualKwp.toFixed(2) + " kWp (" + nPanels + " แผง × " + panel.w + "W) | ประหยัดปีละ <b>" + Math.round(saveMonth * 12).toLocaleString() + " บ.</b> | คืนทุน ~<b>" + payback.toFixed(1) + " ปี</b></li>";
+}
+
+window.onload = calculate;
+</script>
+</body>
+</html>
