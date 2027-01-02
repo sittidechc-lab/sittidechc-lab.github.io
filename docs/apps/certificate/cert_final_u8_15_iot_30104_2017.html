@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2)</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2) ระดับ ปวส. | การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (42/60 ข้อ) | เวลาทำข้อสอบ 60 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">60:00</span> นาที</span>
+    <span>จำนวน 60 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนนสอบปลายภาค (60 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "1. โปรโตคอล HTTP REST API ใช้โครงสร้างการสื่อสารรูปแบบใดระหว่างอุปกรณ์ IoT กับเครื่องแม่ข่าย", "opts": ["Request - Response", "Publish - Subscribe", "Peer - to - Peer", "Token - Ring"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "2. หากต้องการส่งข้อมูลชุดใหญ่ในรูปแบบ JSON โดยซ่อนข้อมูลไว้ในส่วนเนื้อหา (Request Body) ไม่ให้แสดงบนแถบ URL ควรเลือกใช้ HTTP Method ใด", "opts": ["POST", "GET", "HEAD", "OPTIONS"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "3. รหัสสถานะตอบกลับ HTTP Status Code ใด แสดงว่าเครื่องแม่ข่ายได้รับคำร้องและประมวลผลสำเร็จเรียบร้อย", "opts": ["200 OK", "400 Bad Request", "401 Unauthorized", "404 Not Found"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "4. หากบอร์ด ESP32 ส่งคำร้อง HTTP แล้วได้รับรหัสสถานะ 404 Not Found เกิดจากสาเหตุใด", "opts": ["ไม่พบเส้นทาง URL Endpoint ที่ระบุบนเซิร์ฟเวอร์", "รหัสผ่าน Wi-Fi ไม่ถูกต้อง", "โครงสร้าง JSON ใส่ปีกกาเกิน", "แรงดันไฟเลี้ยงบอร์ดไม่เพียงพอ"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "5. ข้อใดคือจุดเด่นสำคัญที่ทำให้โปรโตคอล MQTT เหมาะสมกับงาน IoT มากกว่าโปรโตคอล HTTP", "opts": ["มีส่วนหัวเริ่มต้นเพียง 2 ไบต์ ประหยัดพลังงานและตอบสนองแบบเรียลไทม์", "มีส่วนหัว (Header) ขนาดใหญ่ถึง 1,000 ไบต์", "ต้องคอยส่งคำร้องถามซ้ำ (Polling) ตลอดเวลา", "ใช้รับ-ส่งไฟล์วิดีโอความละเอียดสูงได้ดี"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "6. ในสถาปัตยกรรมของโปรโตคอล MQTT ส่วนประกอบใดทำหน้าที่เป็นเซิร์ฟเวอร์ตัวกลางคอยรับและคัดกรองกระจายข้อมูลตามหัวข้อ (Topic)", "opts": ["MQTT Broker", "Publisher", "Subscriber", "Web Browser"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "7. พอร์ตมาตรฐาน (Default Port) ของการเชื่อมต่อโปรโตคอล MQTT แบบทั่วไป (ไม่เข้ารหัส) คือพอร์ตหมายเลขใด", "opts": ["Port 1883", "Port 80", "Port 443", "Port 8883"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "8. หากต้องการลงทะเบียนรับข้อมูลอุณหภูมิจากทุกห้องภายในโรงเรือน โดยใช้โครงสร้าง Topic ว่า farm/+/temp สัญลักษณ์ + หมายถึงข้อใด", "opts": ["Single-level Wildcard แทนชื่อหัวข้อเพียง 1 ระดับชั้นในตำแหน่งนั้น", "Multi-level Wildcard แทนชื่อหัวข้อทุกระดับชั้นที่อยู่ถัดไปทั้งหมด", "การบวกค่าอุณหภูมิทุกห้องเข้าด้วยกันอัตโนมัติ", "การยกเลิกการรับข้อมูลจากหัวข้อนั้น"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "9. เหตุผลสำคัญที่สุดที่ต้องนำระบบคลาวด์คอมพิวติ้ง (Cloud Computing) มาใช้งานร่วมกับบอร์ดสมองกลฝังตัวขนาดเล็กอย่าง ESP32 คือข้อใด", "opts": ["เพื่อจัดเก็บข้อมูลเซนเซอร์ย้อนหลังระยะยาวและเข้าถึงข้อมูลได้จากทุกที่ผ่านอินเทอร์เน็ต", "เพื่อเพิ่มความเร็วสัญญาณนาฬิกาของซีพียูบนบอร์ด ESP32", "เพื่อแปลงสัญญาณแอนะล็อกเป็นดิจิทัลโดยไม่ต้องต่อวงจรแบ่งแรงดัน", "เพื่อจ่ายแรงดันไฟฟ้าเลี้ยงโมดูลรีเลย์ผ่านระบบไร้สาย"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "10. แพลตฟอร์ม ThingSpeak IoT พัฒนาโดยบริษัทใด และรองรับการวิเคราะห์ข้อมูลร่วมกับเครื่องมือใดได้โดยตรง", "opts": ["MathWorks — วิเคราะห์ข้อมูลขั้นสูงด้วย MATLAB ได้ทันที", "Google — วิเคราะห์ร่วมกับ Google Looker Studio", "Espressif Systems — วิเคราะห์ร่วมกับ ESP-IDF", "Microsoft — วิเคราะห์ร่วมกับ Power BI Desktop เท่านั้น"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "11. ใน 1 Channel (ช่องเก็บข้อมูล) ของแพลตฟอร์ม ThingSpeak สามารถสร้างฟิลด์ (Fields) สำหรับเก็บตัวแปรเซนเซอร์พร้อมกันได้สูงสุดกี่ฟิลด์", "opts": ["8 Fields (Field 1 – Field 8)", "4 Fields (Field 1 – Field 4)", "16 Fields (Field 1 – Field 16)", "ไม่จำกัดจำนวนฟิลด์"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "12. หากต้องการเขียนโค้ดบนบอร์ด ESP32 เพื่อส่งค่าอุณหภูมิและความชื้นขึ้นไปบันทึกบน ThingSpeak Channel ต้องใช้รหัสกุญแจใด", "opts": ["Write API Key", "Read API Key", "Channel ID Number", "Wi-Fi WPA2 Password"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "13. ข้อใดกล่าวถึงความสำคัญของการเก็บรักษา Write API Key ได้ถูกต้องที่สุด", "opts": ["ต้องเก็บรักษาเป็นความลับ เพราะผู้ที่ทราบรหัสสามารถส่งข้อมูลปลอมปนลงใน Channel ได้", "ควรเผยแพร่ในเว็บไซต์สาธารณะเพื่อให้ผู้อื่นช่วยทดสอบส่งข้อมูล", "ใช้สำหรับเข้าสู่ระบบบัญชี MathWorks เท่านั้น ไม่มีผลต่อการส่งข้อมูล", "สามารถใช้แทนรหัสผ่าน Wi-Fi Router ได้ทันที"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "14. บัญชีใช้งานฟรี (Free Account) ของ ThingSpeak กำหนดระยะห่างขั้นต่ำในการส่งข้อมูลแต่ละครั้ง (Rate Limit) ไว้ที่เท่าใด", "opts": ["ทุกๆ 15 วินาทีต่อครั้ง (แนะนำให้ตั้งหน่วงเวลา 20 วินาที)", "ทุกๆ 1 วินาทีต่อครั้ง", "ทุกๆ 5 วินาทีต่อครั้ง", "ทุกๆ 60 วินาทีต่อครั้ง"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "15. หากบอร์ด ESP32 ส่งข้อมูลขึ้น ThingSpeak บัญชีฟรีถี่เกินไป (เช่น ทุกๆ 2 วินาที) เซิร์ฟเวอร์จะตอบกลับอย่างไร", "opts": ["ปฏิเสธการบันทึกข้อมูลและคืนค่าเลข 0 กลับมาแทนเลขลำดับ Entry ID", "บันทึกข้อมูลให้ทั้งหมดตามปกติ", "ลบข้อมูลเก่าทั้งหมดใน Channel ทิ้งอัตโนมัติ", "รีสตาร์ตบัญชีผู้ใช้โดยอัตโนมัติ"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "16. เมื่อบอร์ด ESP32 ส่งข้อมูลขึ้น ThingSpeak สำเร็จ เซิร์ฟเวอร์จะคืนรหัส HTTP Status Code และข้อความใดกลับมาใน Payload", "opts": ["HTTP Code 200 และหมายเลขลำดับข้อมูล (Entry ID) ที่เพิ่มขึ้นทีละ 1", "HTTP Code 404 และข้อความ Not Found", "HTTP Code 401 และข้อความ Unauthorized", "HTTP Code 500 และค่าอุณหภูมิเฉลี่ย"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "17. ข้อใดคือหน้าที่หลักของ Blynk Cloud ในสถาปัตยกรรมแพลตฟอร์ม Blynk IoT?", "opts": ["เป็นเซิร์ฟเวอร์ตัวกลางซิงโครไนซ์ข้อมูลระหว่างบอร์ดฮาร์ดแวร์กับสมาร์ตโฟนแบบเรียลไทม์", "ทำหน้าที่เป็นตัวต้านทานแบ่งแรงดันให้เซนเซอร์", "ใช้คอมไพล์ซอร์สโค้ดภาษา C++ แทน Arduino IDE", "ใช้ขยายสัญญาณ Wi-Fi จาก 2.4 GHz เป็น 5 GHz"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "18. ข้อมูลประจำตัวคู่ใดที่บอร์ด ESP32 ต้องใช้เพื่อยืนยันสิทธิ์เชื่อมต่อกับโครงการบน Blynk Cloud?", "opts": ["BLYNK_TEMPLATE_ID และ BLYNK_AUTH_TOKEN", "SSID และ Subnet Mask", "MAC Address และ Gateway IP", "Write API Key และ Channel ID"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "19. ช่องทางรับ-ส่งข้อมูลเสมือนระหว่างแอปพลิเคชัน Blynk กับซอร์สโค้ดในบอร์ด ESP32 เรียกว่าอะไร?", "opts": ["Datastreams (Virtual Pins : V0–V255)", "Physical Pins", "Analog Channels", "Serial Ports"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "20. บรรทัดคำสั่ง #define BLYNK_TEMPLATE_ID และ #define BLYNK_AUTH_TOKEN ควรวางไว้ตำแหน่งใดของโค้ด?", "opts": ["บรรทัดบนสุดของโปรแกรม ก่อนคำสั่ง #include ไลบรารี Blynk", "ภายในฟังก์ชัน void setup() หลัง Serial.begin()", "ภายในฟังก์ชัน void loop() ก่อน Blynk.run()", "บรรทัดล่างสุดของโปรแกรม"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "21. ฟังก์ชันใดในไลบรารี Blynk ที่จะทำงานอัตโนมัติเมื่อผู้ใช้กดปุ่มหรือเลื่อนสไลเดอร์บนสมาร์ตโฟน?", "opts": ["BLYNK_WRITE(V0)", "Blynk.virtualWrite(V0)", "Blynk.begin()", "timer.setInterval()"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "22. ภายในฟังก์ชัน BLYNK_WRITE(V0) หากต้องการอ่านค่าจำนวนเต็ม (0 หรือ 1) ที่ส่งมาจากปุ่มกดบนแอปฯ ต้องใช้คำสั่งใด?", "opts": ["param.asInt()", "digitalRead(V0)", "analogRead(V0)", "Blynk.read(V0)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "23. หากบอร์ด ESP32 อ่านค่าอุณหภูมิได้ 29.5 °C และต้องการส่งขึ้นไปแสดงบนวิดเจ็ต Gauge ที่ผูกกับขา V1 ต้องใช้คำสั่งใด?", "opts": ["Blynk.virtualWrite(V1, 29.5);", "BLYNK_WRITE(V1, 29.5);", "digitalWrite(V1, 29.5);", "Serial.write(V1, 29.5);"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "24. เหตุใดจึงห้ามใช้คำสั่ง delay(5000); ในฟังก์ชัน void loop() เมื่อเขียนโปรแกรมเชื่อมต่อกับ Blynk Cloud?", "opts": ["ขัดขวางการทำงานของ Blynk.run() ส่งผลให้บอร์ดขึ้นสถานะ Offline", "ทำให้หลอด LED ขาดทันที", "ทำให้รหัส Auth Token เปลี่ยนแปลงอัตโนมัติ", "ทำให้ Wi-Fi เปลี่ยนคลื่นความถี่เป็น 5 GHz"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "25. การออกแบบระบบอัตโนมัติแบบมีเงื่อนไข (Condition / Threshold Trigger) มีหลักการทำงานตรงกับข้อใดมากที่สุด", "opts": ["เปรียบเทียบค่าที่อ่านได้จากเซนเซอร์กับค่าเกณฑ์ที่กำหนดไว้ (If-Then) เพื่อสั่งเปิด-ปิดโหลดอัตโนมัติ", "สั่งงานอุปกรณ์ตามเวลาที่ตั้งไว้ล่วงหน้าทุกวันโดยไม่สนใจค่าจากเซนเซอร์", "รอให้ผู้ใช้งานกดปุ่มสั่งงานผ่านสมาร์ตโฟนด้วยตนเองทุกครั้ง", "ส่งข้อมูลจากเซนเซอร์ไปบันทึกบนคลาวด์เพียงอย่างเดียวโดยไม่ควบคุมเอาต์พุต"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "26. หากกำหนดเงื่อนไขเปิดพัดลมเมื่ออุณหภูมิ > 30.0°C และปิดเมื่ออุณหภูมิ <= 30.0°C (จุดตัดเดียว) จะเกิดปัญหาใดเมื่ออุณหภูมิแกว่งอยู่ระหว่าง 29.9°C ถึง 30.1°C", "opts": ["หน้าสัมผัสรีเลย์จะตัด-ต่อถี่รัว (Relay Chattering) จนเกิดประกายไฟและชำรุดเสียหายเร็ว", "เซนเซอร์ DHT22 จะหยุดส่งค่าข้อมูลทันที", "บอร์ด ESP32 จะรีเซ็ตตัวเองอัตโนมัติ", "สัญญาณ Wi-Fi จะถูกตัดการเชื่อมต่อจากเราเตอร์"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "27. เทคนิคการกำหนดช่วงต่างระหว่างจุดเปิดและจุดปิดของอุปกรณ์ควบคุม (เช่น เปิดพัดลมที่ 32°C และปิดที่ 29°C) เรียกว่าอะไร", "opts": ["Hysteresis / Deadband", "Debouncing", "PWM Modulation", "Time Synchronization"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "28. จากเงื่อนไข Hysteresis ที่กำหนดให้เปิดพัดลมเมื่ออุณหภูมิ >= 32.0°C และปิดเมื่ออุณหภูมิ <= 29.0°C หากขณะนี้พัดลมกำลังเปิดทำงานอยู่ และอุณหภูมิลดลงมาอยู่ที่ 30.5°C พัดลมจะมีสถานะอย่างไร", "opts": ["พัดลมยังคงเปิดทำงานต่อเนื่องไปจนกว่าอุณหภูมิจะลดลงถึง 29.0°C", "พัดลมหยุดทำงานทันทีเพราะต่ำกว่า 32.0°C", "พัดลมจะเปิด-ปิดสลับกันทุก 2 วินาที", "พัดลมจะลดความเร็วรอบลงครึ่งหนึ่ง"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "29. โปรโตคอล NTP (Network Time Protocol) ทำหน้าที่หลักอะไรในระบบสมองกลฝังตัวและงาน IoT", "opts": ["ซิงโครไนซ์เทียบเวลาจริงมาตรฐานสากลผ่านเครือข่ายอินเทอร์เน็ต", "เข้ารหัสข้อมูลก่อนส่งขึ้นระบบคลาวด์", "แปลงสัญญาณแอนะล็อกเป็นดิจิทัลความละเอียดสูง", "ค้นหาหมายเลข MAC Address ของอุปกรณ์บนเครือข่าย"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "30. ข้อใดคือข้อได้เปรียบสำคัญของการใช้โปรโตคอล NTP บนบอร์ด ESP32 แทนการต่อโมดูลนาฬิกาฐานเวลาจริง (RTC DS3231)", "opts": ["ลดจำนวนอุปกรณ์ฮาร์ดแวร์และได้เวลาที่แม่นยำตรงกับเซิร์ฟเวอร์สากลโดยไม่คลาดเคลื่อน", "สามารถตั้งเวลาทำงานได้แม้ไม่มีการเชื่อมต่อเครือข่าย Wi-Fi", "กินกระแสไฟฟ้าต่ำกว่าการใช้โมดูล RTC ในโหมด Deep Sleep", "สามารถวัดอุณหภูมิและความชื้นไปพร้อมกันได้ในตัว"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "31. ในการเรียกใช้ฟังก์ชัน configTime(gmtOffset_sec, daylightOffset_sec, \"pool.ntp.org\"); บนบอร์ด ESP32 สำหรับประเทศไทย (UTC+7) ต้องกำหนดค่าพารามิเตอร์ gmtOffset_sec เป็นเท่าใด", "opts": ["25,200", "7", "420", "3,600"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "32. สมาชิกตัวแปรใดในโครงสร้างข้อมูล struct tm ของภาษา C/C++ ที่ใช้เก็บค่า 'ชั่วโมงปัจจุบัน' ในรูปแบบ 24 ชั่วโมง (0-23)", "opts": ["timeinfo.tm_hour", "timeinfo.tm_min", "timeinfo.tm_sec", "timeinfo.tm_wday"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "33. ระบบย่อยใดในบ้านอัจฉริยะ (Smart Home) ที่ทำหน้าที่ติดตามปริมาณการใช้พลังงานไฟฟ้า (V, I, W, kWh) แบบเรียลไทม์และช่วยลดค่าไฟฟ้า?", "opts": ["ระบบจัดการพลังงานไฟฟ้า (Smart Energy Management)", "ระบบแสงสว่างอัจฉริยะ (Smart Lighting)", "ระบบปรับอากาศและระบายอากาศ (HVAC & Climate)", "ระบบรักษาความปลอดภัย (Smart Security)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "34. ในการออกแบบระบบบ้านอัจฉริยะ หากต้องการให้หลอดไฟทางเดินเปิดอัตโนมัติเฉพาะช่วงเวลากลางคืนเมื่อมีคนเดินผ่าน ควรเลือกใช้เซนเซอร์คู่ใดร่วมกัน?", "opts": ["เซนเซอร์วัดแสง (LDR / BH1750) และเซนเซอร์ตรวจจับความเคลื่อนไหว (PIR)", "เซนเซอร์ DHT22 และเซนเซอร์ PZEM-004T", "เซนเซอร์อัลตราโซนิก (HC-SR04) และเซนเซอร์วัดความชื้นในดิน", "สวิตช์แม่เหล็กประตูและเซนเซอร์วัดแก๊ส (MQ-2)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "35. อุปกรณ์อิเล็กทรอนิกส์ใดบนโมดูลรีเลย์ที่ทำหน้าที่แยกวงจรควบคุมแรงดันต่ำ (DC 3.3V/5V) ออกจากวงจรกำลังไฟบ้าน (AC 220V) ด้วยแสงอินฟราเรด?", "opts": ["ออปโตคัปเปลอร์ (Optocoupler)", "ตัวต้านทานปรับค่าได้ (Potentiometer)", "ตัวเก็บประจุแบบอิเล็กโทรไลต์ (Electrolytic Capacitor)", "ตัวควบคุมแรงดันเชิงเส้น (Linear Voltage Regulator)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "36. การต่อสายไฟฟ้ากระแสสลับ (AC 220V) เข้ากับหน้าสัมผัสรีเลย์เพื่อควบคุมหลอดไฟ 220V ข้อใดปฏิบัติได้ถูกต้องและปลอดภัยที่สุด?", "opts": ["ตัดต่อเฉพาะสายเส้นไฟ (Line : L) ผ่านขั้ว COM และ NO ส่วนสาย Neutral ต่อตรงเข้าหลอดไฟ", "ตัดต่อเฉพาะสายนิวทรัล (Neutral : N) ผ่านขั้ว COM และ NO ส่วนสาย Line ต่อตรงเข้าหลอดไฟ", "ต่อสาย Line เข้าขั้ว COM และต่อสาย Neutral เข้าขั้ว NO ของรีเลย์ตัวเดียวกัน", "ตัดต่อทั้งสาย Line และสาย Neutral รวมกันที่ขั้ว NC ของรีเลย์เพียงช่องเดียว"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "37. หากต้องการควบคุมปั๊มน้ำขนาดใหญ่หรือเครื่องปรับอากาศที่ใช้กระแสไฟฟ้าสูงกว่า 10 แอมแปร์ ควรออกแบบวงจรขับโหลดอย่างไรจึงจะปลอดภัยและทนทาน?", "opts": ["ใช้รีเลย์โมดูลขนาดเล็กไปควบคุมคอยล์ (A1-A2) ของแมกเนติกคอนแทคเตอร์ (Magnetic Contactor)", "ต่อสายไฟของปั๊มน้ำเข้ากับขา GPIO ของบอร์ด ESP32 โดยตรง", "นำหน้าสัมผัสรีเลย์ขนาดเล็ก 2 ช่องมาต่อขนานกันเพื่อหารกระแสไฟฟ้า", "เปลี่ยนสายจัมเปอร์ฝั่งไฟบ้านให้มีขนาดเล็กลงเพื่อจำกัดกระแสไหลเข้าโหลด"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "38. ข้อใดคือความหมายของหลักการ Local Fail-Safe ในระบบบ้านอัจฉริยะ (IoT for Smart Home)?", "opts": ["ระบบยังสามารถกดสวิตช์ควบคุมเครื่องใช้ไฟฟ้าหน้างานได้ตามปกติ แม้เครือข่าย Wi-Fi หรืออินเทอร์เน็ตขัดข้อง", "ระบบสามารถสั่งงานผ่านสมาร์ตโฟนได้แม้ไฟฟ้าภายในบ้านดับทั้งหมด", "ระบบจะลบรหัสผ่าน Wi-Fi อัตโนมัติเมื่อมีผู้บุกรุกเข้ามาในบ้าน", "ระบบจะส่งข้อมูลขึ้นคลาวด์ทุกๆ 10 มิลลิวินาทีเพื่อป้องกันข้อมูลสูญหาย"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "39. เหตุใดการเขียนโปรแกรมระบบบ้านอัจฉริยะแบบ Hybrid Control จึงควรหลีกเลี่ยงการใช้คำสั่ง Blynk.begin() เพียงอย่างเดียวเมื่อต้องการให้สวิตช์หน้างานทำงานได้แม้เน็ตหลุด?", "opts": ["เพราะ Blynk.begin() เป็นคำสั่งแบบหยุดรอ (Blocking) หากเชื่อมต่อ Wi-Fi ไม่ได้ โปรแกรมจะค้างและไม่อ่านค่าปุ่มกดหน้างาน", "เพราะ Blynk.begin() ไม่รองรับการเชื่อมต่อกับโมดูลรีเลย์แบบ Active Low", "เพราะ Blynk.begin() สามารถรับข้อมูลได้เฉพาะค่าทศนิยมเท่านั้น", "เพราะ Blynk.begin() ใช้หน่วยความจำแฟลชเต็มความจุของบอร์ด ESP32"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "40. เหตุผลสำคัญที่ทำให้เซนเซอร์วัดความชื้นในดินแบบ Capacitive Soil Moisture Sensor v1.2 ได้รับความนิยมมากกว่าแบบ Resistive ในงานเกษตรอัจฉริยะคือข้อใด", "opts": ["แผ่นเซนเซอร์เคลือบฉนวนป้องกันความชื้น ไม่เกิดการกัดกร่อนเป็นสนิมจากปฏิกิริยาอิเล็กโทรลิซิส", "มีราคาถูกที่สุดและไม่ต้องใช้แหล่งจ่ายไฟเลี้ยงจากบอร์ดไมโครคอนโทรลเลอร์", "สามารถส่งข้อมูลผ่าน Wi-Fi ไปยังคลาวด์ได้โดยตรงโดยไม่ต้องต่อเข้ากับบอร์ด ESP32", "วัดค่าอุณหภูมิและความชื้นสัมพัทธ์ในอากาศได้พร้อมกันในตัวเดียว"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "41. เซนเซอร์แบบ Capacitive Soil Moisture Sensor v1.2 มีลักษณะความสัมพันธ์ระหว่างความชื้นในดินกับค่าสัญญาณดิบที่อ่านได้จากขา ADC อย่างไร", "opts": ["แปรผกผัน เมื่อดินแห้งสนิทจะได้ค่าดิบสูง และเมื่อดินเปียกชุ่มจะได้ค่าดิบต่ำ", "แปรผันตรง เมื่อดินเปียกมากขึ้นจะได้ค่าดิบสูงขึ้น", "คงที่ตลอดเวลาไม่ว่าดินจะแห้งหรือเปียก", "ให้ค่าเป็นสัญญาณดิจิทัล 0 กับ 1 เท่านั้น"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "42. หากต้องการต่อขา AOUT ของเซนเซอร์วัดความชื้นในดินแบบแอนะล็อกเข้ากับบอร์ด ESP32 ที่มีการเชื่อมต่อ Wi-Fi ควรเลือกใช้ขา GPIO ใดจึงจะทำงานได้เสถียรที่สุด", "opts": ["GPIO 34 (กลุ่มขา ADC1)", "GPIO 2 (กลุ่มขา ADC2)", "GPIO 4 (กลุ่มขา ADC2)", "GPIO 15 (กลุ่มขา ADC2)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "43. จากการสอบเทียบเซนเซอร์วัดความชื้นในดิน พบว่าค่าดิบเมื่อดินแห้งสนิท (DRY_VAL) เท่ากับ 3,200 และเมื่อจุ่มน้ำ (WET_VAL) เท่ากับ 1,200 หากอ่านค่าดิบจริงในแปลงปลูกได้ 2,200 จะคิดเป็นความชื้นในดินกี่เปอร์เซ็นต์", "opts": ["50%", "25%", "65%", "75%"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "44. คำสั่ง constrain(moisture, 0, 100); ในภาษา C/C++ มีวัตถุประสงค์หลักในการใช้งานอย่างไร", "opts": ["ป้องกันค่าที่คำนวณจากฟังก์ชัน map() เกิน 100% หรือติดลบ (< 0%) ให้อยู่ในช่วง 0–100 เสมอ", "หน่วงเวลาการอ่านค่าเซนเซอร์ทุกๆ 100 มิลลิวินาที", "แปลงสัญญาณดิจิทัลให้เป็นสัญญาณความกว้างพัลส์ PWM", "รีเซ็ตค่าที่สอบเทียบไว้กลับเป็นค่าเริ่มต้นจากโรงงาน"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "45. ระบบป้องกันปั๊มน้ำเดินตัวเปล่า (Dry-Run Protection) ในโรงเรือนเกษตรอัจฉริยะทำงานอย่างไร", "opts": ["ใช้สวิตช์ลูกลอย (Float Switch) ตรวจสอบระดับน้ำในถังพัก หากน้ำหมดถังจะตัดวงจรห้ามปั๊มทำงานทันที", "เปิดปั๊มน้ำทิ้งไว้ตลอด 24 ชั่วโมงเพื่อไล่อากาศออกจากท่อ", "ลดแรงดันไฟเลี้ยงปั๊มน้ำลงเหลือ 3.3V เมื่อความชื้นในดินสูงเกิน 80%", "สั่งเปิดพัดลมระบายอากาศพร้อมกับปั๊มน้ำทุกครั้ง"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "46. หากต่อสวิตช์ลูกลอยเข้าที่ขา GPIO 14 ของบอร์ด ESP32 โดยตั้งค่า pinMode(14, INPUT_PULLUP); และอีกขั้วต่อลง GND เมื่อระดับน้ำปกติลูกลอยลอยขึ้นจนหน้าสัมผัสปิดวงจร ฟังก์ชัน digitalRead(14) จะอ่านค่าได้เป็นลอจิกใด", "opts": ["LOW (0)", "HIGH (1)", "4095", "NaN"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "47. การส่งข้อมูลเซนเซอร์ผ่านโปรโตคอล HTTP (พอร์ต 80) หรือ MQTT (พอร์ต 1883) บนเครือข่ายสาธารณะโดยไม่เข้ารหัส มีความเสี่ยงต่อภัยคุกคามรูปแบบใดมากที่สุด?", "opts": ["การดักฟังและแก้ไขข้อมูลระหว่างทาง (Man-in-the-Middle : MITM)", "การเกิดไฟฟ้าลัดวงจรในภาคจ่ายไฟของบอร์ดไมโครคอนโทรลเลอร์", "การเสื่อมสภาพของหน้าสัมผัสโมดูลรีเลย์ก่อนเวลาอันควร", "การเกิดแรงดันไฟฟ้าเหนี่ยวนำย้อนกลับ (Back-EMF) จากขดลวดมอเตอร์"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "48. หากต้องการยกระดับความปลอดภัยในการสื่อสารข้อมูลของโปรโตคอล MQTT ให้มีการเข้ารหัสแบบ TLS/SSL ควรเปลี่ยนไปใช้งานโปรโตคอลและหมายเลขพอร์ตมาตรฐานใด?", "opts": ["MQTTS บนพอร์ต 8883", "HTTP บนพอร์ต 80", "Telnet บนพอร์ต 23", "FTP บนพอร์ต 21"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "49. ข้อใดคือโปรโตคอลที่ปลอดภัยสำหรับใช้เชื่อมต่อและสั่งการระยะไกล (Remote Terminal) เข้าสู่บอร์ด Raspberry Pi แทนการใช้งาน Telnet?", "opts": ["SSH (พอร์ต 22)", "SMTP (พอร์ต 25)", "POP3 (พอร์ต 110)", "NTP (พอร์ต 123)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "50. การอัปเดตเฟิร์มแวร์ผ่านเครือข่ายไร้สายแบบปลอดภัย (Secure OTA) ป้องกันการแทรกแซงเฟิร์มแวร์ปลอมจากผู้ไม่หวังดีด้วยวิธีการใด?", "opts": ["การตรวจสอบลายเซ็นดิจิทัล (Digital Signature) และค่าแฮช SHA-256", "การลดความเร็วบอดเรต (Baud Rate) ของพอร์ตอนุกรมลงเหลือ 9600 bps", "การปิดใช้งานวงจร Watchdog Timer ก่อนเริ่มอัปโหลดไฟล์ทุกครั้ง", "การเปลี่ยนย่านความถี่ Wi-Fi จาก 2.4 GHz เป็นคลื่นวิทยุ AM"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "51. การเขียนรหัสผ่าน Wi-Fi และรหัสยืนยันตัวตน (Auth Token) ฝังไว้ในไฟล์ซอร์สโค้ดหลักโดยตรง (Hardcoding) ก่อให้เกิดความเสี่ยงด้านใด?", "opts": ["ความลับรั่วไหลสู่สาธารณะทันทีเมื่ออัปโหลดโค้ดขึ้น GitHub หรือแชร์ไฟล์ให้ผู้อื่น", "ทำให้บอร์ด ESP32 กินกระแสไฟฟ้าสูงเกินพิกัดของพอร์ต USB", "ทำให้เซนเซอร์ DHT22 อ่านค่าอุณหภูมิผิดพลาดคลาดเคลื่อนไป 10 องศาเซลเซียส", "ทำให้ไม่สามารถคอมไพล์โปรแกรมผ่านโปรแกรม Arduino IDE ได้"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "52. เมื่อแยกข้อมูลความลับไปเก็บไว้ในไฟล์ secrets.h (สำหรับ ESP32) หรือไฟล์ .env (สำหรับ Python) ต้องกำหนดค่าในไฟล์ใดเพื่อป้องกันไม่ให้ระบบ Git อัปโหลดไฟล์ความลับขึ้นเซิร์ฟเวอร์?", "opts": [".gitignore", "README.md", "requirements.txt", "platformio.ini"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "53. คำสั่งไฟร์วอลล์บนระบบปฏิบัติการ Raspberry Pi OS ข้อใดที่ช่วยปิดกั้นการเชื่อมต่อขาเข้าทั้งหมดเป็นค่าเริ่มต้น และเปิดอนุญาตเฉพาะบริการ SSH (พอร์ต 22)?", "opts": ["sudo ufw default deny incoming && sudo ufw allow 22/tcp", "sudo ufw default allow incoming && sudo ufw deny 22/tcp", "sudo apt remove ufw && sudo reboot", "sudo chmod 777 /etc/ssh/sshd_config"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "54. ตามกระบวนการพัฒนาโครงงานบูรณาการเทคโนโลยี IoT (System Engineering Lifecycle) 5 ขั้นตอน ขั้นตอนใดต้องดำเนินการเป็นอันดับแรกสุดก่อนการเลือกซื้ออุปกรณ์และเขียนผังวงจร?", "opts": ["การวิเคราะห์ปัญหาและกำหนดขอบเขตของระบบ (Requirement Analysis)", "การเขียนโปรแกรมและสร้างแดชบอร์ดบนคลาวด์ (Firmware & Cloud Integration)", "การจัดสรรขาพอร์ตและคำนวณงบประมาณกำลังไฟฟ้า (Pinout & Power Budget)", "การทดสอบความเสถียรและแก้ไขจุดบกพร่อง (Testing & Debugging)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "55. ในการออกแบบโครงงานบูรณาการบนบอร์ด ESP32 หากต้องการต่อเซนเซอร์วัดความชื้นในดินแบบอนาล็อกร่วมกับการใช้งาน Wi-Fi ควรเลือกใช้ขาพอร์ตกลุ่มใดจึงจะทำงานได้โดยไม่เกิดความขัดแย้ง?", "opts": ["กลุ่มขา ADC1 เช่น GPIO 32, GPIO 33, GPIO 34 หรือ GPIO 35", "กลุ่มขา ADC2 เช่น GPIO 2, GPIO 4 หรือ GPIO 15", "กลุ่มขาเชื่อมต่อหน่วยความจำ Flash ภายใน เช่น GPIO 6 ถึง GPIO 11", "กลุ่มขา Strapping Pins เท่านั้น เช่น GPIO 0 และ GPIO 12"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "56. เหตุใดการออกแบบงบประมาณกำลังไฟฟ้า (Power Budget) ในโครงงาน Smart Farm จึงห้ามนำขาไฟเลี้ยง 3V3 ของบอร์ด ESP32 ไปจ่ายให้ขดลวดโมดูลรีเลย์และปั๊มน้ำขนาดเล็กโดยตรง?", "opts": ["เพราะขา 3V3 ของ ESP32 จ่ายกระแสได้จำกัด เมื่อโหลดกระชากไฟจะทำให้บอร์ดเกิด Brownout Reset หรือพังเสียหาย", "เพราะขา 3V3 เป็นสัญญาณความถี่สูง PWM ที่ไม่สามารถจ่ายไฟกระแสตรงได้", "เพราะโมดูลรีเลย์และปั๊มน้ำต้องใช้แรงดันไฟฟ้ากระแสสลับ 220V เท่านั้น", "เพราะขา 3V3 จะถูกตัดไฟอัตโนมัติทันทีเมื่อบอร์ดเชื่อมต่อเข้ากับ Blynk Cloud"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "57. ในการจัดสรรขาพอร์ตบนบอร์ด ESP32 สำหรับโครงงานบูรณาการที่มีทั้งจอ OLED 0.96 นิ้ว (I2C) เซนเซอร์ DHT22 ปุ่มกดหน้างาน และรีเลย์ 2 ช่อง ข้อใดกำหนดขาพอร์ตได้เหมาะสมและปลอดภัยที่สุด?", "opts": ["OLED (SDA 21, SCL 22), DHT22 (GPIO 4), ปุ่มกด (GPIO 14), รีเลย์ (GPIO 26, 27)", "OLED (GPIO 6, 7), DHT22 (GPIO 8), ปุ่มกด (GPIO 9), รีเลย์ (GPIO 10, 11)", "OLED (SDA 0, SCL 2), DHT22 (GPIO 12), ปุ่มกด (GPIO 15), รีเลย์ (GPIO 34, 35)", "OLED (SDA 34, SCL 35), DHT22 (GPIO 36), ปุ่มกด (GPIO 39), รีเลย์ (GPIO 1, 3)"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "58. โครงงานบ้านอัจฉริยะ (Smart Home Mini Project) และโครงงานเกษตรอัจฉริยะ (Smart Farm Mini Project) มีจุดเด่นของตรรกะการควบคุมที่แตกต่างกันตามข้อใด?", "opts": ["Smart Home เน้นควบคุมไฟแบบ Hybrid Control และกันขโมย ส่วน Smart Farm เน้นควบคุมความชื้นดินแบบ Hysteresis และป้องกัน Dry-Run", "Smart Home เน้นระบบป้องกันปั๊มเดินตัวเปล่า ส่วน Smart Farm เน้นตรวจจับผู้บุกรุกผ่าน PIR", "Smart Home ไม่จำเป็นต้องใช้เครือข่ายอินเทอร์เน็ต ส่วน Smart Farm ต้องใช้สายแลนเท่านั้น", "Smart Home ใช้เซนเซอร์วัดความชื้นดินเป็นหลัก ส่วน Smart Farm ใช้สวิตช์แม่เหล็กประตูเป็นหลัก"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "59. เหตุใดการเขียนโปรแกรมโครงงานบูรณาการที่มีทั้งหน้าจอ OLED เซนเซอร์ และแอป Blynk IoT จึงต้องใช้โครงสร้างแบบ Non-Blocking ร่วมกับอ็อบเจกต์ BlynkTimer แทนการใช้คำสั่ง delay() ยาวๆ?", "opts": ["เพื่อไม่ให้ซีพียูหยุดรอจนขัดขวางการทำงานของ Blynk.run() การกดปุ่มหน้างาน และป้องกัน Watchdog Timer รีบูตบอร์ด", "เพื่อให้บอร์ด ESP32 ประหยัดหน่วยความจำ Flash ได้มากขึ้นถึง 80 เปอร์เซ็นต์", "เพราะภาษา C++ บน Arduino IDE เวอร์ชันใหม่ได้ยกเลิกคำสั่ง delay() ไปแล้ว", "เพื่อให้หน้าจอ OLED สามารถแสดงผลภาพสีความละเอียดสูงได้"], "ans": 0}, {"unit": "การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15)", "q": "60. ในตัวอย่างโค้ดโครงงานบูรณาการบทที่ 15 กลไก Local Fail-Safe ทำงานอย่างไรเมื่อสัญญาณอินเทอร์เน็ตหรือเซิร์ฟเวอร์ Blynk Cloud ขัดข้อง?", "opts": ["ผู้ใช้ยังสามารถกดปุ่มสวิตช์หน้างาน (GPIO 14) เพื่อเปิด-ปิดโหลด และระบบอัตโนมัติจากเซนเซอร์ยังคงทำงานได้ตามปกติ", "ระบบจะตัดไฟเลี้ยงอุปกรณ์ไฟฟ้าทั้งหมดในบ้านและปิดหน้าจอ OLED จนกว่าอินเทอร์เน็ตจะกลับมา", "บอร์ด ESP32 จะส่งรหัสผ่าน Wi-Fi กลับไปยังสมาร์ตโฟนผ่านบลูทูธอัตโนมัติ", "ระบบจะเปลี่ยนไปใช้การควบคุมผ่านสาย USB คอมพิวเตอร์แทนโดยอัตโนมัติ"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 60 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบปลายภาค 60 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 42;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์ (รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง | การวัดผลประเมินผลปลายภาค (บทที่ 8 - บทที่ 15))' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 42/60 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+<!-- KRU_EXAM_GUARD_V1 -->
+<style>
+  body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+  input, textarea { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
+</style>
+<script>
+(function() {
+  const TEACHER_SECRET = "skntc2570";
+  let teacherUnlocked = false;
+  let tabSwitchCount = 0;
+  let examSubmitted = false;
+  const examStartTime = Date.now();
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(1, Math.floor(ms / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')} นาที ${String(secs).padStart(2, '0')} วินาที`;
+  }
+
+  function runTeacherAutoSolve() {
+    teacherUnlocked = true;
+    document.body.style.userSelect = "text";
+    const nameEl = document.getElementById("studentName");
+    const infoEl = document.getElementById("studentInfo");
+    if (nameEl && (!nameEl.value || nameEl.value.trim() === TEACHER_SECRET)) {
+      nameEl.value = "นายทดสอบ ระบบตรวจคะแนน (ผู้สอน)";
+    }
+    if (infoEl && !infoEl.value) {
+      infoEl.value = "ผู้สอนตรวจระบบ | วิทยาลัยเทคนิคสกลนคร";
+    }
+    if (typeof questions !== "undefined" && Array.isArray(questions)) {
+      questions.forEach((item, idx) => {
+        const arr = item.shuffled || item.options || item.opts || [];
+        let correctIdx = arr.findIndex(opt => opt && opt.isCorrect);
+        if (correctIdx === -1 && typeof item.ans === "number") correctIdx = item.ans;
+        const radio = document.querySelector(`input[name="q${idx}"][value="${correctIdx}"]`);
+        if (radio) radio.checked = true;
+      });
+    }
+    if (typeof submitQuiz === "function" && !examSubmitted) {
+      submitQuiz();
+    }
+  }
+
+  document.addEventListener("contextmenu", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function(e) {
+    if (!teacherUnlocked) e.preventDefault();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      const pwd = prompt("🔐 โหมดผู้สอน: กรุณากรอกรหัสลับเพื่อปลดล็อกและตรวจคำตอบอัตโนมัติ");
+      if (pwd === TEACHER_SECRET) {
+        runTeacherAutoSolve();
+      } else if (pwd !== null) {
+        alert("❌ รหัสลับไม่ถูกต้อง");
+      }
+      return;
+    }
+    if (teacherUnlocked) return;
+    const isInput = e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName);
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && ["u", "c", "x", "s", "p"].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.key.toLowerCase() === "a" && !isInput)
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e.target && e.target.id === "studentName" && e.target.value.trim() === TEACHER_SECRET) {
+      runTeacherAutoSolve();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && !teacherUnlocked && !examSubmitted) {
+      tabSwitchCount++;
+      if (tabSwitchCount >= 3) {
+        alert("⚠️ ตรวจพบการสลับหน้าจอครบ 3 ครั้ง ระบบจะส่งคำตอบของคุณทันที!");
+        if (typeof submitQuiz === "function") submitQuiz();
+      } else {
+        alert(`⚠️ คำเตือนครั้งที่ ${tabSwitchCount}/3 : ห้ามสลับแท็บหรือออกจากหน้าต่างขณะทำข้อสอบ (หากครบ 3 ครั้งระบบจะบังคับส่งข้อสอบทันที)`);
+      }
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function() {
+    if (typeof window.submitQuiz === "function") {
+      const origSubmit = window.submitQuiz;
+      window.submitQuiz = function() {
+        const res = origSubmit.apply(this, arguments);
+        const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+        if (resultBox && resultBox.innerHTML.trim() !== "") {
+          examSubmitted = true;
+          if (!resultBox.innerHTML.includes("เวลาที่ใช้ทำข้อสอบ")) {
+            const usedTime = formatDuration(Date.now() - examStartTime);
+            const nowStr = new Date().toLocaleString("th-TH");
+            resultBox.insertAdjacentHTML(
+              "beforeend",
+              `<div style="margin-top:10px;padding:8px 12px;background:#f1f5f9;border-radius:6px;font-size:0.92em;color:#334155;">⏱️ <b>เวลาที่ใช้ทำข้อสอบ:</b> ${usedTime} | <b>ส่งเมื่อ:</b> ${nowStr}</div>`
+            );
+          }
+        }
+        return res;
+      };
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
