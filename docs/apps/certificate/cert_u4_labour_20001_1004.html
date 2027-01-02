@@ -493,6 +493,7 @@ function submitQuiz(autoSubmit = false) {
 
 
 
+
 <!-- KRU_SCORE_ONLY_LOCK_V1 -->
 <style>
   .correct, .incorrect, .wrong, .ans-correct, .ans-wrong, .kru-opt-right, .kru-opt-wrong {
@@ -507,18 +508,49 @@ function submitQuiz(autoSubmit = false) {
 </style>
 <script>
 (function() {
-  function lockAfterSubmit() {
-    // 1. ล้างสีไฮไลต์และป้ายเฉลยทั้งหมดออก ให้เหลือเฉพาะคะแนนรวม
-    document.querySelectorAll(".correct, .incorrect, .wrong, .ans-correct, .ans-wrong, .kru-opt-right, .kru-opt-wrong").forEach(el => {
-      el.classList.remove("correct", "incorrect", "wrong", "ans-correct", "ans-wrong", "kru-opt-right", "kru-opt-wrong");
-      el.style.backgroundColor = "";
-      el.style.borderColor = "";
-      el.style.color = "";
-    });
-    document.querySelectorAll(".explanation, .feedback, .correct-answer-text, .kru-status-badge").forEach(el => el.remove());
+  function wipeAllAnswerHighlights() {
+    // 1. ล็อกปุ่มตัวเลือกทั้งหมดและล้างสีเขียว/แดงที่ตัวเลือก (label / div ครอบตัวเลือก)
+    document.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.disabled = true;
+      const targets = [r.parentElement, r.parentElement ? r.parentElement.parentElement : null];
+      targets.forEach(el => {
+        if (!el || el.querySelectorAll('input[type="radio"]').length > 1) return;
+        Array.from(el.classList).forEach(cls => {
+          if (/correct|wrong|incorrect|right|ans|green|red|pass|fail|highlight|selected/i.test(cls)) {
+            el.classList.remove(cls);
+          }
+        });
+        el.style.background = "";
+        el.style.backgroundColor = "";
+        el.style.border = "";
+        el.style.borderColor = "";
+        el.style.color = "";
+        el.style.fontWeight = "";
 
-    // 2. ล็อกตัวเลือกทั้งหมดและปุ่มส่ง เพื่อไม่ให้แก้ทีละข้อแล้วกดส่งซ้ำ
-    document.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+        // ลบป้าย ✅ ❌ หรือข้อความเฉลยที่แทรกในตัวเลือก
+        el.querySelectorAll('span, small, b, strong, div').forEach(child => {
+          if (child.querySelector('input[type="radio"]')) return;
+          const t = child.textContent || "";
+          if (/[✅❌✔✖]|เฉลย|คำตอบที่ถูก|ถูกต้อง|ตอบผิด/.test(t)) {
+            child.remove();
+          }
+        });
+        el.childNodes.forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+            node.nodeValue = node.nodeValue.replace(/\s*(\(เฉลย\)|\(คำตอบที่ถูก\)|✅|❌|✔|✖)\s*/g, "");
+          }
+        });
+      });
+    });
+
+    // 2. ลบกล่องอธิบายเฉลยใต้ข้อคำถาม (ยกเว้นกล่องสรุปผลคะแนน #result)
+    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    document.querySelectorAll(".explanation, .feedback, .correct-answer-text, .kru-status-badge, [id^='exp'], [id^='ans'], [id^='feedback']").forEach(el => {
+      if (resultBox && (el === resultBox || resultBox.contains(el))) return;
+      el.remove();
+    });
+
+    // 3. ล็อกปุ่มส่งข้อสอบ และตั้งปุ่มทำใหม่ให้รีโหลดสุ่มข้อสอบใหม่
     document.querySelectorAll('button').forEach(btn => {
       const txt = btn.textContent || "";
       if (txt.includes("ส่งคำตอบ") || txt.includes("ตรวจผลคะแนน")) {
@@ -526,7 +558,6 @@ function submitQuiz(autoSubmit = false) {
         btn.style.opacity = "0.55";
         btn.style.cursor = "not-allowed";
       }
-      // 3. ปุ่มทำแบบทดสอบใหม่ ให้รีโหลดหน้าเพื่อสุ่มข้อและตัวเลือกใหม่ทั้งหมด
       if (txt.includes("ทำแบบทดสอบใหม่") || txt.includes("ทำใหม่")) {
         btn.onclick = function(e) {
           e.preventDefault();
@@ -535,8 +566,7 @@ function submitQuiz(autoSubmit = false) {
       }
     });
 
-    // ปรับข้อความแนะนำในการ์ดผลคะแนนให้สอดคล้องกับการไม่แสดงเฉลย
-    const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
+    // 4. ปรับข้อความแนะนำในการ์ดสรุปผลคะแนน
     if (resultBox) {
       resultBox.innerHTML = resultBox.innerHTML.replace(
         /สามารถเลื่อนขึ้นไปตรวจสอบเฉลย[^<]*/g,
@@ -552,7 +582,9 @@ function submitQuiz(autoSubmit = false) {
         const res = prevSubmit.apply(this, arguments);
         const resultBox = document.getElementById("result") || document.querySelector(".result-box, #resultBox, #scoreCard");
         if (resultBox && resultBox.innerHTML.trim() !== "") {
-          setTimeout(lockAfterSubmit, 20);
+          wipeAllAnswerHighlights();
+          setTimeout(wipeAllAnswerHighlights, 30);
+          setTimeout(wipeAllAnswerHighlights, 150);
         }
         return res;
       };
