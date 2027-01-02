@@ -408,6 +408,71 @@ nav:
               - แบบทดสอบประจำบทที่ 15 (15 ข้อ): apps/certificate/cert_u15_iot_30104_2017.html
           - 📝 สอบวัดผลปลายภาค บทที่ 8-15 (60 ข้อ): apps/certificate/cert_final_u8_15_iot_30104_2017.html
           - 🎓 สอบวัดผลปลายภาคและรับเกียรติบัตร บทที่ 1-15 (100 ข้อ): apps/certificate/cert_final100_iot_30104_2017.html
+      - 6. การเป็นผู้ประกอบการ (30001-1001):
+          - เอกสารผู้สอนและแผนการสอน:
+              - โครงการสอน (Course Syllabus): entrepreneurship/plan.md
+              - แบบวิเคราะห์หลักสูตรรายวิชา: entrepreneurship/analysis.md
+              - แผนการจัดการเรียนรู้รายหน่วย (บทที่ 1-15): entrepreneurship/units.md
+          - บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับการเป็นผู้ประกอบการ (Introduction to Entrepreneurship):
+              - ใบความรู้ บทที่ 1: entrepreneurship/ch1.md
+              - ใบงานที่ 1: entrepreneurship/ws1.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 1: entrepreneurship/v1.md
+          - บทที่ 2 คุณสมบัติและจรรยาบรรณของผู้ประกอบการ (Traits & Business Ethics):
+              - ใบความรู้ บทที่ 2: entrepreneurship/ch2.md
+              - ใบงานที่ 2: entrepreneurship/ws2.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 2: entrepreneurship/v2.md
+          - บทที่ 3 การจัดตั้งธุรกิจและรูปแบบองค์กรธุรกิจ (Business Establishment & Organization):
+              - ใบความรู้ บทที่ 3: entrepreneurship/ch3.md
+              - ใบงานที่ 3: entrepreneurship/ws3.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 3: entrepreneurship/v3.md
+          - บทที่ 4 การสำรวจโอกาสทางธุรกิจและการวิเคราะห์สภาพแวดล้อม (SWOT Analysis):
+              - ใบความรู้ บทที่ 4: entrepreneurship/ch4.md
+              - ใบงานที่ 4: entrepreneurship/ws4.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 4: entrepreneurship/v4.md
+          - บทที่ 5 การบริหารจัดการและทรัพยากรมนุษย์ (Business Management & HR):
+              - ใบความรู้ บทที่ 5: entrepreneurship/ch5.md
+              - ใบงานที่ 5: entrepreneurship/ws5.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 5: entrepreneurship/v5.md
+          - บทที่ 6 การจัดการการผลิตและการดำเนินงาน (Production & Operations Management):
+              - ใบความรู้ บทที่ 6: entrepreneurship/ch6.md
+              - ใบงานที่ 6: entrepreneurship/ws6.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 6: entrepreneurship/v6.md
+          - บทที่ 7 การตลาดและการวิเคราะห์พฤติกรรมผู้บริโภค (Marketing & Consumer Behavior):
+              - ใบความรู้ บทที่ 7: entrepreneurship/ch7.md
+              - ใบงานที่ 7: entrepreneurship/ws7.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 7: entrepreneurship/v7.md
+          - บทที่ 8 การใช้เทคโนโลยีดิจิทัลในการประกอบธุรกิจ (Digital Business & E-Commerce):
+              - ใบความรู้ บทที่ 8: entrepreneurship/ch8.md
+              - ใบงานที่ 8: entrepreneurship/ws8.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 8: entrepreneurship/v8.md
+          - บทที่ 9 การจัดหาเงินทุนและการวางแผนการเงินเบื้องต้น (Funding & Financial Planning):
+              - ใบความรู้ บทที่ 9: entrepreneurship/ch9.md
+              - ใบงานที่ 9: entrepreneurship/ws9.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 9: entrepreneurship/v9.md
+          - บทที่ 10 การคำนวณต้นทุน การตั้งราคา และจุดคุ้มทุน (Cost, Pricing & Break-Even Point):
+              - ใบความรู้ บทที่ 10: entrepreneurship/ch10.md
+              - ใบงานที่ 10: entrepreneurship/ws10.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 10: entrepreneurship/v10.md
+          - บทที่ 11 โครงสร้างและหลักการเขียนแผนธุรกิจ (Business Plan Structure):
+              - ใบความรู้ บทที่ 11: entrepreneurship/ch11.md
+              - ใบงานที่ 11: entrepreneurship/ws11.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 11: entrepreneurship/v11.md
+          - บทที่ 12 การเขียนแผนการตลาดและแผนการผลิต/ดำเนินงาน (Marketing & Operation Plan):
+              - ใบความรู้ บทที่ 12: entrepreneurship/ch12.md
+              - ใบงานที่ 12: entrepreneurship/ws12.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 12: entrepreneurship/v12.md
+          - บทที่ 13 การเขียนแผนการเงินและแผนบริหารความเสี่ยง (Financial & Risk Management Plan):
+              - ใบความรู้ บทที่ 13: entrepreneurship/ch13.md
+              - ใบงานที่ 13: entrepreneurship/ws13.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 13: entrepreneurship/v13.md
+          - บทที่ 14 การบูรณาการแผนธุรกิจอย่างง่ายด้วยเทคโนโลยีดิจิทัล (Business Plan Integration):
+              - ใบความรู้ บทที่ 14: entrepreneurship/ch14.md
+              - ใบงานที่ 14: entrepreneurship/ws14.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 14: entrepreneurship/v14.md
+          - บทที่ 15 การนำเสนอแผนธุรกิจและประเมินผล (Business Plan Pitching & Evaluation):
+              - ใบความรู้ บทที่ 15: entrepreneurship/ch15.md
+              - ใบงานที่ 15: entrepreneurship/ws15.md
+              - วิดีโอประกอบการเรียนรู้ บทที่ 15: entrepreneurship/v15.md
       - 6. วงจรไฟฟ้า (30104-2002):
           - เอกสารผู้สอนและแผนการสอน:
               - โครงการจัดการเรียนรู้ (Course Syllabus): circuits/plan.md
