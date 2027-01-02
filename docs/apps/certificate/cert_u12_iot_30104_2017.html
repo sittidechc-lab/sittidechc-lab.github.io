@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบประจำหน่วย - 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2)</title>
+<style>
+  body { font-family: 'Sarabun', Tahoma, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
+  .container { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 24px; }
+  .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .header h1 { font-size: 1.45rem; color: #0f172a; margin: 0 0 6px 0; }
+  .header p { margin: 4px 0; color: #475569; font-size: 0.95rem; }
+  .timer-bar { position: sticky; top: 8px; z-index: 50; background: #0f172a; color: #fde047; padding: 10px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+  .info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 22px; }
+  @media (max-width: 600px) { .info-box { grid-template-columns: 1fr; } }
+  .info-box label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.92rem; }
+  .info-box input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 0.95rem; }
+  .q-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .q-title { font-weight: bold; font-size: 1.02rem; margin-bottom: 10px; color: #0f172a; }
+  .opt-label { display: block; padding: 8px 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.15s; }
+  .opt-label:hover { background: #f1f5f9; }
+  .opt-label input { margin-right: 8px; }
+  .opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #14532d; font-weight: bold; }
+  .opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d; }
+  .btn-submit { width: 100%; background: #0284c7; color: #fff; border: none; padding: 14px; font-size: 1.08rem; font-weight: bold; border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  .btn-submit:hover { background: #0369a1; }
+  .result-box { display: none; margin-top: 22px; padding: 22px; border-radius: 12px; text-align: center; border: 2px solid #cbd5e1; }
+  .result-pass { background: #f0fdf4; border-color: #22c55e; color: #14532d; }
+  .result-fail { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+  .btn-retry { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>แบบทดสอบออนไลน์ประจำหน่วย (15 ข้อ)</h1>
+    <p><strong>รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง (1-3-2) ระดับ ปวส. | บทที่ 12 : การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)</strong></p>
+    <p>ครูผู้สอน: ครูสิทธิเดช ไชยทองพันธ์ | เกณฑ์ผ่าน 70% (11/15 ข้อ) | เวลาทำข้อสอบ 20 นาที</p>
+  </div>
+
+  <div class="timer-bar">
+    <span>⏱️ เวลาคงเหลือ: <span id="timerText">20:00</span> นาที</span>
+    <span>จำนวน 15 ข้อ</span>
+  </div>
+
+  <div class="info-box">
+    <div>
+      <label for="studentName">ชื่อ - นามสกุล ผู้เข้าสอบ *</label>
+      <input type="text" id="studentName" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+    </div>
+    <div>
+      <label for="studentInfo">รหัสนักศึกษา / กลุ่มเรียน *</label>
+      <input type="text" id="studentInfo" placeholder="เช่น 67201040001 ปวช.1 ไฟฟ้า">
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitQuiz()">ส่งคำตอบและตรวจผลคะแนน (15 ข้อ)</button>
+
+  <div id="resultBox" class="result-box">
+    <h2 id="resultStatus" style="margin:0 0 8px 0;"></h2>
+    <p id="resultStudent" style="font-size:1.05rem;margin:4px 0;"></p>
+    <p id="resultScore" style="font-size:1.35rem;font-weight:bold;margin:10px 0;"></p>
+    <p id="resultNote" style="font-size:0.92rem;margin:4px 0;"></p>
+    <button type="button" class="btn-retry" onclick="location.reload()">🔄 ทำแบบทดสอบใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [{"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "1. ระบบย่อยใดในบ้านอัจฉริยะ (Smart Home) ที่ทำหน้าที่ติดตามปริมาณการใช้พลังงานไฟฟ้า (V, I, W, kWh) แบบเรียลไทม์และช่วยลดค่าไฟฟ้า?", "opts": ["ระบบจัดการพลังงานไฟฟ้า (Smart Energy Management)", "ระบบแสงสว่างอัจฉริยะ (Smart Lighting)", "ระบบปรับอากาศและระบายอากาศ (HVAC & Climate)", "ระบบรักษาความปลอดภัย (Smart Security)"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "2. ในการออกแบบระบบบ้านอัจฉริยะ หากต้องการให้หลอดไฟทางเดินเปิดอัตโนมัติเฉพาะช่วงเวลากลางคืนเมื่อมีคนเดินผ่าน ควรเลือกใช้เซนเซอร์คู่ใดร่วมกัน?", "opts": ["เซนเซอร์วัดแสง (LDR / BH1750) และเซนเซอร์ตรวจจับความเคลื่อนไหว (PIR)", "เซนเซอร์ DHT22 และเซนเซอร์ PZEM-004T", "เซนเซอร์อัลตราโซนิก (HC-SR04) และเซนเซอร์วัดความชื้นในดิน", "สวิตช์แม่เหล็กประตูและเซนเซอร์วัดแก๊ส (MQ-2)"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "3. อุปกรณ์อิเล็กทรอนิกส์ใดบนโมดูลรีเลย์ที่ทำหน้าที่แยกวงจรควบคุมแรงดันต่ำ (DC 3.3V/5V) ออกจากวงจรกำลังไฟบ้าน (AC 220V) ด้วยแสงอินฟราเรด?", "opts": ["ออปโตคัปเปลอร์ (Optocoupler)", "ตัวต้านทานปรับค่าได้ (Potentiometer)", "ตัวเก็บประจุแบบอิเล็กโทรไลต์ (Electrolytic Capacitor)", "ตัวควบคุมแรงดันเชิงเส้น (Linear Voltage Regulator)"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "4. การต่อสายไฟฟ้ากระแสสลับ (AC 220V) เข้ากับหน้าสัมผัสรีเลย์เพื่อควบคุมหลอดไฟ 220V ข้อใดปฏิบัติได้ถูกต้องและปลอดภัยที่สุด?", "opts": ["ตัดต่อเฉพาะสายเส้นไฟ (Line : L) ผ่านขั้ว COM และ NO ส่วนสาย Neutral ต่อตรงเข้าหลอดไฟ", "ตัดต่อเฉพาะสายนิวทรัล (Neutral : N) ผ่านขั้ว COM และ NO ส่วนสาย Line ต่อตรงเข้าหลอดไฟ", "ต่อสาย Line เข้าขั้ว COM และต่อสาย Neutral เข้าขั้ว NO ของรีเลย์ตัวเดียวกัน", "ตัดต่อทั้งสาย Line และสาย Neutral รวมกันที่ขั้ว NC ของรีเลย์เพียงช่องเดียว"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "5. หากต้องการควบคุมปั๊มน้ำขนาดใหญ่หรือเครื่องปรับอากาศที่ใช้กระแสไฟฟ้าสูงกว่า 10 แอมแปร์ ควรออกแบบวงจรขับโหลดอย่างไรจึงจะปลอดภัยและทนทาน?", "opts": ["ใช้รีเลย์โมดูลขนาดเล็กไปควบคุมคอยล์ (A1-A2) ของแมกเนติกคอนแทคเตอร์ (Magnetic Contactor)", "ต่อสายไฟของปั๊มน้ำเข้ากับขา GPIO ของบอร์ด ESP32 โดยตรง", "นำหน้าสัมผัสรีเลย์ขนาดเล็ก 2 ช่องมาต่อขนานกันเพื่อหารกระแสไฟฟ้า", "เปลี่ยนสายจัมเปอร์ฝั่งไฟบ้านให้มีขนาดเล็กลงเพื่อจำกัดกระแสไหลเข้าโหลด"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "6. ข้อใดคือความหมายของหลักการ Local Fail-Safe ในระบบบ้านอัจฉริยะ (IoT for Smart Home)?", "opts": ["ระบบยังสามารถกดสวิตช์ควบคุมเครื่องใช้ไฟฟ้าหน้างานได้ตามปกติ แม้เครือข่าย Wi-Fi หรืออินเทอร์เน็ตขัดข้อง", "ระบบสามารถสั่งงานผ่านสมาร์ตโฟนได้แม้ไฟฟ้าภายในบ้านดับทั้งหมด", "ระบบจะลบรหัสผ่าน Wi-Fi อัตโนมัติเมื่อมีผู้บุกรุกเข้ามาในบ้าน", "ระบบจะส่งข้อมูลขึ้นคลาวด์ทุกๆ 10 มิลลิวินาทีเพื่อป้องกันข้อมูลสูญหาย"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "7. เหตุใดการเขียนโปรแกรมระบบบ้านอัจฉริยะแบบ Hybrid Control จึงควรหลีกเลี่ยงการใช้คำสั่ง Blynk.begin() เพียงอย่างเดียวเมื่อต้องการให้สวิตช์หน้างานทำงานได้แม้เน็ตหลุด?", "opts": ["เพราะ Blynk.begin() เป็นคำสั่งแบบหยุดรอ (Blocking) หากเชื่อมต่อ Wi-Fi ไม่ได้ โปรแกรมจะค้างและไม่อ่านค่าปุ่มกดหน้างาน", "เพราะ Blynk.begin() ไม่รองรับการเชื่อมต่อกับโมดูลรีเลย์แบบ Active Low", "เพราะ Blynk.begin() สามารถรับข้อมูลได้เฉพาะค่าทศนิยมเท่านั้น", "เพราะ Blynk.begin() ใช้หน่วยความจำแฟลชเต็มความจุของบอร์ด ESP32"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "8. ในการออกแบบโหมดควบคุม 3 รูปแบบ (Hybrid Control) เมื่อผู้ใช้กดสวิตช์หน้างาน (Manual Switch) เพื่อเปิดไฟ คำสั่งใดช่วยให้ปุ่มกดบนแอปพลิเคชัน Blynk เปลี่ยนสถานะเป็นเปิดตรงกัน?", "opts": ["Blynk.virtualWrite(V0, lightState)", "BLYNK_WRITE(V0)", "Blynk.syncAll()", "digitalRead(RELAY_PIN)"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "9. จากโค้ดตัวอย่างระบบบ้านอัจฉริยะในบทที่ 12 การตั้งค่าขาปุ่มกดหน้างานด้วยคำสั่ง pinMode(BTN_PIN, INPUT_PULLUP); มีผลอย่างไรต่อการต่อวงจรและการอ่านค่าลอจิก?", "opts": ["ใช้ตัวต้านทานดึงขึ้นภายในชิป ต่อปุ่มกดลง GND โดยตรง และเมื่อกดปุ่มจะอ่านค่าได้เป็น LOW (0)", "ต้องต่อตัวต้านทานภายนอกเพิ่ม และเมื่อกดปุ่มจะอ่านค่าลอจิกได้เป็น HIGH (1)", "ใช้สำหรับอ่านสัญญาณแอนะล็อก 0–4095 จากสวิตช์หมุนปรับค่าได้เท่านั้น", "ทำให้ขาพอร์ตจ่ายแรงดันไฟเลี้ยง 5V ออกไปขับคอยล์รีเลย์ได้โดยตรง"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "10. ในระบบควบคุมพัดลมระบายอากาศอัตโนมัติที่ใช้ช่วงต่าง Hysteresis (เปิดพัดลมเมื่ออุณหภูมิ >= 32.0°C และปิดเมื่อ <= 29.0°C) หากขณะนี้อุณหภูมิห้องอยู่ที่ 30.5°C พัดลมจะทำงานอย่างไร?", "opts": ["พัดลมจะคงสถานะเดิมก่อนหน้าไว้ (หากเปิดอยู่ก็เปิดต่อ หากปิดอยู่ก็ปิดต่อ)", "พัดลมจะเปิดทำงานทันทีทุกกรณี", "พัดลมจะหยุดทำงานทันทีทุกกรณี", "พัดลมจะเปิดสลับปิดทุกๆ 1 วินาทีเพื่อรักษาอุณหภูมิ"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "11. เมื่อผู้ใช้เปิดโหมดกันขโมย (Armed Mode : V3 = 1) และเซนเซอร์ PIR ตรวจพบการเคลื่อนไหว ฟังก์ชันใดในไลบรารี Blynk ที่ใช้ส่งการแจ้งเตือนแบบ Push Notification ไปยังสมาร์ตโฟน?", "opts": ["Blynk.logEvent(\"motion_alert\", \"ตรวจพบผู้บุกรุก!\")", "Blynk.sendEmail(\"intruder_detected\")", "Serial.println(\"Motion Alert\")", "Blynk.setProperty(V3, \"label\", \"Alert\")"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "12. เหตุใดจึงต้องกำหนดช่วงเวลาหน่วงขั้นต่ำ (Cooldown เช่น 15–30 วินาที) ก่อนเรียกใช้คำสั่ง Blynk.logEvent() ซ้ำอีกครั้ง?", "opts": ["เพื่อป้องกันการส่งการแจ้งเตือนรัวซ้ำๆ (Spam) จนเกินโควต้าที่เซิร์ฟเวอร์ Blynk กำหนด", "เพื่อให้เซนเซอร์ PIR คายประจุไฟฟ้าออกจนหมด", "เพื่อลดความสว่างของหน้าจอสมาร์ตโฟนขณะรับข้อความ", "เพราะบอร์ด ESP32 ไม่สามารถส่งข้อมูลผ่าน Wi-Fi ติดต่อกันได้"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "13. หากต้องการสร้างปุ่ม \"โหมดกลับถึงบ้าน (Welcome Home)\" บน Virtual Pin V4 ที่สั่งเปิดไฟส่องสว่างและเปิดพัดลมระบายอากาศพร้อมกัน เมื่อผู้ใช้กดปุ่ม (V4 = 1) ควรเขียนคำสั่งใดใน BLYNK_WRITE(V4)?", "opts": ["สั่งให้ขา GPIO ของรีเลย์ทั้ง 2 ช่องเป็นลอจิก LOW และอัปเดตสถานะปุ่ม V0, V2 บนแอปให้เป็น 1", "สั่งให้ขา GPIO ของรีเลย์ทั้ง 2 ช่องเป็นลอจิก HIGH และรีสตาร์ตบอร์ด ESP32", "สั่งปิดการเชื่อมต่อ Wi-Fi เพื่อประหยัดพลังงานไฟฟ้าภายในบ้าน", "อ่านค่าอุณหภูมิจาก V1 แล้วส่งกลับไปยัง V4 เพียงอย่างเดียว"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "14. ในการต่อวงจรระบบบ้านอัจฉริยะบนบอร์ด ESP32 ข้อใดต่อไปนี้กล่าวถูกต้องเกี่ยวกับการจ่ายไฟเลี้ยงให้กับอุปกรณ์?", "opts": ["โมดูลรีเลย์ 5V และเซนเซอร์ PIR HC-SR501 ควรต่อไฟเลี้ยงเข้าที่ขา VIN (+5V) ของ ESP32", "เซนเซอร์ DHT22 ต้องต่อไฟเลี้ยงเข้ากับขา GPIO 26 เพื่อให้ทำงานได้แม่นยำ", "โมดูลรีเลย์ 2 ช่องสามารถดึงไฟเลี้ยง 5V จากขา GPIO 14 โดยตรงได้", "ไม่จำเป็นต้องต่อสาย GND ร่วมกันระหว่างบอร์ด ESP32 กับโมดูลรีเลย์"], "ans": 0}, {"unit": "บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home)", "q": "15. ปัญหาใดมักเกิดขึ้นหากผู้ติดตั้งต่อสลับสาย Line (L) และ Neutral (N) เข้ากับวงจรควบคุมหลอดไฟ AC 220V ผ่านหน้าสัมผัสรีเลย์?", "opts": ["แม้สั่งปิดสวิตช์แล้วหลอดไฟดับ แต่ยังมีแรงดันไฟฟ้า 220V ค้างอยู่ที่ขั้วหลอดไฟ เสี่ยงต่อการถูกไฟดูด", "หลอดไฟจะสว่างตลอดเวลาและไม่สามารถสั่งปิดผ่านแอปได้", "บอร์ด ESP32 จะเปลี่ยนโหมดจาก Station เป็น Access Point อัตโนมัติ", "ค่าอุณหภูมิที่อ่านได้จากเซนเซอร์ DHT22 จะสูงกว่าความเป็นจริง 2 เท่า"], "ans": 0}];
+
+const container = document.getElementById('quizContainer');
+const letters = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+questions.forEach((item, idx) => {
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  card.appendChild(title);
+
+  // สลับลำดับตัวเลือกแบบสุ่มพร้อมจำคำตอบที่ถูก
+  const indexedOpts = item.opts.map((text, i) => ({ text, isCorrect: i === item.ans }));
+  for (let i = indexedOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+  }
+  item.shuffled = indexedOpts;
+
+  indexedOpts.forEach((optObj, optIdx) => {
+    const lbl = document.createElement('label');
+    lbl.className = 'opt-label';
+    lbl.id = `lbl_${idx}_${optIdx}`;
+    lbl.innerHTML = `<input type="radio" name="q${idx}" value="${optIdx}"> ${letters[optIdx]} ${optObj.text}`;
+    card.appendChild(lbl);
+  });
+  container.appendChild(card);
+});
+
+let timeLeft = 20 * 60;
+const timerEl = document.getElementById('timerText');
+const timerInterval = setInterval(() => {
+  timeLeft--;
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    alert('หมดเวลาทำข้อสอบ 20 นาที ระบบจะส่งคำตอบอัตโนมัติ');
+    submitQuiz(true);
+  }
+}, 1000);
+
+function submitQuiz(autoSubmit = false) {
+  const name = document.getElementById('studentName').value.trim();
+  const info = document.getElementById('studentInfo').value.trim();
+  if (!autoSubmit && (!name || !info)) {
+    alert('กรุณากรอก ชื่อ-นามสกุล และ รหัสนักศึกษา/กลุ่มเรียน ก่อนส่งคำตอบครับ');
+    return;
+  }
+  clearInterval(timerInterval);
+
+  let score = 0;
+  questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    item.shuffled.forEach((optObj, optIdx) => {
+      const lbl = document.getElementById(`lbl_${idx}_${optIdx}`);
+      if (optObj.isCorrect) lbl.classList.add('opt-correct');
+      else if (optIdx === selVal) lbl.classList.add('opt-wrong');
+    });
+    if (selVal !== -1 && item.shuffled[selVal].isCorrect) score++;
+  });
+
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  const passed = score >= 11;
+
+  const box = document.getElementById('resultBox');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (passed ? 'result-pass' : 'result-fail');
+  document.getElementById('resultStatus').textContent = passed ? '🎉 ยินดีด้วย! คุณสอบผ่านเกณฑ์ (รายวิชา 30104-2017 อินเทอร์เน็ตของสรรพสิ่ง | บทที่ 12 การประยุกต์ใช้งานระบบบ้านอัจฉริยะ (IoT for Smart Home))' : '⚠️ ยังไม่ผ่านเกณฑ์ (ต้องได้ 11/15 ข้อขึ้นไป)';
+  document.getElementById('resultStudent').textContent = `ผู้เข้าสอบ: ${name || 'ไม่ระบุชื่อ'} (${info || '-'})`;
+  document.getElementById('resultScore').textContent = `คะแนนที่ได้: ${score} / ${total} คะแนน (${pct}%)`;
+  document.getElementById('resultNote').textContent = 'สามารถเลื่อนขึ้นไปตรวจสอบเฉลยข้อที่ถูก (สีเขียว) และข้อที่ตอบผิด (สีแดง) ด้านบนได้ทันที';
+  document.getElementById('submitBtn').disabled = true;
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
